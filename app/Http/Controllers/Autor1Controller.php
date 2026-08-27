@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use App\Models\EnvolvidoFoto;
 use Carbon\Carbon;
 
 class Autor1Controller extends Controller
@@ -59,6 +61,12 @@ class Autor1Controller extends Controller
                 'message' => 'Autor não encontrado'
             ], 404);
         }
+
+        // Incluir URL da foto principal (busca por PESSOA, não por papel)
+        $foto = EnvolvidoFoto::where('envolvido_id', $id)
+                    ->where('is_principal', true)
+                    ->first();
+        $registro->foto_url = $foto ? asset('storage/' . $foto->caminho_foto) : null;
 
         return response()->json([
             'success' => true,
@@ -335,6 +343,18 @@ class Autor1Controller extends Controller
     public function excluir($id)
     {
         try {
+            // Primeiro deletar as fotos físicas associadas a este Autor
+            $fotos = EnvolvidoFoto::where('tipo_envolvido', 'Autor')
+                                    ->where('envolvido_id', $id)
+                                    ->get();
+            
+            foreach ($fotos as $foto) {
+                if (Storage::disk('public')->exists($foto->caminho_foto)) {
+                    Storage::disk('public')->delete($foto->caminho_foto);
+                }
+                $foto->delete();
+            }
+
             $deleted = DB::table('cadpessoa')
                 ->where('IdCad', $id)
                 ->delete();

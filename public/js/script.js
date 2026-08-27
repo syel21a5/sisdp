@@ -1102,6 +1102,8 @@ window.OcorrenciasApp = {
                         .done((resp) => {
                             const dados = resp.data || resp;
                             popularFormulario(prefixo, dados);
+                            // ✅ FOTO INSTANTÂNEA (vem junto nos dados do servidor)
+                            $('#previewFotoAutor1').attr('src', dados.foto_url || '/images/b_PCPE.png');
                             open();
                         })
                         .fail(() => {
@@ -1154,6 +1156,8 @@ window.OcorrenciasApp = {
                         .done((resp) => {
                             const dados = resp.data || resp;
                             popularFormulario(prefixo, dados);
+                            // ✅ FOTO INSTANTÂNEA
+                            $('#previewFotoVitima1').attr('src', dados.foto_url || '/images/b_PCPE.png');
                             open();
                         })
                         .fail(() => {
@@ -1201,6 +1205,8 @@ window.OcorrenciasApp = {
                     $.get(rota).done((resp) => {
                         const dados = resp.data || resp;
                         popularFormulario(prefixo, dados);
+                        // ✅ FOTO INSTANTÂNEA
+                        $('#previewFotoTestemunha1').attr('src', dados.foto_url || '/images/b_PCPE.png');
                         open();
                     }).fail(() => {
                         const det = (meta && meta.detalhes) || {};
@@ -1297,6 +1303,8 @@ window.OcorrenciasApp = {
                         $('#inputMae').val(dados.Mae || '');
                         $('#inputPai').val(dados.Pai || '');
                         $('#inputEndereco').val(dados.Endereco || '');
+                        // ✅ FOTO INSTANTÂNEA
+                        $('#previewFotoCondutor').attr('src', dados.foto_url || '/images/b_PCPE.png');
                         open();
                     }).fail(() => {
                         // Fallback minimal
@@ -2101,7 +2109,8 @@ window.OcorrenciasApp = {
             'ORDEM DE SERVICO - INTIMACAO',
             'OFICIO DE REMESSA DE PROCEDIMENTO',
             'ROL DE TESTEMUNHAS',
-            'DESPACHO DE CONCLUSAO'
+            'DESPACHO DE CONCLUSAO',
+            'AUTO DE RECONHECIMENTO FOTOGRAFICO'
         ];
 
         let selectedIndex = -1;
@@ -2432,6 +2441,13 @@ window.OcorrenciasApp = {
         // ✅ NOVA LÓGICA: Interceptar OFÍCIO DE REMESSA DE PROCEDIMENTO
         if (documentoSelecionado === 'OFICIO DE REMESSA DE PROCEDIMENTO') {
             this._abrirModalOficioRemessa(dados, documentoSelecionado);
+            return;
+        }
+
+        // ✅ NOVA LÓGICA: Interceptar AUTO DE RECONHECIMENTO FOTOGRAFICO
+        if (documentoSelecionado === 'AUTO DE RECONHECIMENTO FOTOGRAFICO') {
+            const rota = rotasImpressaoInicio[documentoSelecionado];
+            abrirModalReconhecimentoFotografico(rota, dados);
             return;
         }
 
