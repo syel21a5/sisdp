@@ -628,24 +628,31 @@ class NumOficioController extends Controller
         $dadosArray['autores_qualificados'] = isset($dadosArray['lista_autores']) ? $formatarInline($dadosArray['lista_autores'], 'autor') : (isset($dadosArray['autores']) ? $formatarInline($dadosArray['autores'], 'autor') : 'NENHUM AUTOR CADASTRADO');
         $dadosArray['vitimas_qualificadas'] = isset($dadosArray['lista_vitimas']) ? $formatarInline($dadosArray['lista_vitimas'], 'vitima') : (isset($dadosArray['vitimas']) ? $formatarInline($dadosArray['vitimas'], 'vitima') : 'NENHUMA VÍTIMA CADASTRADA');
 
-        // Agrega a TIPIFICAÇÃO PENAL: prioriza a específica de cada imputado (TipoPenal),
-        // com fallback para a padrão de complementares (tipificacao/natureza_fato)
+        // Agrega a TIPIFICAÇÃO PENAL: junta a específica de cada imputado (TipoPenal)
+        // com a padrão de complementares (tipificacao/natureza_fato), para que autores
+        // sem TipoPenal específico sejam cobertos pela classificação padrão do fato.
         $tipificacoes = [];
         $autoresList = $dadosArray['lista_autores'] ?? $dadosArray['autores'] ?? [];
+        $autorComTipificacao = false;
         foreach ($autoresList as $p) {
             if (is_array($p)) {
                 $tp = $p['TipoPenal'] ?? $p['tipopenal'] ?? $p['natureza_fato'] ?? '';
                 $tp = trim((string) $tp);
                 if (!empty($tp) && strtoupper($tp) !== 'NÃO INFORMADO' && strtoupper($tp) !== 'NULL') {
                     $tipificacoes[] = strtoupper($tp);
+                    $autorComTipificacao = true;
                 }
             }
         }
+        // Sempre considera também a padrão de complementares (cobre autores sem TipoPenal)
+        $padrao = $dadosArray['tipificacao'] ?? $dadosArray['natureza_fato'] ?? '';
+        $padrao = trim((string) $padrao);
+        if (!empty($padrao) && strtoupper($padrao) !== 'NÃO INFORMADO' && strtoupper($padrao) !== 'NULL') {
+            $tipificacoes[] = strtoupper($padrao);
+        }
         $tipificacoes = array_values(array_unique($tipificacoes));
         if (empty($tipificacoes)) {
-            $padrao = $dadosArray['tipificacao'] ?? $dadosArray['natureza_fato'] ?? '';
-            $padrao = trim((string) $padrao);
-            $dadosArray['tipificacao_penal'] = (!empty($padrao) && strtoupper($padrao) !== 'NÃO INFORMADO') ? strtoupper($padrao) : 'NÃO INFORMADA';
+            $dadosArray['tipificacao_penal'] = 'NÃO INFORMADA';
         } else {
             $dadosArray['tipificacao_penal'] = implode('; ', $tipificacoes);
         }
