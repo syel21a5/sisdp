@@ -605,8 +605,12 @@ class NumOficioController extends Controller
                     if (!empty($detalhes)) {
                         $info .= ", " . implode(', ', $detalhes);
                     }
-                    if ($tipo === 'autor' && !empty($p['natureza_fato'])) {
-                        $info .= ", por infringir as penas do(a) " . $p['natureza_fato'];
+                    if ($tipo === 'autor') {
+                        $tipoPenal = $p['TipoPenal'] ?? $p['tipopenal'] ?? $p['natureza_fato'] ?? '';
+                        $tipoPenal = trim((string) $tipoPenal);
+                        if (!empty($tipoPenal) && strtoupper($tipoPenal) !== 'NÃO INFORMADO' && strtoupper($tipoPenal) !== 'NULL') {
+                            $info .= ", por infringir as penas do(a) " . $tipoPenal;
+                        }
                     }
                     $lista[] = $info;
                 } else if (is_string($p)) {
@@ -623,6 +627,28 @@ class NumOficioController extends Controller
         
         $dadosArray['autores_qualificados'] = isset($dadosArray['lista_autores']) ? $formatarInline($dadosArray['lista_autores'], 'autor') : (isset($dadosArray['autores']) ? $formatarInline($dadosArray['autores'], 'autor') : 'NENHUM AUTOR CADASTRADO');
         $dadosArray['vitimas_qualificadas'] = isset($dadosArray['lista_vitimas']) ? $formatarInline($dadosArray['lista_vitimas'], 'vitima') : (isset($dadosArray['vitimas']) ? $formatarInline($dadosArray['vitimas'], 'vitima') : 'NENHUMA VÍTIMA CADASTRADA');
+
+        // Agrega a TIPIFICAÇÃO PENAL: prioriza a específica de cada imputado (TipoPenal),
+        // com fallback para a padrão de complementares (tipificacao/natureza_fato)
+        $tipificacoes = [];
+        $autoresList = $dadosArray['lista_autores'] ?? $dadosArray['autores'] ?? [];
+        foreach ($autoresList as $p) {
+            if (is_array($p)) {
+                $tp = $p['TipoPenal'] ?? $p['tipopenal'] ?? $p['natureza_fato'] ?? '';
+                $tp = trim((string) $tp);
+                if (!empty($tp) && strtoupper($tp) !== 'NÃO INFORMADO' && strtoupper($tp) !== 'NULL') {
+                    $tipificacoes[] = strtoupper($tp);
+                }
+            }
+        }
+        $tipificacoes = array_values(array_unique($tipificacoes));
+        if (empty($tipificacoes)) {
+            $padrao = $dadosArray['tipificacao'] ?? $dadosArray['natureza_fato'] ?? '';
+            $padrao = trim((string) $padrao);
+            $dadosArray['tipificacao_penal'] = (!empty($padrao) && strtoupper($padrao) !== 'NÃO INFORMADO') ? strtoupper($padrao) : 'NÃO INFORMADA';
+        } else {
+            $dadosArray['tipificacao_penal'] = implode('; ', $tipificacoes);
+        }
 
         // Tratamento Singular/Plural
         $qtdAutores = isset($dadosArray['lista_autores']) ? count($dadosArray['lista_autores']) : (isset($dadosArray['autores']) ? count($dadosArray['autores']) : 0);

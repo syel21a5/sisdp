@@ -69,6 +69,10 @@
                 </p>
 
                 <p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 20px;">
+                    <strong>TIPIFICAÇÃO PENAL:</strong> {{ $dadosArray['tipificacao_penal'] ?? 'NÃO INFORMADA' }}
+                </p>
+
+                <p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 20px;">
                     Colocando-me à inteira disposição para eventuais esclarecimentos ou diligências complementares que este Douto Órgão julgar necessárias, aproveito a oportunidade para renovar protestos de elevada estima e distinta consideração.
                 </p>
 
