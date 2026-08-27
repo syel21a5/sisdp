@@ -131,8 +131,7 @@ var rotasImpressaoOutro = {
     'TERMO DE LIBERACAO DE MENOR - INFRATOR': "/liberacao-infrator/--DADOS--",
     "LAUDO TRAUMATOLOGICO": "/pericia-traumatologico/--DADOS--",
     "LAUDO TRAUMATOLOGICO IML": "/termo-traumatologico-iml/--DADOS--",
-    "CERTIDAO DE ASSINATURA INDIVIDUAL": "/certidao-assinaturas-individual/--DADOS--",
-    'AUTO DE RECONHECIMENTO FOTOGRAFICO': '/auto-reconhecimento-fotografico/--DADOS--'
+    "CERTIDAO DE ASSINATURA INDIVIDUAL": "/certidao-assinaturas-individual/--DADOS--"
 };
 
 

@@ -534,8 +534,7 @@ $(document).ready(function () {
             "TERMO DE LIBERACAO DE MENOR - INFRATOR",
             "LAUDO TRAUMATOLOGICO",
             "LAUDO TRAUMATOLOGICO IML",
-            "CERTIDAO DE ASSINATURA INDIVIDUAL",
-            "AUTO DE RECONHECIMENTO FOTOGRAFICO"
+            "CERTIDAO DE ASSINATURA INDIVIDUAL"
         ];
 
         let selectedIndex = -1;

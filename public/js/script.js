@@ -2109,8 +2109,7 @@ window.OcorrenciasApp = {
             'ORDEM DE SERVICO - INTIMACAO',
             'OFICIO DE REMESSA DE PROCEDIMENTO',
             'ROL DE TESTEMUNHAS',
-            'DESPACHO DE CONCLUSAO',
-            'AUTO DE RECONHECIMENTO FOTOGRAFICO'
+            'DESPACHO DE CONCLUSAO'
         ];
 
         let selectedIndex = -1;
