@@ -122,7 +122,7 @@ html[data-bs-theme="dark"] .form-select:focus {
 }
 
 html[data-bs-theme="dark"] .form-control::placeholder {
-    color: #475569 !important;
+    color: #7c8ba1 !important;   /* Slate 500 - visível sem ofuscar */
 }
 
 html[data-bs-theme="dark"] input[readonly],
@@ -156,16 +156,20 @@ html[data-bs-theme="dark"] .nav-tabs {
 html[data-bs-theme="dark"] .nav-tabs .nav-link {
     background: transparent !important;
     border: none !important;
-    color: var(--sdp-text-muted) !important;
+    color: #cbd5e1 !important;   /* Slate 300 - abas inativas legíveis */
     font-weight: 600 !important;
     padding: 10px 20px !important;
     border-radius: 8px !important;
     transition: all 0.3s ease !important;
 }
 
+html[data-bs-theme="dark"] .nav-tabs .nav-link:hover {
+    color: #e2e8f0 !important;
+}
+
 html[data-bs-theme="dark"] .nav-tabs .nav-link.active {
-    background: rgba(96, 165, 250, 0.1) !important;
-    color: var(--sdp-accent) !important;
+    background: rgba(96, 165, 250, 0.15) !important;
+    color: #93c5fd !important;   /* Blue 300 - aba ativa mais visível */
 }
 
 /* === TABELAS === */
@@ -200,6 +204,82 @@ html[data-bs-theme="dark"] .bg-light {
 
 html[data-bs-theme="dark"] .text-dark {
     color: var(--sdp-text-main) !important;
+}
+
+/* === BOTÕES (tons suaves no dark, sem arco-íris ofuscante) === */
+html[data-bs-theme="dark"] .btn-primary {
+    background-color: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #fff !important;
+}
+
+html[data-bs-theme="dark"] .btn-primary:hover {
+    background-color: #3b82f6 !important;
+    border-color: #3b82f6 !important;
+}
+
+html[data-bs-theme="dark"] .btn-success {
+    background-color: #15803d !important;
+    border-color: #15803d !important;
+}
+
+html[data-bs-theme="dark"] .btn-success:hover {
+    background-color: #16a34a !important;
+    border-color: #16a34a !important;
+}
+
+html[data-bs-theme="dark"] .btn-warning {
+    background-color: #b45309 !important;
+    border-color: #b45309 !important;
+    color: #fef3c7 !important;
+}
+
+html[data-bs-theme="dark"] .btn-warning:hover {
+    background-color: #d97706 !important;
+    border-color: #d97706 !important;
+    color: #fff !important;
+}
+
+html[data-bs-theme="dark"] .btn-danger {
+    background-color: #b91c1c !important;
+    border-color: #b91c1c !important;
+}
+
+html[data-bs-theme="dark"] .btn-danger:hover {
+    background-color: #dc2626 !important;
+    border-color: #dc2626 !important;
+}
+
+html[data-bs-theme="dark"] .btn-info {
+    background-color: #0e7490 !important;
+    border-color: #0e7490 !important;
+    color: #cffafe !important;
+}
+
+html[data-bs-theme="dark"] .btn-info:hover {
+    background-color: #0891b2 !important;
+    border-color: #0891b2 !important;
+    color: #fff !important;
+}
+
+html[data-bs-theme="dark"] .btn-secondary {
+    background-color: #475569 !important;
+    border-color: #475569 !important;
+}
+
+html[data-bs-theme="dark"] .btn-secondary:hover {
+    background-color: #64748b !important;
+    border-color: #64748b !important;
+}
+
+html[data-bs-theme="dark"] .btn-outline-primary {
+    color: #93c5fd !important;
+    border-color: #60a5fa !important;
+}
+
+html[data-bs-theme="dark"] .btn-outline-primary:hover {
+    background-color: rgba(96, 165, 250, 0.15) !important;
+    color: #fff !important;
 }
 
 /* === BOTÃO DE TOGGLE CUSTOMIZADO === */
