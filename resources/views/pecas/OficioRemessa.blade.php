@@ -65,11 +65,7 @@
                 </p>
 
                 <p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 20px;">
-                    O referido procedimento tem como escopo a apuração de fato delituoso ocorrido em {{ $dadosArray['data_fato'] ?? 'NÃO INFORMADA' }}, na cidade de {{ !empty($dadosArray['cidade']) ? mb_strtoupper($dadosArray['cidade']) : 'NÃO INFORMADA' }}/PE, figurando como {{ $dadosArray['texto_indiciado'] ?? 'indiciado(s)' }}: {!! $dadosArray['autores_qualificados'] ?? 'NENHUM AUTOR CADASTRADO' !!}, e figurando como {{ $dadosArray['texto_vitima'] ?? 'vítima(s)' }}: {!! $dadosArray['vitimas_qualificadas'] ?? 'NENHUMA VÍTIMA CADASTRADA' !!}.
-                </p>
-
-                <p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 20px;">
-                    <strong>TIPIFICAÇÃO PENAL:</strong> {{ $dadosArray['tipificacao_penal'] ?? 'NÃO INFORMADA' }}
+                    O referido procedimento tem como escopo a apuração de fato delituoso ocorrido em {{ $dadosArray['data_fato'] ?? 'NÃO INFORMADA' }}, na cidade de {{ !empty($dadosArray['cidade']) ? mb_strtoupper($dadosArray['cidade']) : 'NÃO INFORMADA' }}/PE@if(!empty($dadosArray['tipificacao_penal'])), supostamente tipificado, em tese, no(s) art(s). <strong>{{ $dadosArray['tipificacao_penal'] }}</strong>@endif, figurando como {{ $dadosArray['texto_indiciado'] ?? 'indiciado(s)' }}: {!! $dadosArray['autores_qualificados'] ?? 'NENHUM AUTOR CADASTRADO' !!}, e figurando como {{ $dadosArray['texto_vitima'] ?? 'vítima(s)' }}: {!! $dadosArray['vitimas_qualificadas'] ?? 'NENHUMA VÍTIMA CADASTRADA' !!}.
                 </p>
 
                 <p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 20px;">
