@@ -651,8 +651,12 @@ class NumOficioController extends Controller
             $tipificacoes[] = strtoupper($padrao);
         }
         $tipificacoes = array_values(array_unique($tipificacoes));
-        // Vazio quando não há tipificação (a view só exibe o trecho quando preenchido)
+        // Vazio quando não há tipificação (a view só injeta o trecho quando preenchido)
         $dadosArray['tipificacao_penal'] = implode('; ', $tipificacoes);
+        // Trecho pronto para o fluxo natural do texto (evita gambiarras de @if/@endif no Blade)
+        $dadosArray['tipificacao_trecho'] = !empty($tipificacoes)
+            ? ', supostamente tipificado, em tese, no(s) art(s). <strong>' . e($dadosArray['tipificacao_penal']) . '</strong>'
+            : '';
 
         // Tratamento Singular/Plural
         $qtdAutores = isset($dadosArray['lista_autores']) ? count($dadosArray['lista_autores']) : (isset($dadosArray['autores']) ? count($dadosArray['autores']) : 0);
