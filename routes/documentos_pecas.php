@@ -74,7 +74,7 @@ Route::middleware(['auth', 'permission:pecas'])->group(function () {
     Route::get('/auto-reconhecimento-fotografico/{dados?}', function($dados = null) use ($processarPeca) {
         return $processarPeca($dados, 'pecas.AutoReconhecimentoFotografico');
     })->name('auto.reconhecimento.fotografico');
-    Route::post('/auto-reconhecimento-fotografico-pdf', [\App\Http\Controllers\Documentos\Pericias\GerarPdf_PericiaPapiloscopicaEmVeiculo_Controller::class, 'gerarPdf'])->name('auto.reconhecimento.fotografico.pdf');
+    Route::post('/auto-reconhecimento-fotografico-pdf', [\App\Http\Controllers\Documentos\PecasController\GerarPdf_AutoReconhecimentoFotografico_Controller::class, 'gerarPdf'])->name('auto.reconhecimento.fotografico.pdf');
 
     Route::get('/numero-oficio/gerar', [NumOficioController::class, 'gerarNumero'])->name('numoficio.apenas.numero');
 
