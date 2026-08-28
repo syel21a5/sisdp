@@ -4724,6 +4724,7 @@ window.OcorrenciasApp = {
                     $('#inputIncidenciaPenal').val(response.data.incidencia_penal || '');
                     $('#inputComarca').val(response.data.comarca || '');
                     $('#inputStatus').val(response.data.status || '').trigger('change');
+                    $('#inputDataStatus').val(response.data.data_status || '');
                     $('#inputPrioridade').val(response.data.prioridade || ''); // ✅ NOVO: Prioridade
                     // Apreensão
                     $('#inputApreensao').val(response.data.Apreensao || '');
