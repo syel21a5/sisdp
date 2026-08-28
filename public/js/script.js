@@ -2107,10 +2107,11 @@ window.OcorrenciasApp = {
             'CAPA DE BOC (FLAGRANTE / PORTARIA)',
             'CAPA DE TCO (FLAGRANTE / PORTARIA)',
             'ORDEM DE SERVICO - INTIMACAO',
-            'OFICIO DE REMESSA DE PROCEDIMENTO',
-            'ROL DE TESTEMUNHAS',
-            'DESPACHO DE CONCLUSAO'
+            'OFICIO DE REMESSA DE PROCEDIMENTO'
         ];
+
+        // ✅ PROTEÇÃO: garante que o array nunca tenha duplicatas (evita itens repetidos no dropdown)
+        const documentosUnicos = [...new Set(documentos)];
 
         let selectedIndex = -1;
         let sugestoesAtuais = [];
@@ -2129,7 +2130,7 @@ window.OcorrenciasApp = {
         function filtrarSugestoes(termo) {
             if (!termo) return [];
             termo = termo.toUpperCase();
-            return documentos.filter(doc => doc.toUpperCase().includes(termo));
+            return documentosUnicos.filter(doc => doc.toUpperCase().includes(termo));
         }
 
         function mostrarSugestoes(sugestoes) {
