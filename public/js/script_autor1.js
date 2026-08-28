@@ -749,7 +749,7 @@ $(document).ready(function () {
                 instrucao: ($('#inputInstrucaoAutor1').val() || '').toUpperCase(),
                 telefone: $('#inputTelefoneAutor1').val(),
                 // Dados específicos de autor
-                tipopenal: ($('#inputTipoPenalAutor1').val() || '').toUpperCase(),
+                tipopenal: ($('#inputTipoPenalAutor1').val() || ''),
                 fianca: $('#inputFiancaAutor1').val(),
                 fianca_ext: ($('#inputFiancaExtAutor1').val() || '').toUpperCase(),
                 fianca_pago: $('#inputFiancaPagoAutor1').is(':checked'),
