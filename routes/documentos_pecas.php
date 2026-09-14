@@ -11,6 +11,7 @@ use App\Http\Controllers\Documentos\CertidaoAssinaturas\GerarPdf_AssinaturasComp
 use App\Http\Controllers\Documentos\CertidaoAssinaturas\GerarPdf_AssinaturasIndividual;
 use App\Http\Controllers\Documentos\PecasController\GerarPdf_DespachoDinamico_Controller;
 use App\Http\Controllers\NumOficioController;
+use App\Http\Controllers\Documentos\PecasController\GerarPdfAlienacaoAntecipadaController;
 
 Route::middleware(['auth', 'permission:pecas'])->group(function () {
 
@@ -55,6 +56,7 @@ Route::middleware(['auth', 'permission:pecas'])->group(function () {
     Route::post('/termo-de-apreensao', [GerarPdfApreensaoController::class, 'gerarPdfApreensao'])->name('termo.apreensao.pdf');
     Route::post('/termo-de-liberacao-infrator', [GerarPdf_LiberacaoInfratorController::class, 'gerarPdfLiberacaoInfrator'])->name('termo.liberacao.infrator.pdf');
     Route::post('/despacho-de-conclusao-', [GerarPdf_DespachoDinamico_Controller::class, 'gerarPdfDespachoConclusao'])->name('despacho.conclusao.pdf');
+    Route::post('/alienacao-antecipada-pdf', [GerarPdfAlienacaoAntecipadaController::class, 'gerarPdfAlienacaoAntecipada'])->name('alienacao.antecipada.pdf');
 
     // 🔽 ROTA POST DO PDF (CERTIDÃO DE ASSINATURAS)
     Route::post('/certidao-assinaturas-compartilhadas', [GerarPdf_AssinaturasCompartilhadas::class, 'gerarPdfAssinaturasCompartilhadas'])->name('certidao.assinaturas.compartilhadas.pdf');
@@ -99,6 +101,10 @@ Route::middleware(['auth', 'permission:pecas'])->group(function () {
     Route::get('/liberacao-infrator/{dados?}', function ($dados = null) use ($processarPeca) {
         return $processarPeca($dados, 'pecas.termo_liberacao_infrator');
     })->name('liberacao.infrator');
+
+    Route::get('/alienacao-antecipada/{dados?}', function ($dados = null) use ($processarPeca) {
+        return $processarPeca($dados, 'pecas.alienacao_antecipada');
+    })->name('alienacao.antecipada');
 
     Route::get('/despacho-conclusao/{dados?}', function ($dados = null) use ($processarPeca) {
         return $processarPeca($dados, 'pecas.despachoconclusao');

@@ -50,7 +50,8 @@ var rotasImpressaoInicio = {
     'CAPA DE BOC (FLAGRANTE / PORTARIA)': '/capa-boc',
     'CAPA DE TCO (FLAGRANTE / PORTARIA)': '/capa-tco',
     'ORDEM DE SERVICO - INTIMACAO': '/ordem-servico-intimacao',
-    'OFICIO DE REMESSA DE PROCEDIMENTO': '/oficio-remessa'
+    'OFICIO DE REMESSA DE PROCEDIMENTO': '/oficio-remessa',
+    'ALIENACAO ANTECIPADA': '/alienacao-antecipada/--DADOS--'
 };
 
 // ROTAS PARA A ABA CONDUTOR (APFD)

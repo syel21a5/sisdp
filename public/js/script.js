@@ -1772,7 +1772,8 @@ window.OcorrenciasApp = {
             "AAFAI - TESTEMUNHA": "/aafai-testemunha1",
             "APFD - TESTEMUNHA": "/apfd-testemunha1",
             "AAFAI - VITIMA": "/aafai-vitima1",
-            "APFD - VITIMA": "/apfd-vitima1"
+            "APFD - VITIMA": "/apfd-vitima1",
+            "ALIENACAO ANTECIPADA": "/alienacao-antecipada"
         };
         
         // Se a rota tiver query param (?tipo=ciencia), precisamos separar a base para concatenar o /--DADOS--
@@ -2107,7 +2108,8 @@ window.OcorrenciasApp = {
             'CAPA DE BOC (FLAGRANTE / PORTARIA)',
             'CAPA DE TCO (FLAGRANTE / PORTARIA)',
             'ORDEM DE SERVICO - INTIMACAO',
-            'OFICIO DE REMESSA DE PROCEDIMENTO'
+            'OFICIO DE REMESSA DE PROCEDIMENTO',
+            'ALIENACAO ANTECIPADA'
         ];
 
         // ✅ PROTEÇÃO: garante que o array nunca tenha duplicatas (evita itens repetidos no dropdown)
