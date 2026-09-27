@@ -76,13 +76,13 @@
                             <td colspan="2" style="padding: 4px 10px; border-bottom: 1px solid #dcdcdc;">
                                 <table style="width: 100%; border: none; font-size: 9.5pt;" border="0">
                                     <tr>
-                                        <td style="width: 28%; border: none; padding: 0; font-weight: bold;">
+                                        <td style="width: 32%; border: none; padding: 0; font-weight: bold; white-space: nowrap;">
                                             PERITOS NOMEADOS (AD HOC):
                                         </td>
-                                        <td style="width: 36%; border: none; padding: 0;">
+                                        <td style="width: 34%; border: none; padding: 0;">
                                             1. {{ !empty($dadosArray['perito1_nome']) ? mb_strtoupper($dadosArray['perito1_nome']) : (!empty($dadosArray['policial_1']) ? mb_strtoupper($dadosArray['policial_1']) : 'PAULO LEITE MAYCHROVICZ') }}
                                         </td>
-                                        <td style="width: 36%; border: none; padding: 0;">
+                                        <td style="width: 34%; border: none; padding: 0;">
                                             2. {{ !empty($dadosArray['perito2_nome']) ? mb_strtoupper($dadosArray['perito2_nome']) : (!empty($dadosArray['policial_2']) ? mb_strtoupper($dadosArray['policial_2']) : 'INARIO RAFAEL BARBOSA OLIVEIRA') }}
                                         </td>
                                     </tr>
