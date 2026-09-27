@@ -60,6 +60,7 @@ Route::middleware(['auth', 'permission:pecas'])->group(function () {
     Route::post('/alienacao-antecipada-pdf', [GerarPdfAlienacaoAntecipadaController::class, 'gerarPdfAlienacaoAntecipada'])->name('alienacao.antecipada.pdf');
     Route::post('/auto-constatacao-veicular-pdf', [GerarPdfAutoConstatacaoVeicularController::class, 'gerarPdfAutoConstatacao'])->name('auto.constatacao.veicular.pdf');
     Route::post('/parte-servico-adulteracao-pdf', [App\Http\Controllers\Documentos\PecasController\GerarPdfParteServicoAdulteracaoController::class, 'gerarPdfParteServicoAdulteracao'])->name('parte.servico.adulteracao.pdf');
+    Route::post('/parte-servico-adulteracao-docx', [App\Http\Controllers\Documentos\PecasController\GerarPdfParteServicoAdulteracaoController::class, 'gerarDocxParteServicoAdulteracao'])->name('parte.servico.adulteracao.docx');
 
     // 🔽 ROTA POST DO PDF (CERTIDÃO DE ASSINATURAS)
     Route::post('/certidao-assinaturas-compartilhadas', [GerarPdf_AssinaturasCompartilhadas::class, 'gerarPdfAssinaturasCompartilhadas'])->name('certidao.assinaturas.compartilhadas.pdf');

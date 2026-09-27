@@ -17,12 +17,36 @@ function printDocument() {
         'delegado': dados.delegado || '',
         'escrivao': dados.escrivao || '',
         'boe': dados.boe || '',
-        'conteudo': content
+        'conteudo': content,
+        'html': content
     };
 
     // Usar DocumentoService para envio seguro via POST
     DocumentoService.gerar(rotaGeracaoPdf, dadosParaEnviar);
 }
+
+function printDocx() {
+    console.log('🟦 GERANDO DOCX DE PARTE DE SERVIÇO - ADULTERAÇÃO VEICULAR...');
+    
+    const dados = window.dadosParaImpressao || {};
+    const content = tinymce.activeEditor ? tinymce.activeEditor.getContent() : document.getElementById('editor').innerHTML;
+    const rotaGeracaoDocx = '/parte-servico-adulteracao-docx';
+
+    const dadosParaEnviar = {
+        'orgao_emissor': 'PARTE DE SERVIÇO - ADULTERAÇÃO VEICULAR',
+        'cidade': dados.cidade || '',
+        'delegacia': dados.delegacia || '',
+        'delegado': dados.delegado || '',
+        'escrivao': dados.escrivao || '',
+        'boe': dados.boe || '',
+        'conteudo': content,
+        'html': content
+    };
+
+    DocumentoService.gerar(rotaGeracaoDocx, dadosParaEnviar);
+}
+
+window.printDocx = printDocx;
 
 document.addEventListener('DOMContentLoaded', function() {
     // Inicializar TinyMCE com o DocumentoService no elemento #editor

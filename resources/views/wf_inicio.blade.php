@@ -608,6 +608,9 @@
                                                 <i class="bi bi-card-text me-1"></i> DESCRIÇÃO DETALHADA DA APREENSÃO
                                             </span>
                                             <div class="d-flex gap-2">
+                                                <button type="button" class="btn btn-sm btn-outline-success py-0 px-2 fw-bold" style="font-size: 8pt;" id="btnFormatarApreensaoLimpa">
+                                                    <i class="bi bi-magic me-1"></i> Formatar & Limpar Sujeiras
+                                                </button>
                                                 <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 fw-semibold" style="font-size: 8pt;" onclick="const ta = document.getElementById('inputApreensao'); ta.select(); document.execCommand('copy');">
                                                     <i class="bi bi-clipboard me-1"></i> Copiar Lista
                                                 </button>
@@ -3395,11 +3398,62 @@
                 }
             };
             // Inicia as tentativas após o documento estar pronto
-            $(document).ready(function() {
-                setTimeout(() => tentarCarregar(20), 500);
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const btnFormatar = document.getElementById('btnFormatarApreensaoLimpa');
+        if (btnFormatar) {
+            btnFormatar.addEventListener('click', function() {
+                const ta = document.getElementById('inputApreensao');
+                if (!ta || !ta.value.trim()) {
+                    if (typeof Swal !== 'undefined') Swal.fire('Aviso', 'Nenhum texto de apreensão para formatar.', 'info');
+                    return;
+                }
+
+                let texto = ta.value;
+                let linhas = texto.split('\n');
+                let limpas = [];
+                let contador = 1;
+
+                linhas.forEach(linha => {
+                    let l = linha.trim();
+                    if (!l) return;
+
+                    // Se for título de grupo
+                    if (l.startsWith('<strong>') || l.startsWith('Objetos apreendidos')) {
+                        limpas.push('\n' + l);
+                        return;
+                    }
+
+                    // Remover sujeiras redundantes do BOE
+                    l = l.replace(/,\s*Mod:\s*NÃO INFORMADO/gi, '');
+                    l = l.replace(/,\s*número de série\s*NÃO INFORMADO/gi, '');
+                    l = l.replace(/Marca:\s*NÃO INFORMADO,\s*/gi, '');
+                    l = l.replace(/Cor:\s*NÃO INFORMADO,\s*/gi, '');
+                    l = l.replace(/;\s*$/g, '').replace(/\.\s*$/g, '');
+
+                    if (l) {
+                        let num = String(contador++).padStart(2, '0');
+                        limpas.push(`ITEM ${num}: ${l}.`);
+                    }
+                });
+
+                ta.value = limpas.join('\n').trim();
+
+                const badge = document.getElementById('badgeContadorItens');
+                if (badge) badge.innerText = (contador - 1) + ' itens formatados';
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Apreensão Formatada!',
+                        text: 'Todas as redundâncias (NÃO INFORMADO) foram removidas e a lista foi organizada.',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                }
             });
         }
-    })();
+    });
     </script>
     </script>
 

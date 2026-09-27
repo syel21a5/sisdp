@@ -4749,6 +4749,10 @@ window.OcorrenciasApp = {
                 textoFinal += `, e ${anomaliasExtras.join(' e ')}`;
             }
 
+            if (!textoFinal.endsWith('.')) {
+                textoFinal += '.';
+            }
+
             $('#textareaAlienacaoBemCompleto').val(textoFinal);
 
             // 🧠 CÁLCULO PREDITIVO DAS RESPOSTAS AOS QUESITOS
