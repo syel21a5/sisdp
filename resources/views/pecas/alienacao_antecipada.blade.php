@@ -43,14 +43,14 @@
             <div id="editor" class="preservar-espacamento">
                 <!-- CONTEÚDO DO DOCUMENTO -->
                 <p style="text-align: left; line-height: 1.6; margin: 0.2em 0; padding: 0; font-weight: bold;">
-                    EXCELENTÍSSIMO(A) SENHOR(A) DOUTOR(A) JUIZ(A) DE DIREITO DA COMARCA DE AFOGADOS DA INGAZEIRA – ESTADO DE PERNAMBUCO
+                    EXCELENTÍSSIMO(A) SENHOR(A) DOUTOR(A) JUIZ(A) DE DIREITO DA COMARCA DE {{ !empty($dadosArray['alienacao_comarca']) ? mb_strtoupper($dadosArray['alienacao_comarca']) : (!empty($dadosArray['cidade']) ? mb_strtoupper($dadosArray['cidade']) : 'AFOGADOS DA INGAZEIRA') }} – ESTADO DE PERNAMBUCO
                 </p>
                 <p style="line-height: 1.6; margin: 0.2em 0; padding: 0;">&nbsp;</p>
                 
                 <ul style="list-style-type: disc; margin-left: 20px;">
                     <li><strong>PROCEDIMENTO POLICIAL:</strong> INQUÉRITO POLICIAL Nº {{ !empty($dadosArray['ip']) ? $dadosArray['ip'] : 'NÃO INFORMADO' }}</li>
                     <li><strong>BOLETIM DE OCORRÊNCIA:</strong> {{ !empty($dadosArray['boe']) ? $dadosArray['boe'] : 'NÃO INFORMADO' }} (Flagrante Delito / Complementa BO nº {{ !empty($dadosArray['boe_pm']) ? $dadosArray['boe_pm'] : 'NÃO INFORMADO' }})</li>
-                    <li><strong>BEM APREENDIDO:</strong> Motocicleta Honda CG 150 Titan, ano 2006/2006, cor prata, ostentando placa artesanal MVK-8513 e chassi aparente 9C2KC08506R825365 com sinais de adulteração mecânica</li>
+                    <li><strong>BEM APREENDIDO:</strong> {{ !empty($dadosArray['alienacao_bem']) ? $dadosArray['alienacao_bem'] : 'Veículo automotor apreendido' }}</li>
                     <li><strong>IMPUTADO:</strong> {{ !empty($dadosArray['lista_autores']) ? implode(', ', array_column($dadosArray['lista_autores'], 'nome')) : (!empty($dadosArray['autores']) ? implode(', ', array_column($dadosArray['autores'], 'nome')) : 'NÃO INFORMADO') }}</li>
                     <li><strong>VÍTIMA:</strong> A Sociedade / A Fé Pública</li>
                     <li><strong>TIPIFICAÇÃO PENAL:</strong> {{ !empty($dadosArray['incidencia_penal']) ? $dadosArray['incidencia_penal'] : 'Art. 311, § 2º, inciso III, do Código Penal Brasileiro' }}</li>
@@ -68,14 +68,14 @@
                 <p style="line-height: 1.6; margin: 0.2em 0; padding: 0;">&nbsp;</p>
 
                 <p style="text-align: justify; line-height: 1.6; margin: 0.2em 0; padding: 0;">
-                    A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, por intermédio do Delegado de Polícia Titular da 171ª Circunscrição de Iguaraci/PE, no uso de suas atribuições constitucionais e legais conferidas pelo art. 144, § 4º, da Constituição Federal e art. 6º do Código de Processo Penal, no âmbito do <strong>Inquérito Policial nº {{ !empty($dadosArray['ip']) ? $dadosArray['ip'] : 'NÃO INFORMADO' }}</strong>, vem, respeitosamente, perante Vossa Excelência, com fundamento no <strong>artigo 144-A do Código de Processo Penal</strong>, apresentar a presente <strong>REPRESENTAÇÃO PELA ALIENAÇÃO ANTECIPADA DE VEÍCULO AUTOMOTOR APREENDIDO</strong>, pelas razões fáticas e jurídicas a seguir expostas:
+                    A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, por intermédio do Delegado de Polícia Titular da {{ !empty($dadosArray['alienacao_delegacia']) ? $dadosArray['alienacao_delegacia'] : (!empty($dadosArray['delegacia']) ? $dadosArray['delegacia'] : '167ª Circunscrição de Afogados da Ingazeira/PE') }}, no uso de suas atribuições constitucionais e legais conferidas pelo art. 144, § 4º, da Constituição Federal e art. 6º do Código de Processo Penal, no âmbito do <strong>Inquérito Policial nº {{ !empty($dadosArray['ip']) ? $dadosArray['ip'] : 'NÃO INFORMADO' }}</strong>, vem, respeitosamente, perante Vossa Excelência, com fundamento no <strong>artigo 144-A do Código de Processo Penal</strong>, apresentar a presente <strong>REPRESENTAÇÃO PELA ALIENAÇÃO ANTECIPADA DE VEÍCULO AUTOMOTOR APREENDIDO</strong>, pelas razões fáticas e jurídicas a seguir expostas:
                 </p>
 
                 <p style="line-height: 1.6; margin: 0.2em 0; padding: 0;">&nbsp;</p>
 
                 <p style="text-align: justify; line-height: 1.6; margin: 0.2em 0; padding: 0;">
                     <strong>PRELIMINARMENTE (DAS NOTIFICAÇÕES E INTIMAÇÕES ELETRÔNICAS):</strong><br>
-                    Requer-se que todas as futuras notificações, despachos, decisões interlocutórias e intimações dirigidas a esta Autoridade Policial sejam formalmente encaminhadas à Delegacia de Polícia da 171ª Circunscrição de Iguaraci/PE através do endereço eletrônico institucional: <strong>dp171circ.iguaraci@policiacivil.pe.gov.br</strong>.
+                    Requer-se que todas as futuras notificações, despachos, decisões interlocutórias e intimações dirigidas a esta Autoridade Policial sejam formalmente encaminhadas à Delegacia de Polícia através do endereço eletrônico institucional: <strong>{{ !empty($dadosArray['alienacao_email']) ? $dadosArray['alienacao_email'] : 'dp167circ.afogados@policiacivil.pe.gov.br' }}</strong>.
                 </p>
 
                 <p style="line-height: 1.6; margin: 0.2em 0; padding: 0;">&nbsp;</p>
@@ -122,23 +122,23 @@
                     <li>A <strong>determinação ao DETRAN/PE</strong> para a imediata remoção do veículo das dependências da Delegacia de Polícia;</li>
                     <li>O <strong>depósito do montante arrecadado</strong> em conta judicial remunerada vinculada ao presente feito criminal;</li>
                     <li>A <strong>determinação para a expedição de Certificado de Registro de Veículo (CRV/CRLV)</strong> em favor do arrematante, inteiramente livre e desembaraçado de multas ou gravames anteriores;</li>
-                    <li>A <strong>remessa da respeitável decisão interlocutória e de todas as intimações/notificações</strong> ao e-mail institucional: dp171circ.iguaraci@policiacivil.pe.gov.br.</li>
+                    <li>A <strong>remessa da respeitável decisão interlocutória e de todas as intimações/notificações</strong> ao e-mail institucional: <strong>{{ !empty($dadosArray['alienacao_email']) ? $dadosArray['alienacao_email'] : 'dp167circ.afogados@policiacivil.pe.gov.br' }}</strong>.</li>
                 </ol>
 
                 <p style="text-align: left; line-height: 1.6; margin: 0.2em 0; padding: 0;">
                     Nestes termos, pede e aguarda deferimento.
                 </p>
                 <p style="text-align: left; line-height: 1.6; margin: 0.2em 0; padding: 0;">
-                    {{ !empty($dadosArray['cidade']) ? $dadosArray['cidade'] : 'Iguaraci' }} – PE, {{ !empty($dadosArray['data_ext']) ? $dadosArray['data_ext'] : date('d/m/Y') }}.
+                    {{ !empty($dadosArray['cidade']) ? $dadosArray['cidade'] : 'Afogados da Ingazeira' }} – PE, {{ !empty($dadosArray['data_ext']) ? $dadosArray['data_ext'] : date('d/m/Y') }}.
                 </p>
 
                 <p style="line-height: 1.6; margin: 0.2em 0; padding: 0;">&nbsp;</p>
                 <p style="line-height: 1.6; margin: 0.2em 0; padding: 0;">&nbsp;</p>
 
                 <!-- Área de assinaturas -->
-                <div class="assinatura-area text-center">
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;"><strong>{{ !empty($dadosArray['delegado']) ? $dadosArray['delegado'] : 'NÃO INFORMADO' }}</strong></p>
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;">Delegado(a) de Polícia</p>
+                <div class="assinatura-area" style="margin-top: 40px; text-align: center;">
+                    <p style="text-align: center; line-height: 1.4; margin: 0.1em 0; padding: 0;"><strong>{{ !empty($dadosArray['delegado']) ? $dadosArray['delegado'] : 'NÃO INFORMADO' }}</strong></p>
+                    <p style="text-align: center; line-height: 1.4; margin: 0.1em 0; padding: 0;">Delegado(a) de Polícia</p>
                 </div>
             </div>
 

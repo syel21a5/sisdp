@@ -404,6 +404,15 @@ class PromptGeneratorController extends Controller
                 $dados['ip'] = '';
             }
 
+            // Garante extração do BOE PMPE caso a IA não tenha pego ou tenha vindo vazio
+            if (empty($dados['boe_pm'])) {
+                if (preg_match('/Complementa\s+o\s+BO\s+N[úu]mero:\s*([0-9A-Za-z]+)/i', $texto, $pmMatch)) {
+                    $dados['boe_pm'] = trim($pmMatch[1]);
+                } elseif (preg_match('/BO\s+PM\s*(?:N[º°\.]*)?\s*:?\s*([0-9A-Za-z]+)/i', $texto, $pmMatch2)) {
+                    $dados['boe_pm'] = trim($pmMatch2[1]);
+                }
+            }
+
             // 3. Salvar no Cache (incluindo texto_raw para o gerador de prompts)
             Log::info("Extração via IA: Salvando novos dados no CACHE.");
             $dados['texto_raw'] = $texto;

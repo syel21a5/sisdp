@@ -698,8 +698,44 @@ $(document).ready(function () {
                                 legend: { position: 'bottom', labels: { font: { size: 11 }, usePointStyle: true } },
                                 tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}` } }
                             },
-                            cutout: '65%'
-                        }
+                            cutout: '65%',
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        boxWidth: 12,
+                                        font: { size: 11, weight: 'bold' }
+                                    }
+                                }
+                            }
+                        },
+                        plugins: [{
+                            id: 'centroTotalVeiculos',
+                            beforeDraw: function(chart) {
+                                const width = chart.width;
+                                const height = chart.height;
+                                const ctx = chart.ctx;
+                                ctx.restore();
+
+                                const fontSize = (height / 125).toFixed(2);
+                                ctx.font = `bold ${fontSize}em sans-serif`;
+                                ctx.textBaseline = "middle";
+                                ctx.fillStyle = "#0f172a";
+
+                                const text = String(contadorTotal);
+                                const textX = Math.round((width - ctx.measureText(text).width) / 2);
+                                const textY = height / 2 - 8;
+                                ctx.fillText(text, textX, textY);
+
+                                ctx.font = `600 ${(height / 300).toFixed(2)}em sans-serif`;
+                                ctx.fillStyle = "#64748b";
+                                const label = "TOTAL";
+                                const labelX = Math.round((width - ctx.measureText(label).width) / 2);
+                                const labelY = height / 2 + 12;
+                                ctx.fillText(label, labelX, labelY);
+                                ctx.save();
+                            }
+                        }]
                     });
                     console.log('✅ Gráfico de veículos renderizado com sucesso');
                 } catch (err) {
@@ -711,12 +747,18 @@ $(document).ready(function () {
             }
         }
 
-        // ── Resumo narrativo ──
+        // ── Resumo narrativo & Métrica de Restituição ──
         if (contadorTotal > 0) {
-            const texto = `No período: ${contadorApreendido} apreendido(s), ${contadorDevolvido} devolvido(s), ${contadorAnalise} periciado, ${contadorArquivado} arquivado(s). Total: ${contadorTotal} veículo(s).`;
-            $('#textoResumoNarrativoVeiculo').text(texto);
+            const taxa = Math.round((contadorDevolvido / contadorTotal) * 100);
+            $('#badgeTaxaDevolucaoVeiculo').text(`${taxa}%`);
+            $('#barraTaxaDevolucaoVeiculo').css('width', `${taxa}%`).attr('aria-valuenow', taxa);
+
+            const texto = `No período analisado: <strong>${contadorApreendido}</strong> apreendido(s), <strong>${contadorDevolvido}</strong> devolvido(s), <strong>${contadorAnalise}</strong> em perícia e <strong>${contadorArquivado}</strong> arquivado(s). Volume total sob controle: <strong>${contadorTotal}</strong> veículos.`;
+            $('#textoResumoNarrativoVeiculo').html(texto);
             $('#resumoNarrativoVeiculo').show();
         } else {
+            $('#badgeTaxaDevolucaoVeiculo').text(`0%`);
+            $('#barraTaxaDevolucaoVeiculo').css('width', `0%`);
             $('#resumoNarrativoVeiculo').hide();
         }
 
@@ -789,40 +831,154 @@ $(document).ready(function () {
         }) : veiculos;
 
         const tituloStatus = status ? status : 'TODOS';
-        $('#modalDetalhesStatusVeiculoTitulo').text(`Veículos — Status: ${tituloStatus} (${veiculosDoStatus.length})`);
+        
+        // Cores e ícones dinâmicos no cabeçalho do modal conforme o status
+        const $modalHeader = $('#modalDetalhesStatusVeiculo .modal-header');
+        let badgeIcone = 'bi-car-front';
+        let gradienteHeader = 'linear-gradient(135deg, #1e293b 0%, #334155 100%)';
+
+        const statusNorm = tituloStatus.toUpperCase();
+        if (statusNorm === 'APREENDIDO') {
+            gradienteHeader = 'linear-gradient(135deg, #991b1b 0%, #dc2626 100%)';
+            badgeIcone = 'bi-shield-x';
+        } else if (statusNorm === 'DEVOLVIDO') {
+            gradienteHeader = 'linear-gradient(135deg, #166534 0%, #16a34a 100%)';
+            badgeIcone = 'bi-shield-check';
+        } else if (statusNorm === 'PERICIADO') {
+            gradienteHeader = 'linear-gradient(135deg, #b45309 0%, #d97706 100%)';
+            badgeIcone = 'bi-search';
+        }
+
+        $modalHeader.attr('style', `background: ${gradienteHeader} !important; border-bottom: none;`);
+        
+        $('#modalDetalhesStatusVeiculoTitulo').html(`
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi ${badgeIcone} fs-5 text-white"></i>
+                <span class="fw-bold text-white fs-6">Veículos Sob Custódia & Perícia</span>
+                <span class="badge bg-white text-dark fw-bold px-2 py-1 ms-2" style="font-size: 0.78rem;">${tituloStatus}</span>
+                <span class="badge bg-black bg-opacity-25 text-white fw-normal px-2 py-1" style="font-size: 0.78rem;">${veiculosDoStatus.length} veículos</span>
+            </div>
+        `);
+
         const $conteudo = $('#conteudoDetalhesStatusVeiculo').empty();
 
         if (veiculosDoStatus.length === 0) {
-            $conteudo.append('<p class="text-center text-muted">Nenhum veículo encontrado para este status.</p>');
+            $conteudo.append(`
+                <div class="card border-0 shadow-sm p-5 text-center bg-white rounded-3">
+                    <i class="bi bi-car-front display-4 text-muted mb-3 opacity-50"></i>
+                    <h5 class="fw-bold text-dark">Nenhum veículo encontrado</h5>
+                    <p class="text-muted mb-0 small">Não constam veículos com o status <strong>${tituloStatus}</strong> no período filtrado.</p>
+                </div>
+            `);
         } else {
+            // Mapeia tipos/marcas para filtros rápidos (Chips de marcas)
+            const marcasCount = {};
+            veiculosDoStatus.forEach(v => {
+                let marca = 'OUTROS';
+                const desc = (v.veiculo || '').toUpperCase();
+                if (desc.includes('HONDA')) marca = 'HONDA';
+                else if (desc.includes('YAMAHA')) marca = 'YAMAHA';
+                else if (desc.includes('FIAT')) marca = 'FIAT';
+                else if (desc.includes('VOLKSWAGEN') || desc.includes('VW')) marca = 'VOLKSWAGEN';
+                else if (desc.includes('CHEVROLET') || desc.includes('GM')) marca = 'CHEVROLET';
+                else if (desc.includes('TOYOTA')) marca = 'TOYOTA';
+                else if (desc.includes('FORD')) marca = 'FORD';
+                else if (desc.includes('HYUNDAI')) marca = 'HYUNDAI';
+                else if (desc.includes('RENAULT')) marca = 'RENAULT';
+                
+                marcasCount[marca] = (marcasCount[marca] || 0) + 1;
+            });
+
+            let chipsMarcasHtml = `
+                <button type="button" class="btn btn-sm btn-outline-primary active btn-filtro-marca-veiculo px-3 py-1 fw-bold rounded-pill" data-marca="">
+                    Todos (${veiculosDoStatus.length})
+                </button>
+            `;
+            Object.keys(marcasCount).sort((a,b) => marcasCount[b] - marcasCount[a]).forEach(marca => {
+                chipsMarcasHtml += `
+                    <button type="button" class="btn btn-sm btn-outline-secondary btn-filtro-marca-veiculo px-2 py-1 small rounded-pill" data-marca="${marca}">
+                        ${marca} <span class="badge bg-light text-dark ms-1">${marcasCount[marca]}</span>
+                    </button>
+                `;
+            });
+
             const tabela = `
-            <div class="table-responsive">
-                <table id="tabelaDetalhesModalVeiculo" class="table table-striped table-hover table-sm" style="font-size: 0.85rem; white-space: nowrap; width: 100%;">
-                    <thead class="table-dark">
+            <div class="bg-light p-3 rounded-3 mb-3 border">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                    <small class="text-muted fw-bold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
+                        <i class="bi bi-funnel me-1"></i>Filtro Rápido por Fabricante / Marca:
+                    </small>
+                </div>
+                <div class="d-flex flex-wrap gap-1 align-items-center" id="chipsMarcasVeiculoContainer">
+                    ${chipsMarcasHtml}
+                </div>
+            </div>
+
+            <div class="table-responsive rounded-3 border bg-white shadow-sm">
+                <table id="tabelaDetalhesModalVeiculo" class="table table-hover align-middle mb-0 w-100" style="font-size: 0.88rem;">
+                    <thead style="background-color: #0f172a; color: #f8fafc;">
                         <tr>
-                            <th>#</th>
-                            <th>Data</th>
-                            <th>BOE</th>
-                            <th>SEI</th>
-                            <th>Pessoa</th>
-                            <th>Veículo</th>
-                            <th>Placa</th>
-                            <th>Chassi</th>
+                            <th style="width: 22%; padding: 12px 14px;">PROCEDIMENTO / DATA</th>
+                            <th style="width: 28%;">VEÍCULO & ESPECIFICAÇÃO</th>
+                            <th style="width: 20%;">PLACA & CHASSI</th>
+                            <th style="width: 22%;">PROPRIETÁRIO / CONDUTOR</th>
+                            <th style="width: 8%; text-align: center;">AÇÃO</th>
                         </tr>
                     </thead>
                     <tbody>
                         ${veiculosDoStatus.map((v, i) => {
-                            const nomesBadges = (v.pessoa || '-').split(' - ').map(nome => `<span class="badge bg-light border text-dark fw-normal me-1 mb-1" style="font-size: 0.8rem; padding: 4px 8px;">${nome.trim()}</span>`).join('');
+                            const dataFmt = formatarDataParaInput(v.data) || '-';
+                            const boeFmt = v.boe ? `<span class="fw-bold text-primary font-monospace">${v.boe}</span>` : '<span class="text-muted small">Sem BOE</span>';
+                            const seiFmt = v.sei ? `<div class="text-muted font-monospace" style="font-size: 0.76rem;"><i class="bi bi-archive me-1"></i>${v.sei}</div>` : '';
+
+                            const placaFmt = v.placa ? `
+                                <div class="d-flex align-items-center gap-1 mb-1">
+                                    <span class="badge bg-dark text-white font-monospace border px-2 py-1">${v.placa}</span>
+                                    <button type="button" class="btn btn-sm btn-light border py-0 px-1 btn-copiar-dado" data-valor="${v.placa}" title="Copiar Placa">
+                                        <i class="bi bi-copy" style="font-size: 0.75rem;"></i>
+                                    </button>
+                                </div>
+                            ` : '<span class="text-muted small d-block">Sem Placa</span>';
+
+                            const chassiFmt = v.chassi ? `
+                                <div class="d-flex align-items-center gap-1">
+                                    <span class="text-secondary font-monospace small text-truncate" style="max-width: 130px;" title="${v.chassi}"><i class="bi bi-upc me-1"></i>${v.chassi}</span>
+                                    <button type="button" class="btn btn-sm btn-light border py-0 px-1 btn-copiar-dado" data-valor="${v.chassi}" title="Copiar Chassi">
+                                        <i class="bi bi-copy" style="font-size: 0.75rem;"></i>
+                                    </button>
+                                </div>
+                            ` : '<span class="text-muted small">Sem Chassi</span>';
+
+                            const nomesBadges = (v.pessoa || '-').split(' - ').map(nome => `<span class="badge bg-light border text-dark fw-normal me-1 mb-1" style="font-size: 0.78rem;"><i class="bi bi-person me-1"></i>${nome.trim()}</span>`).join('');
+
                             return `
                             <tr>
-                                <td>${i+1}</td>
-                                <td>${formatarDataParaInput(v.data) || '-'}</td>
-                                <td><strong>${v.boe || '-'}</strong></td>
-                                <td>${v.sei || '-'}</td>
-                                <td style="white-space: normal; min-width: 150px;">${nomesBadges}</td>
-                                <td style="white-space: normal; min-width: 200px;">${v.veiculo || '-'}</td>
-                                <td>${v.placa || '-'}</td>
-                                <td><code>${v.chassi || '-'}</code></td>
+                                <td style="padding: 12px 14px;">
+                                    <div class="d-flex align-items-center gap-2 mb-1">
+                                        <i class="bi bi-file-earmark-text text-secondary"></i>
+                                        <div>${boeFmt}</div>
+                                    </div>
+                                    <div class="small text-muted mb-1"><i class="bi bi-calendar-event me-1"></i>${dataFmt}</div>
+                                    ${seiFmt}
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark mb-1">
+                                        <i class="bi bi-car-front text-primary me-1"></i>${v.veiculo || 'NÃO ESPECIFICADO'}
+                                    </div>
+                                    <span class="badge bg-light text-secondary border" style="font-size: 0.72rem;">${v.status || 'OUTROS'}</span>
+                                </td>
+                                <td>
+                                    ${placaFmt}
+                                    ${chassiFmt}
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap">${nomesBadges}</div>
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-primary fw-semibold px-2 py-1 shadow-sm btn-abrir-veiculo-modal" data-id="${v.id}" title="Carregar na tela principal">
+                                        <i class="bi bi-box-arrow-up-right me-1"></i> Abrir
+                                    </button>
+                                </td>
                             </tr>
                             `;
                         }).join('')}
@@ -833,44 +989,108 @@ $(document).ready(function () {
 
             var el = document.getElementById('modalDetalhesStatusVeiculo');
             var m = el ? bootstrap.Modal.getOrCreateInstance(el) : null;
+            if (m) m.show();
 
             try {
                 if ($.fn.DataTable && $.fn.DataTable.isDataTable('#tabelaDetalhesModalVeiculo')) {
                     $('#tabelaDetalhesModalVeiculo').DataTable().destroy();
                 }
                 if ($.fn.DataTable) {
-                    $('#tabelaDetalhesModalVeiculo').DataTable({
+                    const dtVeiculo = $('#tabelaDetalhesModalVeiculo').DataTable({
                         language: {
                             emptyTable: "Nenhum registro encontrado na tabela",
-                            info: "Mostrando de _START_ até _END_ de _TOTAL_ registros",
-                            infoEmpty: "Mostrando 0 até 0 de 0 registros",
-                            infoFiltered: "(Filtrados de _MAX_ registros)",
-                            lengthMenu: "Mostrar _MENU_ registros",
+                            info: "Mostrando _START_ a _END_ de _TOTAL_ veículos",
+                            infoEmpty: "Mostrando 0 de 0 veículos",
+                            infoFiltered: "(filtrados de _MAX_ veículos)",
+                            lengthMenu: "Exibir _MENU_ por página",
                             loadingRecords: "Carregando...",
                             processing: "Processando...",
-                            search: "Pesquisar:",
-                            zeroRecords: "Nenhum registro encontrado",
+                            search: "Filtrar nesta lista:",
+                            zeroRecords: "Nenhum veículo encontrado com esse critério",
                             paginate: {
-                                first: "Primeiro",
-                                last: "Último",
-                                next: "Próximo",
-                                previous: "Anterior"
+                                first: "«",
+                                last: "»",
+                                next: "›",
+                                previous: "‹"
                             }
                         },
                         pageLength: 10,
-                        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
+                        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+                        order: [[0, 'desc']],
                         responsive: true
+                    });
+
+                    // Handler para chips de marca
+                    $('#modalDetalhesStatusVeiculo').off('click', '.btn-filtro-marca-veiculo').on('click', '.btn-filtro-marca-veiculo', function() {
+                        const marca = $(this).data('marca') || '';
+                        $('.btn-filtro-marca-veiculo').removeClass('btn-primary active text-white').addClass('btn-outline-secondary');
+                        $(this).removeClass('btn-outline-secondary').addClass('btn-primary active text-white');
+                        
+                        if (marca === 'OUTROS') {
+                            // Se clicou em outros, busca termos que não são as montadoras principais
+                            dtVeiculo.search('').columns().search('').draw();
+                            dtVeiculo.column(1).search(marca).draw();
+                        } else if (!marca) {
+                            dtVeiculo.column(1).search('').draw();
+                        } else {
+                            dtVeiculo.column(1).search(marca).draw();
+                        }
                     });
                 }
             } catch (e) {
-                console.error("Erro ao inicializar DataTables:", e);
+                console.error("Erro ao inicializar DataTables no modal de veículos:", e);
             }
-
-            if (m) m.show();
         }
     }
 
     // === EVENTOS ===
+
+    // Ação de abrir veículo direto da listagem do modal de status
+    $(document).on('click', '.btn-abrir-veiculo-modal', function(e) {
+        e.preventDefault();
+        const id = $(this).data('id');
+        if (!id) return;
+
+        // Fecha o modal de status
+        const modalEl = document.getElementById('modalDetalhesStatusVeiculo');
+        if (modalEl) {
+            const m = bootstrap.Modal.getInstance(modalEl);
+            if (m) m.hide();
+        }
+
+        // Muda para a primeira aba (Cadastro / Dados do Veículo)
+        const subAbaBtn = document.querySelector('#subAbasVeiculo a[href="#dados-veiculo"]');
+        if (subAbaBtn) {
+            const tab = bootstrap.Tab.getOrCreateInstance(subAbaBtn);
+            tab.show();
+        }
+
+        // Carrega os dados do veículo pelo ID
+        carregarVeiculo(id);
+
+        // Rolagem suave até o formulário
+        $('html, body').animate({
+            scrollTop: $('#formVeiculo').offset().top - 80
+        }, 300);
+    });
+
+    // Copiar Placa / Chassi com 1 clique no modal
+    $(document).on('click', '.btn-copiar-dado', function(e) {
+        e.stopPropagation();
+        const $btn = $(this);
+        const valor = $btn.data('valor');
+        if (!valor) return;
+
+        navigator.clipboard.writeText(valor).then(() => {
+            const iconOriginal = $btn.html();
+            $btn.html('<i class="bi bi-check2 text-success" style="font-size: 0.75rem;"></i>');
+            setTimeout(() => {
+                $btn.html(iconOriginal);
+            }, 1200);
+        }).catch(err => {
+            console.error('Falha ao copiar:', err);
+        });
+    });
 
     // Eventos dos botões principais
     $('#btnNovoVeiculo').click(novoVeiculo);

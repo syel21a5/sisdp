@@ -23,8 +23,8 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
     <!-- Seu CSS personalizado -->
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/dark_mode.css') }}?v={{ time() }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ time() }}_sidebarHighTech">
+
 
     <!-- jQuery + jQuery UI + jQuery Mask -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -42,140 +42,8 @@
 </head>
 <body>
     <!-- Menu Lateral -->
-    <div class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <h5><i class="bi bi-menu-button-wide"></i> Menu do Sistema</h5>
-            @php
-                // Verifica permissões do usuário
-                $userPermissions = Auth::user()->permissions ?? [];
-                $hasMenuAccess = isset($userPermissions['menu_lateral']) ? $userPermissions['menu_lateral'] : true;
-                $canApreensao = isset($userPermissions['apreensao']) ? $userPermissions['apreensao'] : true;
-                $canAdministrativo = isset($userPermissions['administrativo']) ? $userPermissions['administrativo'] : true;
-                $canCelular = isset($userPermissions['celular']) ? $userPermissions['celular'] : true;
-                $canVeiculo = isset($userPermissions['veiculo']) ? $userPermissions['veiculo'] : true;
-                $canIntimacao = isset($userPermissions['intimacao']) ? $userPermissions['intimacao'] : true;
-                $canApreensaoOutros = isset($userPermissions['apreensao_outros']) ? $userPermissions['apreensao_outros'] : true;
-                $canApfd = isset($userPermissions['apfd']) ? $userPermissions['apfd'] : true;
-                $canAuditoriaChips = isset($userPermissions['auditoria_chips']) ? $userPermissions['auditoria_chips'] : false;
-                $canInfopol = isset($userPermissions['infopol']) ? $userPermissions['infopol'] : true;
-                $canRelatorios = isset($userPermissions['relatorios']) ? $userPermissions['relatorios'] : true;
-            @endphp
-            @if(!$hasMenuAccess)
-                <!-- <span class="access-indicator">Acesso Restrito</span> -->
-                <!-- nome - Acesso Restrito - foi removido aqui -->
-            @endif
-        </div>
-
-        <ul class="sidebar-menu">
-            <li>
-                <a href="{{ route('geral') }}">
-                    <i class="bi bi-house-door-fill"></i> Home
-                </a>
-            </li>
-
-            <!-- NOVO ITEM: Módulo APFD -->
-            @if($hasMenuAccess && $canApfd)
-            <li class="{{ !$hasMenuAccess ? 'menu-disabled' : '' }}">
-                <a href="{{ route('inicio') }}" class="{{ !$hasMenuAccess ? 'permission-tooltip' : '' }}">
-                    <i class="bi bi-file-earmark-text"></i> Módulo APFD | IP
-                </a>
-            </li>
-            @endif
-
-
-            @if($hasMenuAccess && $canAdministrativo)
-            <li>
-                <a href="{{ route('administrativo.index') }}" target="_blank">
-                    <i class="bi bi-archive"></i> Administrativo
-                </a>
-            </li>
-            @endif
-
-            @if($hasMenuAccess && $canApreensao && ($canCelular || $canVeiculo))
-            <li>
-                <div class="sidebar-group-card">
-                    <button class="menu-toggle" type="button" onclick="toggleSubmenu('apreensao-submenu')">
-                        <span><i class="bi bi-bag-check"></i>Apreensão</span>
-                        <i class="bi bi-chevron-down"></i>
-                    </button>
-                    <ul class="sidebar-submenu" id="apreensao-submenu">
-                        @if($canCelular)
-                        <li><a href="{{ route('celular') }}" target="_blank"><i class="bi bi-phone"></i>Celulares</a></li>
-                        @endif
-                        @if($canVeiculo)
-                        <li><a href="{{ route('veiculo') }}" target="_blank"><i class="bi bi-car-front"></i>Veículos</a></li>
-                        @endif
-                        @if($canApreensaoOutros)
-                        <li><a href="#"><i class="bi bi-box-seam"></i>Outros Itens</a></li>
-                        @endif
-                    </ul>
-                </div>
-            </li>
-            @endif
-            @if($hasMenuAccess && $canIntimacao)
-            <li>
-                <a href="{{ route('intimacao.index') }}" target="_blank">
-                    <i class="bi bi-envelope-paper"></i>Intimação
-                </a>
-            </li>
-            @endif
-            @if($hasMenuAccess && $canRelatorios)
-            <li>
-                <div class="sidebar-group-card">
-                    <button class="menu-toggle" type="button" onclick="toggleSubmenu('relatorios-submenu')">
-                        <span><i class="bi bi-file-earmark-bar-graph-fill"></i>Relatórios</span>
-                        <i class="bi bi-chevron-down"></i>
-                    </button>
-                    <ul class="sidebar-submenu" id="relatorios-submenu">
-                        <li>
-                            <a href="{{ url('/relatorios/procedimentos') }}">
-                                <i class="bi bi-list-check"></i>Procedimentos
-                            </a>
-                        </li>
-                        <li>
-                            <a href="{{ route('consulta.pessoa.index') }}">
-                                <i class="bi bi-person-bounding-box"></i>Antecedentes
-                            </a>
-                        </li>
-                        
-                        @if($canAuditoriaChips || (Auth::check() && Auth::user()->nivel_acesso === 'administrador'))
-                        <li>
-                            <a href="{{ route('administrativo.auditoria_chips') }}" style="color: #f59e0b !important;">
-                                <i class="bi bi-diagram-3"></i>Auditoria Chips
-                            </a>
-                        </li>
-                        @endif
-                    </ul>
-                </div>
-            </li>
-
-            <!-- NOVO MENU SINCRONIZAÇÃO SDS -->
-            @if($canInfopol)
-            <li>
-                <a href="{{ route('infopol.index') }}" target="_blank" style="color: #0dcaf0;">
-                    <i class="bi bi-cloud-arrow-down"></i>Sincronização SDS
-                </a>
-            </li>
-            @endif
-            @endif
-
-            <li>
-                <a href="#" data-bs-toggle="modal" data-bs-target="#modalConfigPessoais">
-                    <i class="bi bi-gear-fill"></i> Minhas Configurações
-                </a>
-            </li>
-
-            <!-- BOTÃO DE SAIR - SEMPRE ACESSÍVEL -->
-            <li class="sidebar-footer">
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="btn-logout-sidebar">
-                        <i class="bi bi-box-arrow-right"></i> Sair do Sistema
-                    </button>
-                </form>
-            </li>
-        </ul>
-    </div>
+    <!-- Menu Lateral -->
+    @include('components.sidebar')
 
     <!-- Botão para recolher/expandir menu em dispositivos móveis -->
     <button class="menu-collapse-btn" id="menuCollapseBtn">
@@ -200,87 +68,144 @@
                 </div>
             </div>
 
-            <!-- ABAS PRINCIPAIS - Adicionei a classe personalizada -->
-            <ul class="nav nav-tabs nav-tabs-custom" id="abasPrincipais" role="tablist">
+            <!-- NAVEGAÇÃO EM LINHA ÚNICA -->
+            <ul class="nav nav-tabs nav-tabs-custom fw-bold" id="abasPrincipais" role="tablist">
                 <li class="nav-item">
-                    <a class="nav-link active" data-bs-toggle="tab" href="#aba-inicio" role="tab">Início</a>
+                    <a class="nav-link active" data-bs-toggle="tab" href="#dados" role="tab">
+                        <i class="bi bi-folder2-open text-primary me-1"></i> Dados Gerais
+                    </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" data-bs-toggle="tab" href="#aba-condutor" role="tab">Envolvido</a>
+                    <a class="nav-link" data-bs-toggle="tab" href="#aba-condutor" role="tab">
+                        <i class="bi bi-person-lines-fill text-info me-1"></i> Qualificação & Emissão Rápida
+                    </a>
                 </li>
-
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#apreensao" role="tab">
+                        <i class="bi bi-box-seam text-warning me-1"></i> Apreensão
+                    </a>
+                </li>
             </ul>
 
             <div class="tab-content mt-3">
-                <!-- ABA INÍCIO -->
-                <div class="tab-pane fade show active" id="aba-inicio" role="tabpanel">
-                    <!-- SUB-ABAS -->
-                    <ul class="nav nav-tabs mt-3" id="subAbasInicio" role="tablist">
-                        <li class="nav-item">
-                            <a class="nav-link active" data-bs-toggle="tab" href="#dados" role="tab">Dados Gerais</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" data-bs-toggle="tab" href="#apreensao" role="tab">Apreensão</a>
-                        </li>
-                    </ul>
-
-                    <div class="tab-content mt-3">
-                        <!-- Dados Gerais -->
-                        <div class="tab-pane fade show active" id="dados" role="tabpanel">
+                <!-- ABA 1: DADOS GERAIS -->
+                <div class="tab-pane fade show active" id="dados" role="tabpanel">
                             <form id="formInicio">
                                 @csrf
-                                <div class="row g-3 mb-3">
-                                    <div class="col-xl-2 col-lg-3 col-md-4 pe-1">
-                                        <input type="text" class="form-control" placeholder="DD/MM/AAAA" name="data" id="inputData">
-                                    </div>
-                                    <div class="col-xl-4 col-lg-4 col-md-8 ps-0 pe-1">
-                                        <input type="text" class="form-control" placeholder="Data Completa" name="data_comp" id="inputDataComp">
-                                    </div>
-                                    <div class="col-xl-6 col-lg-5 col-md-12 ps-0">
-                                        <input type="text" class="form-control" placeholder="Data por Extenso" name="data_ext" id="inputDataExt">
-                                    </div>
-                                </div>
-                                <div class="row g-3 mb-3">
-                                    <div class="col-lg-4 col-md-12"><input type="text" class="form-control" placeholder="IP" name="ip" id="inputIP" value="0000.0000.000000-00" readonly style="background-color: #e9ecef; cursor: not-allowed;"></div>
-                                    <div class="col-lg-4 col-md-6">
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" placeholder="BOE" name="boe" id="inputBOE">
-                                            <button class="btn btn-info" type="button" data-bs-toggle="modal" data-bs-target="#modalImportarBoeGeral" title="Importar Histórico do BOE"><i class="bi bi-upload"></i></button>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-4 col-md-6"><input type="text" class="form-control" placeholder="BOE PM" name="boe_pm" id="inputBOEPM"></div>
-                                </div>
-                                <div class="row g-3 mb-3">
-                                    <div class="col-lg-6 col-12"><input type="text" class="form-control" placeholder="Delegado" name="delegado" id="inputDelegado"></div>
-                                    <div class="col-lg-6 col-12"><input type="text" class="form-control" placeholder="Escrivão" name="escrivao" id="inputEscrivao"></div>
-                                </div>
-                                <div class="row g-3 mb-3">
-                                    <div class="col-lg-6 col-12"><input type="text" class="form-control" placeholder="Delegacia" name="delegacia" id="inputDelegacia"></div>
-                                    <div class="col-lg-6 col-12"><input type="text" class="form-control" placeholder="Cidade" name="cidade" id="inputCidade"></div>
-                                </div>
-                                <div class="row g-3 mb-3">
-                                    <div class="col-lg-6 col-12"><input type="text" class="form-control" placeholder="Policial 1" name="policial_1" id="inputPolicial1"></div>
-                                    <div class="col-lg-6 col-12"><input type="text" class="form-control" placeholder="Policial 2" name="policial_2" id="inputPolicial2"></div>
-                                </div>
 
-                                <!-- Box para Envolvidos Extraídos -->
-                                <div class="row mt-4" id="areaEnvolvidosGeral">
-                                    <div class="col-12">
-                                        <div class="card border border-primary border-opacity-25 shadow-sm">
-                                            <div class="card-header bg-primary bg-opacity-10 border-bottom-0 py-3">
-                                                <h6 class="card-title text-primary mb-0 fw-bold"><i class="bi bi-people-fill me-2"></i>Envolvidos Extraídos do BOE</h6>
-                                            </div>
-                                            <div class="card-body p-4 text-center" id="emptyStateEnvolvidos">
-                                                <i class="bi bi-person-bounding-box text-muted opacity-50 mb-2" style="font-size: 2.5rem; display: block;"></i>
-                                                <p class="text-muted mb-0">Nenhum BOE importado ainda.</p>
-                                                <small class="text-secondary">Os envolvidos identificados aparecerão aqui. Clique neles para preencher o formulário.</small>
-                                            </div>
-                                            <div class="card-body p-3 d-none" id="populatedStateEnvolvidos">
-                                                <div id="chipsEnvolvidosGeral" class="d-flex flex-wrap gap-2 mb-2 justify-content-center"></div>
-                                                <div class="text-center mt-3">
-                                                    <small class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Clique em um chip acima para preencher automaticamente o formulário do envolvido.</small>
+                                <!-- 1. CARD: REGISTRO & IDENTIFICAÇÃO DO PROCEDIMENTO -->
+                                <div class="card border-0 shadow-sm mb-3 bg-white">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-dark fs-6">
+                                            <i class="bi bi-journal-bookmark-fill text-primary me-2"></i>Identificação do Procedimento & Registro
+                                        </span>
+                                        <span class="badge bg-light text-primary border">Registro Geral</span>
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <!-- Linha de Datas -->
+                                        <div class="row g-2 mb-3">
+                                            <div class="col-md-3 col-12">
+                                                <label for="inputData" class="form-label text-secondary fw-semibold mb-1" style="font-size: 8pt;">DATA DO FATO</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light"><i class="bi bi-calendar-event"></i></span>
+                                                    <input type="text" class="form-control form-control-sm" placeholder="DD/MM/AAAA" name="data" id="inputData">
                                                 </div>
                                             </div>
+                                            <div class="col-md-4 col-12">
+                                                <label for="inputDataComp" class="form-label text-secondary fw-semibold mb-1" style="font-size: 8pt;">DATA COMPLETA</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Data Completa" name="data_comp" id="inputDataComp">
+                                            </div>
+                                            <div class="col-md-5 col-12">
+                                                <label for="inputDataExt" class="form-label text-secondary fw-semibold mb-1" style="font-size: 8pt;">DATA POR EXTENSO</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Data por Extenso" name="data_ext" id="inputDataExt">
+                                            </div>
+                                        </div>
+
+                                        <!-- Linha de BOE / IP -->
+                                        <div class="row g-2">
+                                            <div class="col-md-4 col-12">
+                                                <label for="inputIP" class="form-label text-secondary fw-semibold mb-1" style="font-size: 8pt;">Nº DO IP</label>
+                                                <input type="text" class="form-control form-control-sm font-monospace text-muted" placeholder="IP" name="ip" id="inputIP" value="0000.0000.000000-00" readonly style="background-color: #f1f5f9; cursor: not-allowed;">
+                                            </div>
+                                            <div class="col-md-4 col-12">
+                                                <label for="inputBOE" class="form-label text-secondary fw-semibold mb-1" style="font-size: 8pt;">BOE PCPE</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light"><i class="bi bi-file-earmark-text"></i></span>
+                                                    <input type="text" class="form-control form-control-sm font-monospace fw-bold" placeholder="BOE PCPE" name="boe" id="inputBOE">
+                                                    <button class="btn btn-primary fw-semibold px-3" type="button" data-bs-toggle="modal" data-bs-target="#modalImportarBoeGeral" title="Importar Histórico do BOE">
+                                                        <i class="bi bi-cloud-arrow-down-fill me-1"></i> Extrair
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 col-12">
+                                                <label for="inputBOEPM" class="form-label text-secondary fw-semibold mb-1" style="font-size: 8pt;">BOE PMPE</label>
+                                                <input type="text" class="form-control form-control-sm font-monospace" placeholder="BOE PMPE" name="boe_pm" id="inputBOEPM">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 2. CARD: CARTÓRIO & EFETIVO POLICIAL -->
+                                <div class="card border-0 shadow-sm mb-3 bg-white">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-dark fs-6">
+                                            <i class="bi bi-building text-primary me-2"></i>Cartório & Efetivo Policial
+                                        </span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 fw-semibold" style="font-size: 7.5pt;" data-bs-toggle="modal" data-bs-target="#modalConfigPessoais">
+                                            <i class="bi bi-gear-fill me-1"></i> Minhas Configurações
+                                        </button>
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-6 col-12">
+                                                <label for="inputDelegado" class="form-label text-secondary fw-semibold mb-1" style="font-size: 8pt;">DELEGADO DE POLÍCIA</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Delegado Titular" name="delegado" id="inputDelegado">
+                                            </div>
+                                            <div class="col-md-6 col-12">
+                                                <label for="inputEscrivao" class="form-label text-secondary fw-semibold mb-1" style="font-size: 8pt;">ESCRIVÃO DE POLÍCIA</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Escrivão Titular" name="escrivao" id="inputEscrivao">
+                                            </div>
+                                        </div>
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-6 col-12">
+                                                <label for="inputDelegacia" class="form-label text-secondary fw-semibold mb-1" style="font-size: 8pt;">DELEGACIA / CIRCUNSCRIÇÃO</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Delegacia" name="delegacia" id="inputDelegacia">
+                                            </div>
+                                            <div class="col-md-6 col-12">
+                                                <label for="inputCidade" class="form-label text-secondary fw-semibold mb-1" style="font-size: 8pt;">CIDADE</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Cidade" name="cidade" id="inputCidade">
+                                            </div>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-md-6 col-12">
+                                                <label for="inputPolicial1" class="form-label text-secondary fw-semibold mb-1" style="font-size: 8pt;">POLICIAL CIVIL 1</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Policial 1" name="policial_1" id="inputPolicial1">
+                                            </div>
+                                            <div class="col-md-6 col-12">
+                                                <label for="inputPolicial2" class="form-label text-secondary fw-semibold mb-1" style="font-size: 8pt;">POLICIAL CIVIL 2</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Policial 2" name="policial_2" id="inputPolicial2">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 3. CARD: ENVOLVIDOS EXTRAÍDOS DO BOE -->
+                                <div class="card border-0 shadow-sm mb-3 bg-white" id="areaEnvolvidosGeral">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-dark fs-6">
+                                            <i class="bi bi-people-fill text-primary me-2"></i>Envolvidos Identificados no BOE
+                                        </span>
+                                        <small class="text-muted" style="font-size: 7.5pt;">Clique no chip para qualificar o envolvido</small>
+                                    </div>
+                                    <div class="card-body p-3 text-center" id="emptyStateEnvolvidos">
+                                        <i class="bi bi-person-bounding-box text-muted opacity-25 mb-2" style="font-size: 2.2rem; display: block;"></i>
+                                        <p class="text-muted mb-0 fw-semibold" style="font-size: 0.9rem;">Nenhum BOE importado no momento.</p>
+                                        <small class="text-secondary">Ao clicar em <b>Extrair</b> no campo de BOE acima, as partes identificadas aparecerão aqui.</small>
+                                    </div>
+                                    <div class="card-body p-3 d-none" id="populatedStateEnvolvidos">
+                                        <div id="chipsEnvolvidosGeral" class="d-flex flex-wrap gap-2 mb-2 justify-content-center"></div>
+                                        <div class="text-center mt-2">
+                                            <small class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Clique em um chip acima para preencher automaticamente o formulário do envolvido.</small>
                                         </div>
                                     </div>
                                 </div>
@@ -288,27 +213,35 @@
                             </form>
                         </div>
 
-                        <!-- Apreensão -->
+                        <!-- Apreensão (Aba da Home) -->
                         <div class="tab-pane fade" id="apreensao" role="tabpanel">
                             <form id="formApreensao">
-                                <div class="row g-3 mb-3">
-                                    <div class="col-12">
-                                        <textarea class="form-control" name="Apreensao" id="inputApreensao"
-                                                rows="6" placeholder="Descreva os itens apreendidos..."></textarea>
+                                <div class="card border-0 shadow-sm mt-2 bg-white">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-box-seam-fill text-warning fs-5"></i>
+                                            <div>
+                                                <h6 class="mb-0 fw-bold text-dark">Relação de Objetos Apreendidos</h6>
+                                                <small class="text-muted" style="font-size: 7.5pt;">Itens extraídos automaticamente do boletim</small>
+                                            </div>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 fw-semibold" style="font-size: 8pt;" onclick="const ta = document.getElementById('inputApreensao'); ta.select(); document.execCommand('copy');">
+                                            <i class="bi bi-clipboard me-1"></i> Copiar
+                                        </button>
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <textarea class="form-control font-monospace" name="Apreensao" id="inputApreensao"
+                                                rows="8" placeholder="Descreva os itens apreendidos ou importe um BOE para carregar automaticamente..."
+                                                style="border: 1px solid #ced4da; border-radius: 8px; font-size: 0.95rem; padding: 12px; background-color: #fafbfc;"></textarea>
                                     </div>
                                 </div>
                             </form>
-                        </div>
-                    </div> <!-- fecha tab-content das sub-abas -->
-                </div> <!-- fecha tab-pane aba-inicio -->
+                </div> <!-- fecha tab-pane apreensao -->
 
-                <!-- ABA CONDUTOR (INCLUÍDA VIA BLADE) -->
+                <!-- ABA 2: QUALIFICAÇÃO & EMISSÃO RÁPIDA (EM MEMÓRIA) -->
                 <div class="tab-pane fade" id="aba-condutor" role="tabpanel">
                     @include('wf_condutor')
                 </div>
-
-                <!-- ABA INTIMAÇÃO removida para abrir como sub-aba dinâmica -->
-                
             </div> <!-- fecha tab-content das abas principais -->
 
     <!-- ✅ MODAL EXTRAÇÃO DE BOE (SOMETNE NATIVO) -->

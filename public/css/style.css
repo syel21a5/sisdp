@@ -24,6 +24,8 @@ body.modal-open {
     margin-top: 30px;
     margin-bottom: 30px;
     box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+    max-width: 1540px !important;
+    width: 96% !important;
 }
 
 /* Cabeçalho */
@@ -180,11 +182,18 @@ body.modal-open {
 /* ESTILOS DOS PLACEHOLDERS CORRIGIDOS           */
 /* ============================================= */
 input::placeholder {
-    color: #888 !important;
+    color: #94a3b8 !important;
     opacity: 1 !important;
     font-style: normal !important;
     font-weight: normal !important;
-    /* Remove negrito de todos os placeholders */
+    transition: opacity 0.15s ease-in-out;
+}
+
+/* Ao clicar ou focar no campo, o texto de exemplo (placeholder) desaparece instantaneamente */
+input:focus::placeholder,
+textarea:focus::placeholder {
+    color: transparent !important;
+    opacity: 0 !important;
 }
 
 /* Placeholder do campo DATA - corrigido */
@@ -388,16 +397,287 @@ body {
     background-color: #121212;
 }
 
+/* ==========================================================================
+   MENU LATERAL MODERNO (POLICIAL HIGH-TECH / DARK NAVY)
+   ========================================================================== */
 .sidebar {
-    width: 280px;
-    background: linear-gradient(to bottom, #2c3e50, #34495e);
-    padding: 0;
-    box-shadow: 3px 0 10px rgba(0, 0, 0, 0.2);
-    transition: all 0.3s ease;
-    position: relative;
-    z-index: 1000;
+    width: 255px;
+    background: linear-gradient(180deg, #0b1329 0%, #080d1a 100%) !important;
+    color: #94a3b8;
     display: flex;
     flex-direction: column;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.5) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 0;
+    transition: all 0.3s ease;
+}
+
+.sidebar-header {
+    padding: 22px 18px;
+    background: linear-gradient(180deg, rgba(30, 58, 138, 0.3) 0%, rgba(11, 19, 41, 0.5) 100%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sidebar-header .brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.35rem;
+    box-shadow: 0 0 15px rgba(37, 99, 235, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.sidebar-header h5 {
+    color: #f8fafc;
+    margin: 0;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.8px;
+    line-height: 1.2;
+}
+
+.sidebar-header small {
+    color: #38bdf8;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    display: block;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 10px 10px;
+    margin: 0;
+    flex-grow: 1;
+    overflow-y: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sidebar-menu:hover {
+    overflow-y: auto;
+}
+
+/* Esconder barra de rolagem mas permitir rolar suave se a tela for pequena */
+.sidebar-menu::-webkit-scrollbar {
+    width: 4px;
+}
+.sidebar-menu::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 4px;
+}
+.sidebar-menu:hover::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* Divisores de Seção com linha sutil */
+.sidebar-section-title {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #475569;
+    padding: 14px 12px 4px 12px;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sidebar-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-menu li {
+    margin-bottom: 2px;
+}
+
+.sidebar-menu a, .sidebar-group-card .menu-toggle, .sidebar-menu .nav-link {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    color: #94a3b8 !important;
+    text-decoration: none;
+    border-radius: 9px;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 500;
+    font-size: 0.9rem;
+    border: 1px solid transparent;
+    background: transparent;
+}
+
+.sidebar-menu a:hover, .sidebar-group-card .menu-toggle:hover, .sidebar-menu .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    color: #ffffff !important;
+    transform: translateX(4px);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ITEM ATIVO COM ALTO DESTAQUE E BRILHO POLICIAL */
+.sidebar-menu a.active, .sidebar-menu li.active > a {
+    background: linear-gradient(90deg, #1d4ed8 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4) !important;
+    transform: translateX(2px);
+}
+
+.sidebar-menu a.active i, .sidebar-menu li.active > a i {
+    color: #ffffff !important;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+
+.sidebar-menu i {
+    margin-right: 12px;
+    font-size: 1.15rem;
+    width: 24px;
+    text-align: center;
+    color: #64748b;
+    transition: color 0.2s ease;
+}
+
+.sidebar-menu a:hover i {
+    color: #38bdf8;
+}
+
+/* Submenus em Árvore Moderna */
+.sidebar-submenu, #submenuRelatorios .nav {
+    list-style: none;
+    padding: 4px 0 4px 12px !important;
+    margin: 4px 0 6px 18px !important;
+    background: transparent !important;
+    border-left: 2px solid rgba(37, 99, 235, 0.3) !important;
+}
+
+.sidebar-submenu a, #submenuRelatorios .nav-link {
+    padding: 7px 12px !important;
+    font-size: 0.84rem !important;
+    color: #94a3b8 !important;
+    border-radius: 7px;
+}
+
+.sidebar-submenu a:hover, #submenuRelatorios .nav-link:hover {
+    color: #38bdf8 !important;
+    background-color: rgba(56, 189, 248, 0.1) !important;
+}
+
+/* Botão do Assistente IA Neon */
+.btn-sidebar-ai {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(37, 99, 235, 0.25)) !important;
+    border: 1px solid rgba(6, 182, 212, 0.4) !important;
+    border-radius: 10px;
+    color: #ffffff !important;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 10px rgba(6, 182, 212, 0.2);
+}
+
+.btn-sidebar-ai:hover {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.3), rgba(37, 99, 235, 0.45)) !important;
+    border-color: #22d3ee !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(6, 182, 212, 0.4) !important;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.25);
+}
+
+/* -------------------------------------------------------------
+ * 12. Estilos do Assistente IA (Police Copilot Pro - Slate Dark Moderno)
+ * ------------------------------------------------------------- */
+.btn-copilot-quick {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    font-size: 0.76rem;
+    font-weight: 500;
+    padding: 4px 9px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-copilot-quick:hover {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #38bdf8;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
+}
+
+.copilot-bubble-user {
+    background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    border-top-right-radius: 2px !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.copilot-bubble-ai {
+    background: #1e293b !important;
+    color: #f1f5f9 !important;
+    border: 1px solid #334155 !important;
+    border-top-left-radius: 2px !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.copilot-action-card {
+    background: #064e3b;
+    border: 1px solid #10b981;
+    border-left: 4px solid #34d399;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 6px;
+    transition: all 0.2s;
+}
+
+.copilot-action-card:hover {
+    border-color: #6ee7b7;
+    box-shadow: 0 2px 10px rgba(16, 185, 129, 0.25);
+}
+
+/* Placeholder com tom suave elegante (nem apagado, nem estourado) */
+#copilotInput::placeholder {
+    color: #94a3b8 !important;
+    opacity: 0.85 !important;
+    font-weight: 400 !important;
+}
+
+#copilotInput:focus::placeholder {
+    color: transparent !important;
+    opacity: 0 !important;
+}
+
+#copilotInput:focus {
+    background: #111c35 !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
 }
 
 /* Responsividade para telas médias e notebooks (Ajuste AGRESSIVO) */
@@ -1252,16 +1532,76 @@ body {
 
 /* Placeholders com estilo consistente */
 #formCelular input::placeholder {
-    color: #888 !important;
+    color: #94a3b8 !important;
     opacity: 1 !important;
-    font-style: italic;
+    font-style: normal;
     font-weight: normal !important;
 }
 
-/* Estilo para campos obrigatórios */
-#formCelular .required-field::after {
-    content: " *";
-    color: #dc3545;
+#formCelular input:focus::placeholder {
+    color: transparent !important;
+    opacity: 0 !important;
+}
+
+/* ============================================= */
+/* ESTILIZAÇÃO PREMIUM PARA O DATATABLES DO MODAL*/
+/* ============================================= */
+#modalDetalhesStatusCelular .dataTables_wrapper .dataTables_filter {
+    margin-bottom: 12px;
+}
+
+#modalDetalhesStatusCelular .dataTables_wrapper .dataTables_filter label {
+    font-weight: 600;
+    color: #334155;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#modalDetalhesStatusCelular .dataTables_wrapper .dataTables_filter input {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 6px 12px;
+    outline: none;
+    font-size: 0.88rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    transition: all 0.2s ease;
+    min-width: 220px;
+}
+
+#modalDetalhesStatusCelular .dataTables_wrapper .dataTables_filter input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+}
+
+#modalDetalhesStatusCelular .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+    background: #1e293b !important;
+    color: #fff !important;
+    border: 1px solid #1e293b !important;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+#modalDetalhesStatusCelular .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    background: #3b82f6 !important;
+    color: #fff !important;
+    border-color: #3b82f6 !important;
+    border-radius: 6px;
+}
+
+.btn-copiar-imei {
+    cursor: pointer;
+    transition: all 0.15s ease-in-out;
+}
+
+.btn-copiar-imei:hover {
+    background-color: #e2e8f0 !important;
+    border-color: #94a3b8 !important;
+}
+
+.btn-copiar-imei:active {
+    transform: scale(0.95);
 }
 
 

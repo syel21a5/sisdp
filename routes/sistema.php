@@ -78,6 +78,7 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('inicio')->group(function () {
         Route::get('/pesquisar', [InicioController::class, 'pesquisar'])->name('inicio.pesquisar');
         Route::get('/buscar-pendencias', [InicioController::class, 'buscarPendencias'])->name('inicio.buscarPendencias');
+        Route::get('/buscar-por-boe/{boe}', [InicioController::class, 'buscarPorBoe'])->name('inicio.buscarPorBoe')->where('boe', '.*');
         Route::get('/buscar/{id}', [InicioController::class, 'buscar'])->name('inicio.buscar');
         Route::post('/salvar', [InicioController::class, 'salvar'])->name('inicio.salvar');
         Route::put('/atualizar/{id}', [InicioController::class, 'atualizar'])->name('inicio.atualizar');

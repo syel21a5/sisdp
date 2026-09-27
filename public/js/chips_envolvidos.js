@@ -403,28 +403,39 @@ function criarChip(tipo, nome, id) {
     // Verifica se o ID é temporário gerado pelo Date.now() (maior que 13 dígitos numéricos)
     const isTemp = (id && !isNaN(id) && parseInt(id) > 1000000000000);
     
-    const bgClass = isTemp ? 'bg-warning text-dark' : 'bg-primary text-white';
-    const alertIcon = isTemp ? '<i class="fas fa-exclamation-triangle text-danger me-1"></i>' : '';
-    const spanText = isTemp ? `${nome.toUpperCase()} <span style="font-size:0.65rem; font-weight:bold; color: #d32f2f;">(NÃO SALVO)</span>` : nome.toUpperCase();
-    const closeBtnClass = isTemp ? 'btn-close' : 'btn-close btn-close-white';
-    const tooltipText = isTemp ? 'title="Este envolvido ainda não foi salvo. Clique para editar e salvá-lo no banco."' : '';
+    const bgClass = isTemp ? 'bg-warning text-dark' : 'bg-white text-dark';
+    const alertIcon = isTemp ? '<i class="fas fa-exclamation-triangle text-danger me-1"></i>' : '<i class="bi bi-person-fill text-primary me-1"></i>';
+    const spanText = isTemp ? `${nome.toUpperCase()} <span style="font-size:0.65rem; font-weight:bold; color: #d32f2f;">(NÃO SALVO)</span>` : `<strong>${nome.toUpperCase()}</strong>`;
+    const closeBtnClass = 'btn-close';
+    const tooltipText = isTemp ? 'title="Este envolvido ainda não foi salvo. Clique para editar e salvá-lo no banco."' : 'title="Clique no lápis para editar a qualificação"';
 
-    const chip = $(`
-        <div class="badge ${bgClass} d-inline-flex align-items-center gap-1 px-2 py-1 me-1 mb-1 shadow-sm border border-secondary" 
-             data-tipo="${tipo}" data-id="${id}" style="font-size: 0.8rem; font-weight: 500;" ${tooltipText}>
-            ${alertIcon}
-            <span>${spanText}</span>
-            <button type="button" class="${closeBtnClass}" 
-                    style="font-size: 0.6rem; opacity: 0.8; margin-left: 5px;" 
-                    onclick="removerChip('${tipo}', ${id})"></button>
-            <button type="button" class="btn btn-sm btn-light border-0" 
-                    style="padding: 0px 4px; font-size: 0.6rem; line-height: 1.2; opacity: 0.9;" 
-                    onclick="editarChip('${tipo}', ${id})" 
-                    title="Editar e Salvar">
-                <i class="fas fa-pencil-alt"></i>
-            </button>
+    const isAutor = (tipo === 'autor');
+    const chipWrapperClass = isAutor ? 'col-6' : '';
+    const chipWidthClass = isAutor ? 'w-100' : 'd-inline-flex';
+
+    const chipInner = `
+        <div class="badge ${bgClass} ${chipWidthClass} align-items-center justify-content-between gap-1 px-2 py-1 shadow-sm border" 
+             data-tipo="${tipo}" data-id="${id}" style="font-size: 0.8rem; font-weight: 500; border-radius: 6px; text-align: left;" ${tooltipText}>
+            <div class="d-flex align-items-center text-truncate me-1" style="min-width: 0;">
+                ${alertIcon}
+                <span class="text-truncate" style="letter-spacing: 0.3px;">${spanText}</span>
+            </div>
+            <div class="d-flex align-items-center gap-1 ps-1 border-start flex-shrink-0">
+                <button type="button" class="btn btn-sm btn-outline-primary border-0 p-0" 
+                        style="font-size: 0.75rem; line-height: 1;" 
+                        onclick="editarChip('${tipo}', ${id})" 
+                        title="Editar Qualificação">
+                    <i class="bi bi-pencil-square"></i>
+                </button>
+                <button type="button" class="${closeBtnClass}" 
+                        style="font-size: 0.55rem;" 
+                        onclick="removerChip('${tipo}', ${id})"
+                        title="Remover Envolvido"></button>
+            </div>
         </div>
-    `);
+    `;
+
+    const chip = isAutor ? $(`<div class="${chipWrapperClass}" id="chip-col-${tipo}-${id}" data-tipo="${tipo}" data-id="${id}">${chipInner}</div>`) : $(chipInner);
 
     // Adiciona no container apropriado
     const containers = {

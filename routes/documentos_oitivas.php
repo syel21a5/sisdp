@@ -8,16 +8,13 @@ use App\Http\Controllers\Documentos\intimacao\GerarIntimacaoEditorController;
 
 Route::middleware(['auth', 'permission:oitivas'])->group(function () {
 
-    // =============================================
-    // ROTAS POST PARA GERAR PDFs
-    // =============================================
+    // ✅ ROTAS PARA GERAR PDFs
     Route::post('/termo-de-declaracao', [GerarDeclaracaoController::class, 'gerarPdfDeclaracao'])->name('termo.declaracao.pdf');
     Route::post('/termo-de-depoimento', [GerarDepoimentoController::class, 'gerarPdfDepoimento'])->name('gerar.pdf.depoimento');
     Route::post('/termo-de-interrogatorio', [GerarInterrogatorioController::class, 'gerarPdfInterrogatorio'])->name('gerar.interrogatorio');
 
-
-    // ✅✅✅ ROTA CORRIGIDA PARA INTIMAÇÃO PDF (SEM /pdf)
-    Route::post('/intimacao', [GerarIntimacaoEditorController::class, 'gerarPdfIntimacao'])->name('intimacao.pdf');
+    // ✅ ROTA POST EXCLUSIVA PARA GERAR O PDF DA INTIMAÇÃO (SEM CONFLITAR COM O EDITOR)
+    Route::post('/intimacao-pdf', [GerarIntimacaoEditorController::class, 'gerarPdfIntimacao'])->name('intimacao.pdf');
 
     // =============================================
     // ROTAS GET PARA VISUALIZAÇÃO/EDIÇÃO - PADRONIZADAS
@@ -51,8 +48,12 @@ Route::middleware(['auth', 'permission:oitivas'])->group(function () {
         return $processarOitiva($dados, 'oitivas.Termo_de_Depoimento');
     })->name('depoimento');
 
-    // ✅ ROTA GET PARA EDITOR DE INTIMAÇÃO PADRONIZADA
-    Route::get('/intimacao/{dados?}', function($dados = null) use ($processarOitiva) {
+    // ✅ ROTA HÍBRIDA (GET E POST) PARA EDITOR DE INTIMAÇÃO LIMPO (SEM URL GIGANTE)
+    Route::match(['get', 'post'], '/intimacao/{dados?}', function(\Illuminate\Http\Request $request, $dados = null) use ($processarOitiva) {
+        if ($request->isMethod('post')) {
+            $dadosArray = $request->all();
+            return view('intimacao.intimacao_editor', compact('dadosArray'));
+        }
         return $processarOitiva($dados, 'intimacao.intimacao_editor');
     })->name('intimacao.editor');
 

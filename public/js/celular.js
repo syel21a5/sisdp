@@ -602,7 +602,11 @@ $(document).ready(function () {
         });
     }
 
+    // Cache local dos celulares carregados no controle
+    let cacheCelularesControle = [];
+
     function processarDadosControle(celulares) {
+        cacheCelularesControle = celulares || [];
         // Contadores por status
         let contadorApreendido = 0;
         let contadorDevolvido = 0;
@@ -694,8 +698,35 @@ $(document).ready(function () {
                                 legend: { position: 'bottom', labels: { font: { size: 11 }, usePointStyle: true } },
                                 tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}` } }
                             },
-                            cutout: '65%'
-                        }
+                            cutout: '70%'
+                        },
+                        plugins: [{
+                            id: 'doughnutTextCelular',
+                            afterDraw: function(chart) {
+                                if (contadorTotal > 0) {
+                                    const width = chart.width;
+                                    const height = chart.height;
+                                    const ctx = chart.ctx;
+                                    ctx.restore();
+                                    const fontSize = (height / 114).toFixed(2);
+                                    ctx.font = 'bold ' + fontSize + 'em sans-serif';
+                                    ctx.textBaseline = 'middle';
+                                    ctx.fillStyle = '#0f172a';
+                                    const text = contadorTotal;
+                                    const textX = Math.round((width - ctx.measureText(text).width) / 2);
+                                    const textY = height / 2 - 8;
+                                    ctx.fillText(text, textX, textY);
+
+                                    ctx.font = '600 ' + (fontSize * 0.45).toFixed(2) + 'em sans-serif';
+                                    ctx.fillStyle = '#64748b';
+                                    const label = 'APARELHOS';
+                                    const labelX = Math.round((width - ctx.measureText(label).width) / 2);
+                                    const labelY = height / 2 + 14;
+                                    ctx.fillText(label, labelX, labelY);
+                                    ctx.save();
+                                }
+                            }
+                        }]
                     });
                     console.log('✅ Gráfico de celulares renderizado com sucesso');
                 } catch (err) {
@@ -707,12 +738,18 @@ $(document).ready(function () {
             }
         }
 
-        // ── Resumo narrativo ──
+        // ── Resumo narrativo & Métrica de Restituição ──
         if (contadorTotal > 0) {
-            const texto = `No período: ${contadorApreendido} apreendido(s), ${contadorDevolvido} devolvido(s), ${contadorAnalise} periciado, ${contadorArquivado} arquivado(s). Total: ${contadorTotal} celular(es).`;
-            $('#textoResumoNarrativoCelular').text(texto);
+            const taxa = Math.round((contadorDevolvido / contadorTotal) * 100);
+            $('#badgeTaxaDevolucao').text(`${taxa}%`);
+            $('#barraTaxaDevolucao').css('width', `${taxa}%`).attr('aria-valuenow', taxa);
+
+            const texto = `No período analisado: <strong>${contadorApreendido}</strong> apreendido(s), <strong>${contadorDevolvido}</strong> devolvido(s), <strong>${contadorAnalise}</strong> em perícia e <strong>${contadorArquivado}</strong> arquivado(s). Volume total sob controle: <strong>${contadorTotal}</strong> aparelhos.`;
+            $('#textoResumoNarrativoCelular').html(texto);
             $('#resumoNarrativoCelular').show();
         } else {
+            $('#badgeTaxaDevolucao').text(`0%`);
+            $('#barraTaxaDevolucao').css('width', `0%`);
             $('#resumoNarrativoCelular').hide();
         }
 
@@ -732,7 +769,7 @@ $(document).ready(function () {
                         <td class="text-center"><span class="badge bg-${getStatusColor(status)}">${contador}</span></td>
                         <td>Celulares com status ${status.toLowerCase()}</td>
                         <td class="text-center">
-                            <button type="button" class="btn btn-sm btn-outline-primary btn-ver-detalhes-status" data-status="${status}">
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-ver-detalhes-status" data-status="${status}" onclick="mostrarDetalhesStatus('${status}')">
                                 <i class="bi bi-eye me-1"></i> Ver Detalhes
                             </button>
                         </td>
@@ -749,7 +786,7 @@ $(document).ready(function () {
     }
 
     function mostrarDetalhesStatus(status) {
-        // Buscar dados atualizados do banco
+        console.log('🔍 mostrarDetalhesStatus celular chamado com:', status);
         const dataInicio = $('#filtroDataInicioCelular').val();
         const dataFim = $('#filtroDataFimCelular').val();
 
@@ -765,108 +802,207 @@ $(document).ready(function () {
                 if (response.success && response.data) {
                     processarDetalhesStatus(status, response.data);
                 } else {
-                    $('#conteudoDetalhesStatus').html('<p class="text-center">Nenhum celular encontrado para este status.</p>');
+                    $('#conteudoDetalhesStatusCelular').html('<p class="text-center text-muted py-3">Nenhum celular encontrado para este status.</p>');
+                    var el = document.getElementById('modalDetalhesStatusCelular');
+                    if (el) bootstrap.Modal.getOrCreateInstance(el).show();
                 }
             },
             error: function (xhr) {
-                $('#conteudoDetalhesStatus').html('<p class="text-center">Erro ao carregar detalhes.</p>');
+                $('#conteudoDetalhesStatusCelular').html('<p class="text-center text-danger py-3">Erro ao carregar detalhes.</p>');
+                var el = document.getElementById('modalDetalhesStatusCelular');
+                if (el) bootstrap.Modal.getOrCreateInstance(el).show();
                 console.error('Erro nos detalhes:', xhr);
             }
         });
     }
 
+    // Exportar função para escopo global garantindo disparo por onclick
+    window.mostrarDetalhesStatus = mostrarDetalhesStatus;
+
     function processarDetalhesStatus(status, celulares) {
-        // Filtrar celulares pelo status
-        const celularesDoStatus = status ? celulares.filter(celular => {
-            const s = celular.status || 'OUTROS';
+        const tituloStatus = status ? status : 'TODOS';
+        
+        // Cores e ícones dinâmicos no cabeçalho do modal conforme o status
+        const $header = $('#modalDetalhesStatusCelular .modal-header');
+        let badgeHtml = '';
+        if (status === 'APREENDIDO') {
+            $header.css('background', 'linear-gradient(135deg, #991b1b 0%, #dc2626 100%)');
+            badgeHtml = '<span class="badge bg-white text-danger fw-bold ms-2 px-2 py-1">🔴 APREENDIDOS</span>';
+        } else if (status === 'DEVOLVIDO') {
+            $header.css('background', 'linear-gradient(135deg, #166534 0%, #16a34a 100%)');
+            badgeHtml = '<span class="badge bg-white text-success fw-bold ms-2 px-2 py-1">🟢 RESTITUÍDOS</span>';
+        } else if (status === 'PERICIADO') {
+            $header.css('background', 'linear-gradient(135deg, #854d0e 0%, #ca8a04 100%)');
+            badgeHtml = '<span class="badge bg-white text-warning fw-bold ms-2 px-2 py-1">🟡 PERICIADOS</span>';
+        } else {
+            $header.css('background', 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)');
+            badgeHtml = `<span class="badge bg-white text-dark fw-bold ms-2 px-2 py-1">${tituloStatus}</span>`;
+        }
+
+        const celularesDoStatus = status ? celulares.filter(c => {
+            const s = c.status || 'OUTROS';
             if (status === 'OUTROS') {
                 return !['APREENDIDO', 'DEVOLVIDO', 'PERICIADO', 'ANALISE', 'ARQUIVADO'].includes(s.toUpperCase());
             }
             return s.toUpperCase() === status.toUpperCase();
         }) : celulares;
 
-        // Preencher modal
-        const tituloStatus = status ? status : 'TODOS';
-        $('#modalDetalhesStatusCelularTitulo').text(`Celulares — Status: ${tituloStatus} (${celularesDoStatus.length})`);
+        $('#modalDetalhesStatusCelularTitulo').html(`Celulares Registrados ${badgeHtml} <span class="badge bg-white text-dark ms-1 opacity-75">${celularesDoStatus.length}</span>`);
         const $conteudo = $('#conteudoDetalhesStatusCelular').empty();
 
         if (celularesDoStatus.length === 0) {
-            $conteudo.append('<p class="text-center text-muted">Nenhum celular encontrado para este status.</p>');
+            $conteudo.append(`
+                <div class="card border-0 shadow-sm p-5 text-center bg-white rounded-3">
+                    <i class="bi bi-inbox display-4 text-muted mb-2"></i>
+                    <h5 class="fw-bold text-dark">Nenhum celular encontrado</h5>
+                    <p class="text-muted small mb-0">Não há registros com status ${tituloStatus} no período filtrado.</p>
+                </div>
+            `);
         } else {
+            // Identificar marcas populares na lista para chips rápidos
+            const marcasContagem = {};
+            celularesDoStatus.forEach(c => {
+                const desc = (c.telefone || '').toUpperCase();
+                let marca = 'OUTROS';
+                if (desc.includes('SAMSUNG')) marca = 'SAMSUNG';
+                else if (desc.includes('MOTO') || desc.includes('MOTOROLA')) marca = 'MOTOROLA';
+                else if (desc.includes('IPHONE') || desc.includes('APPLE')) marca = 'APPLE';
+                else if (desc.includes('XIAOMI') || desc.includes('REDMI') || desc.includes('POCO')) marca = 'XIAOMI';
+                else if (desc.includes('LG')) marca = 'LG';
+                
+                marcasContagem[marca] = (marcasContagem[marca] || 0) + 1;
+            });
+
+            let chipsMarcasHtml = `
+                <div class="d-flex align-items-center gap-1 flex-wrap mb-3 p-2 rounded-3" style="background-color: #f1f5f9;">
+                    <span class="small fw-bold text-secondary text-uppercase me-1" style="font-size: 0.72rem;"><i class="bi bi-funnel me-1"></i>Marcas:</span>
+                    <button type="button" class="btn btn-sm btn-dark py-0 px-2 fw-semibold btn-filtro-marca active" data-marca="">Todas (${celularesDoStatus.length})</button>
+            `;
+            Object.keys(marcasContagem).sort().forEach(m => {
+                chipsMarcasHtml += `<button type="button" class="btn btn-sm btn-white border py-0 px-2 fw-semibold text-secondary btn-filtro-marca" data-marca="${m}">${m} (${marcasContagem[m]})</button>`;
+            });
+            chipsMarcasHtml += `</div>`;
+
             const tabela = `
-            <div class="table-responsive">
-                <table id="tabelaDetalhesModalCelular" class="table table-striped table-hover table-sm" style="font-size: 0.85rem; white-space: nowrap; width: 100%;">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>#</th>
-                            <th>Data</th>
-                            <th>BOE</th>
-                            <th>Processo</th>
-                            <th>Pessoa</th>
-                            <th>Especificação</th>
-                            <th>IMEI 1</th>
-                            <th>IMEI 2</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${celularesDoStatus.map((c, i) => {
-                            const nomesBadges = (c.pessoa || '-').split(' - ').map(nome => 
-                                `<span class="badge bg-light border text-dark fw-normal me-1 mb-1" style="font-size: 0.8rem; padding: 4px 8px;">${nome.trim()}</span>`
-                            ).join('');
-                            return `
+            <div class="card border-0 shadow-sm rounded-3 p-3 bg-white">
+                ${chipsMarcasHtml}
+                <div class="table-responsive">
+                    <table id="tabelaDetalhesModalCelular" class="table table-hover align-middle mb-0 w-100" style="font-size: 0.9rem;">
+                        <thead style="background-color: #0f172a; color: #f8fafc;">
                             <tr>
-                                <td>${i+1}</td>
-                                <td>${formatarDataParaInput(c.data) || '-'}</td>
-                                <td><strong>${c.boe || '-'}</strong></td>
-                                <td>${c.processo || '-'}</td>
-                                <td style="white-space: normal; min-width: 150px;">${nomesBadges}</td>
-                                <td style="white-space: normal; min-width: 200px;">${c.telefone || '-'}</td>
-                                <td><code>${c.imei1 || '-'}</code></td>
-                                <td><code>${c.imei2 || '-'}</code></td>
+                                <th style="width: 22%; padding: 12px 14px;">PROCEDIMENTO / DATA</th>
+                                <th style="width: 28%;">APARELHO / ESPECIFICAÇÃO</th>
+                                <th style="width: 22%;">IMEI(S)</th>
+                                <th style="width: 18%;">PROPRIETÁRIO / ENVOLVIDO</th>
+                                <th style="width: 10%; text-align: center;">AÇÃO</th>
                             </tr>
-                            `;
-                        }).join('')}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            ${celularesDoStatus.map((c) => {
+                                const dataFormatada = formatarDataParaInput(c.data) || '-';
+                                const boeVal = c.boe ? `<span class="fw-bold text-primary font-monospace">${c.boe}</span>` : '<span class="text-muted">Sem BOE</span>';
+                                const seiVal = c.processo ? `<div class="small text-muted font-monospace"><i class="bi bi-archive me-1"></i>${c.processo}</div>` : '';
+                                
+                                const descAparelho = c.telefone ? `<div class="fw-bold text-dark">${c.telefone}</div>` : '<div class="text-muted fst-italic">Não especificado</div>';
+                                
+                                const imei1Html = c.imei1 ? `
+                                    <div class="d-flex align-items-center gap-1 mb-1">
+                                        <span class="badge bg-light text-secondary border">1</span>
+                                        <code class="text-dark fw-bold">${c.imei1}</code>
+                                        <button type="button" class="btn btn-sm btn-light border py-0 px-1 text-secondary btn-copiar-imei ms-1" data-imei="${c.imei1}" title="Copiar IMEI 1">
+                                            <i class="bi bi-copy"></i>
+                                        </button>
+                                    </div>` : '';
+                                
+                                const imei2Html = c.imei2 ? `
+                                    <div class="d-flex align-items-center gap-1">
+                                        <span class="badge bg-light text-secondary border">2</span>
+                                        <code class="text-muted">${c.imei2}</code>
+                                        <button type="button" class="btn btn-sm btn-light border py-0 px-1 text-secondary btn-copiar-imei ms-1" data-imei="${c.imei2}" title="Copiar IMEI 2">
+                                            <i class="bi bi-copy"></i>
+                                        </button>
+                                    </div>` : '';
+                                
+                                const imeiBloco = (imei1Html || imei2Html) ? `${imei1Html}${imei2Html}` : '<span class="text-muted small fst-italic">Sem IMEI</span>';
+
+                                const nomesBadges = (c.pessoa || '-').split(' - ').map(nome => 
+                                    `<div class="fw-medium text-dark"><i class="bi bi-person me-1 text-secondary"></i>${nome.trim()}</div>`
+                                ).join('');
+
+                                return `
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-1">
+                                            <i class="bi bi-file-earmark-text text-primary"></i>
+                                            ${boeVal}
+                                        </div>
+                                        <div class="small text-secondary mt-1"><i class="bi bi-calendar-event me-1"></i>${dataFormatada}</div>
+                                        ${seiVal}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-start gap-2">
+                                            <i class="bi bi-phone text-secondary mt-1"></i>
+                                            <div>${descAparelho}</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        ${imeiBloco}
+                                    </td>
+                                    <td>
+                                        ${nomesBadges}
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-primary fw-bold px-3 py-1 shadow-sm btn-abrir-celular-modal" data-id="${c.id}" title="Carregar este celular no formulário principal">
+                                            <i class="bi bi-box-arrow-in-up-right me-1"></i> Abrir
+                                        </button>
+                                    </td>
+                                </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
             </div>`;
             $conteudo.html(tabela);
+        }
 
-            var el = document.getElementById('modalDetalhesStatusCelular');
-            var m = el ? bootstrap.Modal.getOrCreateInstance(el) : null;
+        var el = document.getElementById('modalDetalhesStatusCelular');
+        if (el) {
+            var m = bootstrap.Modal.getOrCreateInstance(el);
+            m.show();
+        }
 
-            try {
-                if ($.fn.DataTable && $.fn.DataTable.isDataTable('#tabelaDetalhesModalCelular')) {
-                    $('#tabelaDetalhesModalCelular').DataTable().destroy();
-                }
-                if ($.fn.DataTable) {
-                    $('#tabelaDetalhesModalCelular').DataTable({
-                        language: {
-                            emptyTable: "Nenhum registro encontrado na tabela",
-                            info: "Mostrando de _START_ até _END_ de _TOTAL_ registros",
-                            infoEmpty: "Mostrando 0 até 0 de 0 registros",
-                            infoFiltered: "(Filtrados de _MAX_ registros)",
-                            lengthMenu: "Mostrar _MENU_ registros",
-                            loadingRecords: "Carregando...",
-                            processing: "Processando...",
-                            search: "Pesquisar:",
-                            zeroRecords: "Nenhum registro encontrado",
-                            paginate: {
-                                first: "Primeiro",
-                                last: "Último",
-                                next: "Próximo",
-                                previous: "Anterior"
-                            }
-                        },
-                        pageLength: 10,
-                        lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
-                        responsive: true
-                    });
-                }
-            } catch (e) {
-                console.error("Erro ao inicializar DataTables:", e);
+        try {
+            if ($.fn.DataTable && $.fn.DataTable.isDataTable('#tabelaDetalhesModalCelular')) {
+                $('#tabelaDetalhesModalCelular').DataTable().destroy();
             }
-
-            if (m) m.show();
+            if ($.fn.DataTable) {
+                $('#tabelaDetalhesModalCelular').DataTable({
+                    language: {
+                        emptyTable: "Nenhum registro encontrado na tabela",
+                        info: "Mostrando de _START_ até _END_ de _TOTAL_ registros",
+                        infoEmpty: "Mostrando 0 até 0 de 0 registros",
+                        infoFiltered: "(Filtrados de _MAX_ registros)",
+                        lengthMenu: "Mostrar _MENU_ registros",
+                        loadingRecords: "Carregando...",
+                        processing: "Processando...",
+                        search: "Filtrar nesta lista:",
+                        zeroRecords: "Nenhum registro encontrado",
+                        paginate: {
+                            first: "Primeiro",
+                            last: "Último",
+                            next: "Próximo",
+                            previous: "Anterior"
+                        }
+                    },
+                    pageLength: 10,
+                    lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Todos"]],
+                    responsive: true,
+                    autoWidth: false
+                });
+            }
+        } catch (e) {
+            console.error("Erro ao inicializar DataTables:", e);
         }
     }
 
@@ -900,6 +1036,58 @@ $(document).ready(function () {
     $(document).on('click', '.btn-selecionar-celular', function () {
         const id = $(this).data('id');
         carregarDadosCelular(id);
+    });
+
+    // Filtro rápido por chips de marca no modal
+    $(document).on('click', '.btn-filtro-marca', function() {
+        const marca = $(this).data('marca') || '';
+        $('.btn-filtro-marca').removeClass('btn-dark active text-white').addClass('btn-white text-secondary');
+        $(this).removeClass('btn-white text-secondary').addClass('btn-dark active text-white');
+        
+        if ($.fn.DataTable && $.fn.DataTable.isDataTable('#tabelaDetalhesModalCelular')) {
+            $('#tabelaDetalhesModalCelular').DataTable().search(marca).draw();
+        }
+    });
+
+    // Copiar IMEI com 1 clique
+    $(document).on('click', '.btn-copiar-imei', function(e) {
+        e.stopPropagation();
+        const $btn = $(this);
+        const imei = $btn.data('imei');
+        if (imei && navigator.clipboard) {
+            navigator.clipboard.writeText(imei).then(() => {
+                const originalHtml = $btn.html();
+                $btn.html('<i class="bi bi-check2 text-success"></i>');
+                $btn.addClass('border-success');
+                setTimeout(() => {
+                    $btn.html(originalHtml);
+                    $btn.removeClass('border-success');
+                }, 1200);
+            }).catch(err => console.error('Erro ao copiar IMEI:', err));
+        }
+    });
+
+    // Ação de abrir celular direto da listagem do modal de status
+    $(document).on('click', '.btn-abrir-celular-modal', function() {
+        const celularId = $(this).data('id');
+        if (celularId) {
+            // Fecha o modal
+            var el = document.getElementById('modalDetalhesStatusCelular');
+            if (el) {
+                var m = bootstrap.Modal.getInstance(el);
+                if (m) m.hide();
+            }
+            // Muda para a aba de formulário e carrega os dados
+            const tabTrigger = document.querySelector('#subAbasCelular a[href="#dados-celular"]');
+            if (tabTrigger) {
+                bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
+            }
+            carregarDadosCelular(celularId);
+            // Rola a página suavemente até o formulário
+            $('html, body').animate({
+                scrollTop: $("#formCelular").offset().top - 80
+            }, 400);
+        }
     });
 
     // Evento de confirmação de exclusão
@@ -955,8 +1143,10 @@ $(document).ready(function () {
     });
 
     // Ver detalhes de um status e Clique no Card de Resumo
-    $(document).on('click', '.btn-ver-detalhes-status, .card-status-clicavel', function () {
-        const status = $(this).data('status');
+    $(document).on('click', '.btn-ver-detalhes-status, .card-status-clicavel', function (e) {
+        e.preventDefault();
+        const status = $(this).data('status') || $(this).attr('data-status') || '';
+        console.log('👉 CLIQUE DETECTADO em detalhes/card:', status);
         mostrarDetalhesStatus(status === 'TODOS' ? '' : status);
     });
 

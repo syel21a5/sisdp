@@ -27,7 +27,7 @@ function printDocument() {
     };
 
     // Usar DocumentoService para envio seguro via POST
-    DocumentoService.gerar('/intimacao', dadosParaEnviar);
+    DocumentoService.gerar('/intimacao-pdf', dadosParaEnviar);
 }
 
 document.addEventListener('DOMContentLoaded', function() {

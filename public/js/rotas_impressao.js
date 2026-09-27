@@ -51,7 +51,9 @@ var rotasImpressaoInicio = {
     'CAPA DE TCO (FLAGRANTE / PORTARIA)': '/capa-tco',
     'ORDEM DE SERVICO - INTIMACAO': '/ordem-servico-intimacao',
     'OFICIO DE REMESSA DE PROCEDIMENTO': '/oficio-remessa',
-    'ALIENACAO ANTECIPADA': '/alienacao-antecipada/--DADOS--'
+    'ALIENACAO ANTECIPADA': '/alienacao-antecipada',
+    'AUTO DE CONSTATACAO PRELIMINAR DE VEICULO': '/auto-constatacao-veicular',
+    'PARTE DE SERVICO - ADULTERACAO VEICULAR': '/parte-servico-adulteracao'
 };
 
 // ROTAS PARA A ABA CONDUTOR (APFD)

@@ -60,3 +60,9 @@ __pycache__/
 *.ppk
 *.pem
 *.key
+
+# Ignorar backups e arquivos compactados sensíveis
+*.zip
+*.bak
+*.bak_*
+/docseditor/

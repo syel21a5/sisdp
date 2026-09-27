@@ -4,8 +4,10 @@
         <div class="modal-content border-0 shadow-lg {{ isset($rounded) ? 'rounded-'.$rounded : 'rounded-4' }}" style="overflow: hidden;">
             <div class="modal-header {{ $headerClass ?? 'bg-primary text-white border-0' }} py-3 px-4">
                 <h5 class="modal-title fw-bold" id="{{ $id }}Label">
+                    <span id="{{ $id }}Titulo">
                     @if(isset($icon)) <i class="bi {{ $icon }} me-2"></i> @endif
                     {{ $title }}
+                    </span>
                 </h5>
                 <button type="button" class="btn-close {{ isset($closeWhite) && $closeWhite ? 'btn-close-white' : '' }}" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>

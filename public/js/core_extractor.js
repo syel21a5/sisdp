@@ -170,23 +170,37 @@ const CoreExtractor = (function() {
             $(this.selectors.progressBar).css('width', '0%').removeClass('bg-success bg-danger').addClass('bg-primary');
             $(this.selectors.progressPercent).text('0%');
             
-            const txtLabel = motor === 'ia' ? '🤖 Inteligência Artificial analisando...' : '⚙️ O sistema está lendo o documento...';
+            const frasesIA = [
+                '🤖 Analisando o documento...',
+                '🔍 Identificando partes envolvidas (Vítimas, Autores, Testemunhas)...',
+                '📋 Extraindo qualificações, endereços e telefones...',
+                '✨ Estruturando dados para o formulário...'
+            ];
+            let fraseIdx = 0;
+
+            const txtLabel = motor === 'ia' ? frasesIA[0] : '⚙️ O sistema está lendo o boletim com regras nativas...';
             $(this.selectors.progressLabel).text(txtLabel);
 
             clearInterval(this.progressInterval);
             this.progressInterval = setInterval(() => {
-                const step = motor === 'ia' ? (Math.random() * 5) : (Math.random() * 10);
+                const step = motor === 'ia' ? (Math.random() * 5 + 3) : (Math.random() * 8 + 4);
                 p += step;
-                if(p > 90) p = 90; // Pausa no 90% até terminar
+                if (p > 92) p = 92; // Pausa no 92% até terminar o retorno real do backend
                 $(this.selectors.progressBar).css('width', p + '%');
                 $(this.selectors.progressPercent).text(Math.round(p) + '%');
-            }, motor === 'ia' ? 1000 : 800);
+
+                if (motor === 'ia') {
+                    if (p > 25 && fraseIdx === 0) { fraseIdx = 1; $(this.selectors.progressLabel).text(frasesIA[1]); }
+                    else if (p > 55 && fraseIdx === 1) { fraseIdx = 2; $(this.selectors.progressLabel).text(frasesIA[2]); }
+                    else if (p > 80 && fraseIdx === 2) { fraseIdx = 3; $(this.selectors.progressLabel).text(frasesIA[3]); }
+                }
+            }, motor === 'ia' ? 900 : 600);
         }
 
         setLoadingState(isLoading, motor, isSuccess = true) {
             if (isLoading) {
                 if (motor === 'ia') {
-                    $(this.selectors.btnIA).prop('disabled', true).html('<span class="spinner-border spinner-border-sm mt-1 mb-1 me-2" role="status" aria-hidden="true"></span> Extraindo via IA...');
+                    $(this.selectors.btnIA).prop('disabled', true).html('<span class="spinner-border spinner-border-sm mt-1 mb-1 me-2" role="status" aria-hidden="true"></span> Processando via IA...');
                     $(this.selectors.btnSistema).prop('disabled', true);
                 } else {
                     $(this.selectors.btnSistema).prop('disabled', true).html('<span class="spinner-border spinner-border-sm mt-1 mb-1 me-2" role="status" aria-hidden="true"></span> Extraindo...');
@@ -197,14 +211,14 @@ const CoreExtractor = (function() {
                 const colorClass = isSuccess ? 'bg-success' : 'bg-danger';
                 $(this.selectors.progressBar).css('width', '100%').removeClass('bg-primary').addClass(colorClass);
                 $(this.selectors.progressPercent).text('100%');
-                $(this.selectors.progressLabel).text(isSuccess ? '✅ Extração concluída!' : '❌ Erro na extração.');
+                $(this.selectors.progressLabel).text(isSuccess ? '✅ Extração concluída com sucesso!' : '❌ Erro na extração.');
                 
                 setTimeout(() => {
                     $(this.selectors.progressWrapper).hide();
                 }, 2500);
 
-                $(this.selectors.btnIA).prop('disabled', false).html('<i class="bi bi-robot"></i> Inteligência Artificial');
-                $(this.selectors.btnSistema).prop('disabled', false).html('Processar pelo Sistema');
+                $(this.selectors.btnIA).prop('disabled', false).html('<i class="bi bi-robot text-white me-1"></i> Extrair com Inteligência Artificial <span class="badge bg-white text-success ms-1" style="font-size: 7.5pt;">RECOMENDADO</span>');
+                $(this.selectors.btnSistema).prop('disabled', false).html('<i class="bi bi-cpu me-1"></i> Motor Nativo');
             }
         }
     }

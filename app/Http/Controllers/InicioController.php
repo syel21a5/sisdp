@@ -106,6 +106,25 @@ class InicioController extends Controller
         ]);
     }
 
+    public function buscarPorBoe($boe)
+    {
+        $boeLimpo = trim($boe);
+        $registro = DB::table('cadprincipal')
+            ->where('BOE', $boeLimpo)
+            ->orWhere('BOE', 'LIKE', "%{$boeLimpo}%")
+            ->orderBy('id', 'desc')
+            ->first();
+
+        if (!$registro) {
+            return response()->json([
+                'success' => false,
+                'message' => "Nenhum procedimento encontrado com o BOE: {$boeLimpo}"
+            ], 404);
+        }
+
+        return $this->buscar($registro->id);
+    }
+
     public function buscar($id)
     {
         $registro = DB::table('cadprincipal')->where('id', $id)->first();

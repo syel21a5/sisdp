@@ -1,14 +1,14 @@
-<!-- Sub-abas de CONDUTOR -->
-<ul class="nav nav-tabs mt-1" id="subAbasCondutor" role="tablist" style="margin-top: -10px;">
-    <li class="nav-item">
-        <a class="nav-link active" data-bs-toggle="tab" href="#dados-condutor" role="tab">Dados Pessoais</a>
-    </li>
-</ul>
-
-<!-- Conteúdo das sub-abas de CONDUTOR -->
-<div class="tab-content mt-2">
-    <!-- DADOS PESSOAIS -->
-    <div class="tab-pane fade show active" id="dados-condutor" role="tabpanel">
+<!-- Formulário de Qualificação Rápida em Memória (Não grava em banco) -->
+<div class="card shadow-sm border-0 mb-3" style="border-radius: 12px;">
+    <div class="card-header bg-white py-2 px-3 border-bottom d-flex align-items-center justify-content-between">
+        <span class="fw-bold text-dark fs-6">
+            <i class="bi bi-person-bounding-box text-primary me-2"></i>Qualificação da Pessoa para Emissão de Peça
+        </span>
+        <span class="badge bg-light text-muted border px-2 py-1" style="font-size: 0.75rem;">
+            <i class="bi bi-info-circle me-1"></i>Preenchimento em Memória (Não persiste no banco)
+        </span>
+    </div>
+    <div class="card-body p-3">
         <form id="formCondutor">
             @csrf
             <input type="hidden" name="id" id="condutor_id">
@@ -111,6 +111,7 @@
 
         </form>
     </div>
+</div>
 
     <!-- Modal para impressão -->
     <div class="modal fade" id="modalImpressao" tabindex="-1" aria-hidden="true">
