@@ -74,10 +74,49 @@ class PromptGeneratorController extends Controller
                 }
             }
 
-            // Buscar Oitivas Realizadas salvas na pasta storage/oitivas/{boe}/
+            // Buscar Oitivas Realizadas (tanto no Banco apfd_pessoas_detalhes quanto na pasta storage/oitivas/)
+            $oitivasSalvasDisponiveis = [];
+            $chavesProcessadas = [];
+
+            // 1. Busca via Banco de Dados (Cadprincipal -> apfd_pessoas_detalhes)
+            if ($cadprincipal && $cadprincipal->id) {
+                $oitivasDb = DB::table('apfd_pessoas_detalhes')
+                    ->where('cadprincipal_id', $cadprincipal->id)
+                    ->whereNotNull('interrogatorio')
+                    ->where('interrogatorio', '!=', '')
+                    ->get();
+
+                foreach ($oitivasDb as $oDb) {
+                    $pId = $oDb->pessoa_id;
+                    $pPapel = $oDb->papel;
+                    $chaveOitiva = "{$pId}_{$pPapel}";
+                    $chavesProcessadas[$chaveOitiva] = true;
+
+                    $nomePessoaOitada = 'Envolvido';
+                    if ($pId) {
+                        $pDb = DB::table('cadpessoa')->where('IdCad', $pId)->first();
+                        if ($pDb) $nomePessoaOitada = $pDb->Nome;
+                    }
+
+                    $oitivasSalvasDisponiveis[] = [
+                        'chave' => $chaveOitiva,
+                        'pessoa_id' => $pId,
+                        'nome' => $nomePessoaOitada,
+                        'papel' => $pPapel,
+                    ];
+
+                    if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
+                        $textoLimpoOitiva = strip_tags($oDb->interrogatorio);
+                        if (trim($textoLimpoOitiva)) {
+                            $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
+                        }
+                    }
+                }
+            }
+
+            // 2. Busca via arquivos em storage/oitivas/{boe}/ (fallback/suplementar)
             $boeSafe = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $boe);
             $dirOitivas = storage_path('oitivas/' . $boeSafe);
-            $oitivasSalvasDisponiveis = [];
 
             if (is_dir($dirOitivas)) {
                 $files = glob($dirOitivas . '/*.json');
@@ -88,25 +127,30 @@ class PromptGeneratorController extends Controller
                         $parts = explode('_', $filename);
                         $pId = $parts[0] ?? 0;
                         $pPapel = $parts[1] ?? 'ENVOLVIDO';
-
-                        $nomePessoaOitada = 'Envolvido';
-                        if ($pId) {
-                            $pDb = DB::table('cadpessoa')->where('IdCad', $pId)->first();
-                            if ($pDb) $nomePessoaOitada = $pDb->Nome;
-                        }
-
                         $chaveOitiva = "{$pId}_{$pPapel}";
-                        $oitivasSalvasDisponiveis[] = [
-                            'chave' => $chaveOitiva,
-                            'pessoa_id' => $pId,
-                            'nome' => $nomePessoaOitada,
-                            'papel' => $pPapel,
-                        ];
 
-                        // Se estiver selecionada pelo usuário ou se não foi enviado filtro (padrão inclui todas)
-                        if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
-                            $textoLimpoOitiva = strip_tags($jsonContent['interrogatorio']);
-                            $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
+                        if (!isset($chavesProcessadas[$chaveOitiva])) {
+                            $chavesProcessadas[$chaveOitiva] = true;
+
+                            $nomePessoaOitada = 'Envolvido';
+                            if ($pId) {
+                                $pDb = DB::table('cadpessoa')->where('IdCad', $pId)->first();
+                                if ($pDb) $nomePessoaOitada = $pDb->Nome;
+                            }
+
+                            $oitivasSalvasDisponiveis[] = [
+                                'chave' => $chaveOitiva,
+                                'pessoa_id' => $pId,
+                                'nome' => $nomePessoaOitada,
+                                'papel' => $pPapel,
+                            ];
+
+                            if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
+                                $textoLimpoOitiva = strip_tags($jsonContent['interrogatorio']);
+                                if (trim($textoLimpoOitiva)) {
+                                    $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
+                                }
+                            }
                         }
                     }
                 }
