@@ -6331,15 +6331,13 @@ $(document).ready(function () {
                         $('#containerOitivasDisponiveis').html(htmlOitivas);
                     }
 
-                    // Povoar o seletor apenas se for a primeira carga ou não tinha sido preenchido
-                    if(!tipoPrompt || $('#selectTipoPrompt option').length <= 1) {
-                        let options = '';
-                        resp.templates_disponiveis.forEach(t => {
-                            let selected = (t.id === resp.tipo_usado) ? 'selected' : '';
-                            options += `<option value="${t.id}" ${selected}>${t.titulo} - ${t.descricao}</option>`;
-                        });
-                        $('#selectTipoPrompt').html(options).prop('disabled', false);
-                    }
+                    // Povoar o seletor apenas se for a primeira carga ou se mudou o tipo
+                    let options = '';
+                    resp.templates_disponiveis.forEach(t => {
+                        let selected = (t.id === resp.tipo_usado) ? 'selected' : '';
+                        options += `<option value="${t.id}" ${selected}>${t.titulo}</option>`;
+                    });
+                    $('#selectTipoPrompt').html(options).prop('disabled', false);
                 } else {
                     $('#textareaPromptGerado').val("Erro retornado: " + resp.message);
                 }

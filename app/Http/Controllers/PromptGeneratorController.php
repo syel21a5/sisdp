@@ -243,14 +243,30 @@ class PromptGeneratorController extends Controller
                 $template['template']
             );
 
-            // 11. Listar templates disponíveis para o seletor
+            // 11. Filtrar e ordenar os templates relevantes para este papel específico
             $templatesList = [];
             foreach ($templates as $key => $tpl) {
-                $templatesList[] = [
-                    'id' => $key,
-                    'titulo' => $tpl['titulo'],
-                    'descricao' => $tpl['descricao'],
-                ];
+                // Seleção relevante por papel
+                $relevante = false;
+                if ($key === 'roteiro_perguntas' || $key === 'correcao' || $key === 'oitiva_parafraseada') {
+                    $relevante = true;
+                } elseif ($papel === 'VITIMA' && strpos($key, 'vitima') !== false) {
+                    $relevante = true;
+                } elseif ($papel === 'AUTOR' && (strpos($key, 'interrogatorio') !== false || strpos($key, 'autor') !== false)) {
+                    $relevante = true;
+                } elseif ($papel === 'CONDUTOR' && strpos($key, 'condutor') !== false) {
+                    $relevante = true;
+                } elseif ($papel === 'TESTEMUNHA' && strpos($key, 'testemunha') !== false) {
+                    $relevante = true;
+                }
+
+                if ($relevante) {
+                    $templatesList[] = [
+                        'id' => $key,
+                        'titulo' => $tpl['titulo'],
+                        'descricao' => $tpl['descricao'],
+                    ];
+                }
             }
 
             return response()->json([
