@@ -6188,14 +6188,16 @@ $(document).ready(function () {
             return;
         }
 
-        // 1. Mostrar estado de carregamento
+        // 1. Mostrar estado de carregamento e atualizar cabeçalho do modal
+        $('#promptModalNomePessoa').text(nome);
+        $('#promptModalPapelPessoa').text(papel);
         $('#selectTipoPrompt').html('<option value="">Carregando prompts...</option>').prop('disabled', true);
-        $('#textareaPromptGerado').val('Aguarde, gerando prompt com a Inteligência do SisDP...');
+        $('#textareaPromptGerado').val('Aguarde, analisando acervo e gerando prompt...');
         $('#badgeTipoCrimePrompt').text('Analisando...');
         $('#avisoHistoricoFaltando').hide();
         $('#btnCopiarPrompt').prop('disabled', true);
 
-        // Armazena dados atuais pra requisições de change
+        // Armazena dados atuais pra requisições de change/regeneration
         $('#modalPromptGenerator').data('current-boe', numeroBo)
                                  .data('current-nome', nome)
                                  .data('current-papel', papel);
@@ -6206,23 +6208,45 @@ $(document).ready(function () {
         gerarPromptApi(numeroBo, nome, papel, null);
     });
 
-    // Quando o usuário muda o tipo de prompt no seletor
-    $(document).on('change', '#selectTipoPrompt', function() {
-        let tipoSelecionado = $(this).val();
-        if(!tipoSelecionado) return;
+    // Quando o usuário alterna fontes de informação ou tipo de prompt
+    $(document).on('change', '#selectTipoPrompt, #chkPromptIncluirBoe, .chk-oitiva-fonte', function() {
+        dispararRegeracaoPrompt();
+    });
 
+    // Marcar / Desmarcar todas as oitivas
+    $(document).on('click', '#btnPromptMarcarTodasOitivas', function() {
+        const checkboxes = $('.chk-oitiva-fonte');
+        if (checkboxes.length === 0) return;
+        const algumDesmarcado = checkboxes.filter(':not(:checked)').length > 0;
+        checkboxes.prop('checked', algumDesmarcado);
+        dispararRegeracaoPrompt();
+    });
+
+    // Botão de Regerar Manual
+    $(document).on('click', '#btnAtualizarPromptManual', function() {
+        dispararRegeracaoPrompt();
+    });
+
+    function dispararRegeracaoPrompt() {
         let boe = $('#modalPromptGenerator').data('current-boe');
         let nome = $('#modalPromptGenerator').data('current-nome');
         let papel = $('#modalPromptGenerator').data('current-papel');
+        let tipoSelecionado = $('#selectTipoPrompt').val();
 
-        $('#textareaPromptGerado').val('Atualizando prompt...');
+        $('#textareaPromptGerado').val('Atualizando prompt com as fontes selecionadas...');
         $('#btnCopiarPrompt').prop('disabled', true);
-        
+
         gerarPromptApi(boe, nome, papel, tipoSelecionado);
-    });
+    }
 
     // Função para chamar o endpoint
     function gerarPromptApi(boe, nome, papel, tipoPrompt) {
+        const incluirBoe = $('#chkPromptIncluirBoe').is(':checked');
+        const oitivasSelecionadas = [];
+        $('.chk-oitiva-fonte:checked').each(function() {
+            oitivasSelecionadas.push($(this).val());
+        });
+
         $.ajax({
             url: '/prompt/gerar',
             method: 'POST',
@@ -6231,7 +6255,9 @@ $(document).ready(function () {
                 boe: boe,
                 nome: nome,
                 papel: papel,
-                tipo_prompt: tipoPrompt
+                tipo_prompt: tipoPrompt,
+                incluir_boe: incluirBoe ? 1 : 0,
+                oitivas_ids: oitivasSelecionadas
             },
             success: function(resp) {
                 if(resp.success) {
@@ -6248,6 +6274,29 @@ $(document).ready(function () {
                     if(resp.is_transito) badges += '<span class="badge bg-warning text-dark me-1">CRIME DE TRÂNSITO</span>';
                     if(resp.is_pm) badges += '<span class="badge bg-primary me-1">POLICIAL MILITAR</span>';
                     $('#badgeTipoCrimePrompt').html(badges);
+
+                    // Atualizar lista visual de oitivas disponíveis (se retornada pelo servidor)
+                    if (resp.oitivas_disponiveis && Array.isArray(resp.oitivas_disponiveis)) {
+                        let htmlOitivas = '';
+                        if (resp.oitivas_disponiveis.length === 0) {
+                            htmlOitivas = '<small class="text-muted"><i class="bi bi-info-circle me-1"></i>Nenhuma oitiva gravada neste procedimento ainda.</small>';
+                        } else {
+                            resp.oitivas_disponiveis.forEach(o => {
+                                const chave = o.chave;
+                                const jáEstavaMarcado = !$('#containerOitivasDisponiveis').find('.chk-oitiva-fonte').length || $(`#chk_oitiva_${chave}`).is(':checked');
+                                const checkedAttr = (jáEstavaMarcado !== false) ? 'checked' : '';
+                                htmlOitivas += `
+                                    <div class="form-check form-check-inline mb-1 me-3">
+                                        <input class="form-check-input chk-oitiva-fonte" type="checkbox" id="chk_oitiva_${chave}" value="${chave}" ${checkedAttr}>
+                                        <label class="form-check-label small fw-semibold" for="chk_oitiva_${chave}">
+                                            🟢 <strong>${o.nome}</strong> (${o.papel})
+                                        </label>
+                                    </div>
+                                `;
+                            });
+                        }
+                        $('#containerOitivasDisponiveis').html(htmlOitivas);
+                    }
 
                     // Povoar o seletor apenas se for a primeira carga ou não tinha sido preenchido
                     if(!tipoPrompt || $('#selectTipoPrompt option').length <= 1) {

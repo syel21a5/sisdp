@@ -594,6 +594,40 @@ TPL
     ],
 
     // =========================================================================
+    // ROTEIRO DE PERGUNTAS / CONFRONTAÇÃO (IA CRUZADA)
+    // =========================================================================
+    'roteiro_perguntas' => [
+        'titulo' => '❓ Roteiro de Perguntas & Inquirição (Confrontação)',
+        'descricao' => 'Gera um questionário inteligente de perguntas baseado no BOE e oitivas já colhidas',
+        'template' => <<<'TPL'
+ROTEIRO INTELIGENTE DE PERGUNTAS E INQUIRIÇÃO POLICIAL
+
+Dados do Procedimento:
+- BOE: {{BOE_NUMERO}}
+- Data do Fato: {{DATA_FATO}} | Hora: {{HORA_FATO}} | Local: {{LOCAL_FATO}}
+- Natureza: {{INCIDENCIA_PENAL}}
+- Delegacia: {{DELEGACIA}}
+
+Qualificação da Pessoa a ser Inquirida:
+- Nome: {{NOME}}
+- Papel no Procedimento: {{LISTA_ENVOLVIDOS}}
+
+Você é um Assistente Investigativo da Polícia Civil (Especialista em Oitivas e Técnica de Interrogatório).
+Sua tarefa é analisar rigorosamente todo o acervo fático (BOE e/ou depoimentos anteriores colhidos no cartório) e ELABORAR UM ROTEIRO DE PERGUNTAS E QUESTIONAMENTOS ESTRATÉGICOS para serem feitos durante a oitiva de {{NOME}}.
+
+DIRETRIZES PARA AS PERGUNTAS:
+1. **Perguntas de Esclarecimento Geral:** Pergunte sobre a versão da pessoa quanto à data, horário e local dos fatos.
+2. **Confrontação & Cruzamento de Depoimentos:** Se houver depoimentos prévios de condutores, vítimas ou testemunhas, elabore perguntas diretas sobre o que disseram a respeito de {{NOME}} ou sobre pontos de contradição.
+3. **Detalhamento da Conduta:** Pergunte objetivamente sobre motivação, eventual uso de violência/ameaça, destinação de bens apreendidos ou participação de terceiros.
+4. **Respeito aos Direitos:** Formate o questionário de modo claro, numerado (1., 2., 3...) para ser lido e preenchido durante a oitiva no cartório.
+
+TEXTO DO BOE E DEPOIMENTOS ANTERIORES PARA ANÁLISE E CRUZAMENTO:
+
+{{HISTORICO_BOE}}
+TPL
+    ],
+
+    // =========================================================================
     // CORREÇÃO / REVISÃO (PROMPT 0000)
     // =========================================================================
     'correcao' => [

@@ -2665,31 +2665,74 @@
             <!-- Modal Gerador de Prompts (Novo) -->
             <div class="modal fade" id="modalPromptGenerator" tabindex="-1" aria-labelledby="modalPromptGeneratorLabel" aria-hidden="true">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="modalPromptGeneratorLabel">📋 Gerador de Prompt para Depoimento</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <div class="modal-content border-0 shadow-lg">
+                        <div class="modal-header bg-gradient bg-primary text-white">
+                            <h5 class="modal-title fw-bold" id="modalPromptGeneratorLabel"><i class="bi bi-magic me-2"></i>Gerador de Prompt e Roteiro de Perguntas (IA)</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
-                        <div class="modal-body">
+                        <div class="modal-body p-4">
+                            <!-- Envolvido Atual -->
+                            <div class="alert alert-light border border-primary-subtle d-flex align-items-center justify-content-between mb-3 py-2 px-3">
+                                <div>
+                                    <small class="text-muted text-uppercase fw-bold" style="font-size:0.75rem;">Envolvido Selecionado:</small>
+                                    <h6 class="mb-0 fw-bold text-primary" id="promptModalNomePessoa">-</h6>
+                                </div>
+                                <span class="badge bg-primary px-3 py-2" id="promptModalPapelPessoa">-</span>
+                            </div>
+
+                            <!-- Seleção de Fontes de Dados -->
+                            <div class="card mb-3 border-0 bg-light">
+                                <div class="card-body p-3">
+                                    <h6 class="fw-bold mb-2 text-dark d-flex align-items-center" style="font-size: 0.9rem;">
+                                        <i class="bi bi-diagram-3 me-2 text-primary"></i>1. Selecione as fontes de informação para a IA cruzar:
+                                    </h6>
+                                    
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="chkPromptIncluirBoe" checked>
+                                        <label class="form-check-label fw-semibold" for="chkPromptIncluirBoe">
+                                            📄 Incluir Histórico Bruto do BOE Original
+                                        </label>
+                                    </div>
+
+                                    <div class="mt-2 pt-2 border-top">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <span class="fw-bold text-secondary small">🟢 Oitivas Concluídas no Cartório (Selecione quais cruzar):</span>
+                                            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="btnPromptMarcarTodasOitivas" style="font-size: 0.75rem;">Marcar/Desmarcar Todas</button>
+                                        </div>
+                                        <div id="containerOitivasDisponiveis" class="d-flex flex-column gap-1 ms-2">
+                                            <small class="text-muted italic"><i class="bi bi-info-circle"></i> Carregando oitivas realizadas...</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Seleção de Tipo de Prompt -->
                             <div class="mb-3">
-                                <label for="selectTipoPrompt" class="form-label">Tipo de Prompt</label>
-                                <select class="form-select" id="selectTipoPrompt">
+                                <label for="selectTipoPrompt" class="form-label fw-bold text-dark d-flex align-items-center style="font-size: 0.9rem;">
+                                    <i class="bi bi-patch-question me-2 text-primary"></i>2. Tipo de Prompt / Objetivo Desejado:
+                                </label>
+                                <select class="form-select border-primary" id="selectTipoPrompt">
                                     <option value="">Carregando...</option>
                                 </select>
                             </div>
-                            <div class="mb-3">
-                                <label for="textareaPromptGerado" class="form-label">Prompt Gerado (Pronto para copiar)</label>
-                                <textarea class="form-control" id="textareaPromptGerado" rows="12" style="font-family: monospace; font-size: 13px;"></textarea>
+
+                            <!-- Área do Prompt Gerado -->
+                            <div class="mb-2">
+                                <label for="textareaPromptGerado" class="form-label fw-bold text-dark d-flex align-items-center justify-content-between">
+                                    <span><i class="bi bi-card-text me-2 text-success"></i>3. Prompt Gerado (Pronto para copiar):</span>
+                                    <button type="button" class="btn btn-sm btn-outline-primary py-0" id="btnAtualizarPromptManual"><i class="bi bi-arrow-clockwise me-1"></i>Regerar</button>
+                                </label>
+                                <textarea class="form-control bg-dark text-light p-3" id="textareaPromptGerado" rows="10" style="font-family: 'Fira Code', 'Courier New', monospace; font-size: 12.5px; border-radius: 8px;"></textarea>
                                 <div class="form-text text-warning mt-2" id="avisoHistoricoFaltando" style="display: none;">
-                                    <i class="bi bi-exclamation-triangle-fill"></i> O histórico deste BOE não estava em cache. Por favor, cole manualmente o HISTÓRICO no final do texto acima antes de copiar.
+                                    <i class="bi bi-exclamation-triangle-fill"></i> Nenhuma fonte selecionada ou disponível. Cole manualmente o texto do BOE/Depoimentos se necessário.
                                 </div>
                             </div>
                         </div>
-                        <div class="modal-footer d-flex justify-content-between">
+                        <div class="modal-footer bg-light d-flex justify-content-between">
                             <div><span class="badge bg-secondary" id="badgeTipoCrimePrompt"></span></div>
                             <div>
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
-                                <button type="button" class="btn btn-primary" id="btnCopiarPrompt"><i class="bi bi-clipboard"></i> Copiar Prompt</button>
+                                <button type="button" class="btn btn-success fw-bold px-4 shadow-sm" id="btnCopiarPrompt"><i class="bi bi-clipboard me-1"></i> Copiar Prompt</button>
                             </div>
                         </div>
                     </div>

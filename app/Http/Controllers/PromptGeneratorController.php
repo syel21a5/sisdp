@@ -27,6 +27,8 @@ class PromptGeneratorController extends Controller
             'nome' => 'required|string',
             'papel' => 'required|string|in:CONDUTOR,VITIMA,AUTOR,TESTEMUNHA,OUTRO',
             'tipo_prompt' => 'nullable|string',
+            'incluir_boe' => 'nullable|boolean',
+            'oitivas_ids' => 'nullable|array',
         ]);
         // Verifica permissão (se existir a regra)
         $user = auth()->user();
@@ -59,8 +61,58 @@ class PromptGeneratorController extends Controller
                 $pessoa = DB::table('cadpessoa')->where('Nome', $nome)->first();
             }
 
-            // 3. Buscar texto bruto do BOE (do cache)
-            $textoRaw = $this->buscarTextoBoeCache($boe);
+            // 3. Montar Fontes de Informação Cruzadas (BOE + Oitivas Realizadas)
+            $incluirBoe = $request->input('incluir_boe', true);
+            $oitivasIdsSelecionadas = $request->input('oitivas_ids', []);
+
+            $fontesTexto = [];
+
+            if ($incluirBoe) {
+                $textoRaw = $this->buscarTextoBoeCache($boe);
+                if ($textoRaw) {
+                    $fontesTexto[] = "--- HISTÓRICO ORIGINAL DO BOE ({$boe}) ---\n" . trim($textoRaw);
+                }
+            }
+
+            // Buscar Oitivas Realizadas salvas na pasta storage/oitivas/{boe}/
+            $boeSafe = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $boe);
+            $dirOitivas = storage_path('oitivas/' . $boeSafe);
+            $oitivasSalvasDisponiveis = [];
+
+            if (is_dir($dirOitivas)) {
+                $files = glob($dirOitivas . '/*.json');
+                foreach ($files as $file) {
+                    $jsonContent = json_decode(file_get_contents($file), true);
+                    if ($jsonContent && !empty($jsonContent['interrogatorio'])) {
+                        $filename = basename($file, '.json'); // ex: 1234_AUTOR
+                        $parts = explode('_', $filename);
+                        $pId = $parts[0] ?? 0;
+                        $pPapel = $parts[1] ?? 'ENVOLVIDO';
+
+                        $nomePessoaOitada = 'Envolvido';
+                        if ($pId) {
+                            $pDb = DB::table('cadpessoa')->where('IdCad', $pId)->first();
+                            if ($pDb) $nomePessoaOitada = $pDb->Nome;
+                        }
+
+                        $chaveOitiva = "{$pId}_{$pPapel}";
+                        $oitivasSalvasDisponiveis[] = [
+                            'chave' => $chaveOitiva,
+                            'pessoa_id' => $pId,
+                            'nome' => $nomePessoaOitada,
+                            'papel' => $pPapel,
+                        ];
+
+                        // Se estiver selecionada pelo usuário ou se não foi enviado filtro (padrão inclui todas)
+                        if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
+                            $textoLimpoOitiva = strip_tags($jsonContent['interrogatorio']);
+                            $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
+                        }
+                    }
+                }
+            }
+
+            $textoHistoricoCruzado = implode("\n\n", $fontesTexto);
 
             // 4. Buscar lista de envolvidos
             $listaEnvolvidos = $this->montarListaEnvolvidos($boe);
@@ -109,7 +161,7 @@ class PromptGeneratorController extends Controller
                 '{{POLICIAL_1}}' => $cadprincipal->policial_1 ?? '',
                 '{{POLICIAL_2}}' => $cadprincipal->policial_2 ?? '',
                 '{{LISTA_ENVOLVIDOS}}' => $listaEnvolvidos,
-                '{{HISTORICO_BOE}}' => $textoRaw ?: '[TEXTO DO BOE NÃO DISPONÍVEL NO CACHE - Cole o texto do BOE aqui]',
+                '{{HISTORICO_BOE}}' => $textoHistoricoCruzado ?: '[NENHUMA FONTE DE DADOS DISPONÍVEL OU SELECIONADA]',
             ];
 
             // 10. Substituir variáveis no template
@@ -137,7 +189,8 @@ class PromptGeneratorController extends Controller
                 'descricao' => $template['descricao'],
                 'is_transito' => $isTransito,
                 'is_pm' => $isPM,
-                'tem_historico' => !empty($textoRaw),
+                'tem_historico' => !empty($textoHistoricoCruzado),
+                'oitivas_disponiveis' => $oitivasSalvasDisponiveis,
                 'templates_disponiveis' => $templatesList,
             ]);
 
