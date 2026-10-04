@@ -24,17 +24,22 @@
                 <ul class="nav nav-pills nav-fill mb-3 p-1 bg-light border rounded-3" id="boeImportTabs{{ $suffix ?? '' }}" role="tablist">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active rounded-3 fw-bold text-dark" id="tab-texto{{ $suffix ?? '' }}" data-bs-toggle="tab" data-bs-target="#content-texto{{ $suffix ?? '' }}" type="button" role="tab">
-                            <i class="bi bi-fonts me-2 text-primary"></i> Colar Texto do BOE
+                            <i class="bi bi-fonts me-2 text-primary"></i> Colar Texto
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link rounded-3 fw-bold text-dark" id="tab-pdf{{ $suffix ?? '' }}" data-bs-toggle="tab" data-bs-target="#content-pdf{{ $suffix ?? '' }}" type="button" role="tab">
-                            <i class="bi bi-file-earmark-pdf-fill me-2 text-danger"></i> Enviar Arquivo PDF
+                            <i class="bi bi-file-earmark-pdf-fill me-2 text-danger"></i> Enviar PDF
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link rounded-3 fw-bold text-dark" id="tab-buscar{{ $suffix ?? '' }}" data-bs-toggle="tab" data-bs-target="#content-buscar{{ $suffix ?? '' }}" type="button" role="tab">
-                            <i class="bi bi-database-check me-2 text-success"></i> Buscar BOE Já Extraído
+                            <i class="bi bi-database-check me-2 text-success"></i> BOE Já Extraído
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-3 fw-bold text-dark" id="tab-infopol{{ $suffix ?? '' }}" data-bs-toggle="tab" data-bs-target="#content-infopol{{ $suffix ?? '' }}" type="button" role="tab">
+                            <i class="bi bi-cloud-arrow-down-fill me-2 text-primary"></i> Buscar no Infopol
                         </button>
                     </li>
                 </ul>
@@ -73,6 +78,22 @@
                                 </button>
                             </div>
                             <div id="buscarBoeFeedback{{ $suffix ?? '' }}" class="mt-3 small"></div>
+                        </div>
+                    </div>
+
+                    <!-- Aba Buscar no Infopol pelo Número -->
+                    <div class="tab-pane fade" id="content-infopol{{ $suffix ?? '' }}" role="tabpanel">
+                        <div class="card bg-light border-0 shadow-sm p-4 text-center" style="border-radius: 0.75rem;">
+                            <i class="bi bi-cloud-download text-primary mb-3" style="font-size: 3rem;"></i>
+                            <h6 class="fw-bold">Buscar BOE Direto no Infopol (SDS-PE)</h6>
+                            <p class="text-muted small mb-3">Digite o número do BOE para <strong>baixar e importar automaticamente</strong> do sistema Infopol via conexão segura.</p>
+                            <div class="input-group input-group-lg mx-auto" style="max-width: 480px;">
+                                <input type="text" class="form-control" id="inputBoeInfopol{{ $suffix ?? '' }}" placeholder="Ex: 26E0257002301 ou 12E0167..." style="border-radius: 0.5rem 0 0 0.5rem;">
+                                <button type="button" class="btn btn-primary text-white px-4 fw-bold" id="btnBuscarBoeInfopol{{ $suffix ?? '' }}" style="border-radius: 0 0.5rem 0.5rem 0;" title="Buscar diretamente no Infopol">
+                                    <i class="bi bi-cloud-arrow-down me-1"></i> Importar do Infopol
+                                </button>
+                            </div>
+                            <div id="infopolBoeFeedback{{ $suffix ?? '' }}" class="mt-3 small"></div>
                         </div>
                     </div>
                 </div>

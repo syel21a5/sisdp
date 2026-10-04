@@ -26,6 +26,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/pessoas/store', [PessoaController::class, 'store']); // Rota para salvar nova pessoa
 
     Route::post('/apfd/importar-boe-texto', 'App\Http\Controllers\InicioController@importarBoeTexto'); // Rota para importar texto do BOE
+    Route::post('/infopol/buscar-numero', [App\Http\Controllers\InfopolController::class, 'buscarPorNumero'])->name('infopol.buscarPorNumero');
 
     // ✅ GERADOR DE PROMPTS PARA DEPOIMENTOS
     Route::post('/prompt/gerar', [PromptGeneratorController::class, 'gerarPrompt'])->name('prompt.gerar');

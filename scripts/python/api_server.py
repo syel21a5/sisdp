@@ -208,7 +208,8 @@ async def infopol_robot(request: InfopolRobotRequest):
             creds = json.dumps({"usuario": request.usuario, "senha": request.senha})
             process.stdin.write((creds + "\n").encode())
             await process.stdin.drain()
-        process.stdin.close()
+        else:
+            process.stdin.close()
 
         while True:
             line = await process.stdout.readline()

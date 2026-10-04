@@ -19,26 +19,16 @@ def send_msg(success, message, status="processing", data=None):
 
 
 def load_config():
-    """Lê credenciais do STDIN (enviadas pelo PHP) ou do arquivo de fallback."""
-    # Prioridade 1: STDIN (enviado pelo InfopolController via $process->setInput)
-    if not sys.stdin.isatty():
-        try:
-            line = sys.stdin.readline()
-            if line:
-                data = json.loads(line)
-                if data.get("usuario") and data.get("senha"):
-                    return data
-        except Exception:
-            pass
-
-    # Prioridade 2: Arquivo de configuração local (fallback para testes manuais)
+    """Lê credenciais do arquivo de configuração local (ou STDIN se enviado)."""
+    # Prioridade 1: Arquivo de configuração local (infopol_config.txt)
     config_file = Path(__file__).parent / "infopol_config.txt"
     if config_file.exists():
         config = {}
         with open(config_file, "r", encoding="utf-8") as f:
             for line in f:
+                line = line.strip()
                 if "=" in line:
-                    key, val = line.strip().split("=", 1)
+                    key, val = line.split("=", 1)
                     config[key] = val
         if config.get("usuario") and config.get("senha"):
             return config
@@ -48,7 +38,7 @@ def load_config():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--action', choices=['login', 'search', 'download'], default='download')
+    parser.add_argument('--action', choices=['login', 'search', 'download', 'search_number'], default='download')
     parser.add_argument('--nome', default='')
     parser.add_argument('--inicio', default='')
     parser.add_argument('--fim', default='')
@@ -91,7 +81,7 @@ def main():
                 "viewport": {'width': 1366, 'height': 768},
                 "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36"
             }
-            if session_file and os.path.exists(session_file) and args.action != 'login':
+            if session_file and os.path.exists(session_file) and os.path.getsize(session_file) > 5 and args.action not in ['login', 'search_number']:
                 context_args["storage_state"] = session_file
             
             context = browser.new_context(**context_args)
@@ -127,8 +117,67 @@ def main():
                 return
 
             # ============================================================
-            # AÇÃO: SEARCH (LISTAR BOES)
+            # AÇÃO: SEARCH_NUMBER (BUSCA DIRETA POR NÚMERO DO BOE)
             # ============================================================
+            if args.action == 'search_number':
+                numero_boe_alvo = args.nome.strip()
+                send_msg(True, f"Buscando BOE {numero_boe_alvo} no Infopol...", "searching_number")
+                
+                config = load_config()
+                if not config or not config.get("usuario") or not config.get("senha"):
+                    send_msg(False, "Credenciais do Infopol não configuradas.", "error")
+                    browser.close()
+                    return
+
+                page.goto("https://security.sds.pe.gov.br/pernambuco/", timeout=40000, wait_until="domcontentloaded")
+                
+                # Se estiver na página de login, realiza autenticação
+                if "Login.do" in page.url or page.locator("input[type='password']").count() > 0:
+                    page.locator("input[type='text'], input[name='j_username'], input[name*='Login']").first.fill(config["usuario"])
+                    page.locator("input[type='password'], input[name='j_password']").first.fill(config["senha"])
+                    with page.expect_navigation(wait_until="domcontentloaded", timeout=60000):
+                        page.locator("input[type='submit'], button:has-text('Entrar'), #btnEntrar").first.click()
+
+                page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+
+                # Preencher o número do BOE no campo de número
+                page.locator("input[name='numBO']").fill(numero_boe_alvo)
+
+                # Clicar Pesquisar
+                try:
+                    button_pesquisar = page.get_by_role("button", name="Pesquisar")
+                    button_pesquisar.click()
+                except Exception:
+                    page.locator("input.defaultButton[value='Pesquisar']").click()
+
+                page.wait_for_selector("text=TOTAL DE BOLETINS", timeout=30000)
+
+                # Verificar se encontrou o boletim
+                links = page.get_by_text("Completo", exact=True).all()
+                if len(links) == 0:
+                    send_msg(False, f"BOE {numero_boe_alvo} não localizado no Infopol.", "not_found")
+                    browser.close()
+                    return
+
+                send_msg(True, "BOE localizado! Abrindo ocorrência para extração...", "extracting")
+
+                # Clicar no link 'Completo' para abrir o popup e extrair o texto/conteúdo
+                with context.expect_page() as popup_info:
+                    links[0].click()
+                
+                popup = popup_info.value
+                popup.wait_for_load_state("domcontentloaded")
+                
+                # Captura o texto do popup do BOE
+                texto_boe = popup.evaluate("() => document.body.innerText")
+                popup.close()
+
+                send_msg(True, "Dados do BOE baixados do Infopol com sucesso!", "success_extracted", {
+                    "numero_boe": numero_boe_alvo,
+                    "texto": texto_boe
+                })
+                browser.close()
+                return
             if args.action == 'search':
                 send_msg(True, "Navegando para pesquisa...", "searching")
                 try:
@@ -330,7 +379,9 @@ def main():
 
     except Exception as e:
         send_msg(False, f"Erro crítico: {str(e)}", "error")
-        if 'browser' in locals(): browser.close()
+        try:
+            if 'browser' in locals() and browser: browser.close()
+        except: pass
 
 
 if __name__ == "__main__":

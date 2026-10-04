@@ -27,6 +27,80 @@ class InfopolController extends Controller
         $this->env['PYTHONPATH'] = 'C:\\Users\\VGR\\AppData\\Roaming\\Python\\Python313\\site-packages';
     }
 
+    /**
+     * Busca um BOE diretamente pelo número no Infopol e envia para extração.
+     */
+    public function buscarPorNumero(Request $request, \App\Services\BoeExtractorService $extractorService)
+    {
+        $request->validate([
+            'boe' => 'required|string'
+        ]);
+
+        $boe = trim($request->boe);
+        $jobId = 'direct_boe_' . uniqid();
+        $sessionFile = storage_path("app/public/infopol_sessions/{$jobId}/auth.json");
+        File::ensureDirectoryExists(dirname($sessionFile));
+
+        $payload = [
+            'action' => 'search_number',
+            'nome' => $boe,
+            'session_file' => $sessionFile
+        ];
+
+        $motorUrl = env('MOTOR_URL', 'http://localhost:8001') . '/infopol-robot';
+
+        $ch = curl_init($motorUrl);
+        curl_setopt($ch, CURLOPT_POST, 1);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));
+        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 120);
+
+        $response = curl_exec($ch);
+        $error = curl_error($ch);
+        curl_close($ch);
+
+        if ($error) {
+            return response()->json(['success' => false, 'message' => 'Erro ao conectar ao motor do Infopol: ' . $error], 500);
+        }
+
+        $lines = explode("\n", trim($response));
+        $textoBoe = null;
+        $mensagemErro = 'Não foi possível obter o conteúdo do BOE no Infopol.';
+
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if (!$line) continue;
+            $data = json_decode($line, true);
+            if ($data) {
+                if (!empty($data['success']) && ($data['status'] ?? '') === 'success_extracted') {
+                    $textoBoe = $data['data']['texto'] ?? null;
+                } elseif (!empty($data['message'])) {
+                    $mensagemErro = $data['message'];
+                }
+            }
+        }
+
+        if (empty($textoBoe)) {
+            return response()->json(['success' => false, 'message' => $mensagemErro], 404);
+        }
+
+        // Criar um Request simulado contendo o texto extraído do BOE para passar ao BoeExtractorService
+        $subRequest = new Request(['textoBOE' => $textoBoe, 'tipo' => 'texto_pc', 'tipo_bo' => 'PC']);
+        $result = $extractorService->extract($subRequest, 'apfd');
+
+        if (!($result['success'] ?? false)) {
+            return response()->json($result, $result['status'] ?? 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'dados' => $result['dados'],
+            'celulares' => $result['dados']['celulares'] ?? [],
+            'veiculos' => $result['dados']['veiculos'] ?? []
+        ]);
+    }
+
     public function index()
     {
         return view('infopol.index');
