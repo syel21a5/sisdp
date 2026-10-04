@@ -156,6 +156,34 @@ class PromptGeneratorController extends Controller
                 }
             }
 
+            // 3. Oitivas enviadas pelo Frontend (Locais no Formulário)
+            $oitivasLocais = json_decode($request->input('oitivas_locais', '[]'), true);
+            if (is_array($oitivasLocais)) {
+                foreach ($oitivasLocais as $oL) {
+                    $chaveOitiva = $oL['chave'] ?? '';
+                    if ($chaveOitiva && !isset($chavesProcessadas[$chaveOitiva])) {
+                        $chavesProcessadas[$chaveOitiva] = true;
+                        $nomePessoaOitada = $oL['nome'] ?? 'Envolvido';
+                        $pPapel = $oL['papel'] ?? 'ENVOLVIDO';
+                        $pId = $oL['pessoa_id'] ?? 0;
+
+                        $oitivasSalvasDisponiveis[] = [
+                            'chave' => $chaveOitiva,
+                            'pessoa_id' => $pId,
+                            'nome' => $nomePessoaOitada,
+                            'papel' => $pPapel,
+                        ];
+
+                        if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
+                            $textoLimpoOitiva = strip_tags($oL['texto'] ?? '');
+                            if (trim($textoLimpoOitiva)) {
+                                $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
+                            }
+                        }
+                    }
+                }
+            }
+
             $textoHistoricoCruzado = implode("\n\n", $fontesTexto);
 
             // 4. Buscar lista de envolvidos

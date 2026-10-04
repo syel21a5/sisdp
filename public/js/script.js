@@ -6247,6 +6247,38 @@ $(document).ready(function () {
             oitivasSelecionadas.push($(this).val());
         });
 
+        // 🎯 Coletar oitivas já preenchidas localmente no formulário (caso ainda não salvas no BD)
+        const oitivasLocais = [];
+        if (typeof OcorrenciasApp !== 'undefined' && OcorrenciasApp.envolvidos && OcorrenciasApp.vinculos) {
+            ['condutores', 'vitimas', 'autores', 'testemunhas', 'outros'].forEach(tipoArr => {
+                const nomes = OcorrenciasApp.envolvidos[tipoArr] || [];
+                const vincs = OcorrenciasApp.vinculos[tipoArr] || [];
+                nomes.forEach((nomeEnv, idx) => {
+                    const v = vincs[idx];
+                    const pId = v ? (v.pessoa_id || 0) : 0;
+                    const pPapelMap = { 'condutores': 'CONDUTOR', 'vitimas': 'VITIMA', 'autores': 'AUTOR', 'testemunhas': 'TESTEMUNHA', 'outros': 'OUTRO' };
+                    const pPapel = pPapelMap[tipoArr] || 'ENVOLVIDO';
+                    const chave = `${pId}_${pPapel}`;
+
+                    // Verificar se tem texto no editor/cache local
+                    let textoOitivaLocal = '';
+                    if (v && v.detalhes && v.detalhes.interrogatorio) {
+                        textoOitivaLocal = v.detalhes.interrogatorio;
+                    }
+                    
+                    if (v && (v.tem_oitiva || textoOitivaLocal)) {
+                        oitivasLocais.push({
+                            chave: chave,
+                            pessoa_id: pId,
+                            nome: nomeEnv,
+                            papel: pPapel,
+                            texto: textoOitivaLocal
+                        });
+                    }
+                });
+            });
+        }
+
         $.ajax({
             url: '/prompt/gerar',
             method: 'POST',
@@ -6257,7 +6289,8 @@ $(document).ready(function () {
                 papel: papel,
                 tipo_prompt: tipoPrompt,
                 incluir_boe: incluirBoe ? 1 : 0,
-                oitivas_ids: oitivasSelecionadas
+                oitivas_ids: oitivasSelecionadas,
+                oitivas_locais: JSON.stringify(oitivasLocais)
             },
             success: function(resp) {
                 if(resp.success) {
