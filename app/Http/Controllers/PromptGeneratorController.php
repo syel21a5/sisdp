@@ -246,6 +246,11 @@ class PromptGeneratorController extends Controller
             // 11. Filtrar e ordenar os templates relevantes para este papel específico
             $templatesList = [];
             foreach ($templates as $key => $tpl) {
+                // Se a ocorrência NÃO é crime de trânsito, ignora os modelos específicos de trânsito
+                if (strpos($key, 'transito') !== false && !$isTransito) {
+                    continue;
+                }
+
                 // Seleção relevante por papel
                 $relevante = false;
                 if ($key === 'roteiro_perguntas' || $key === 'correcao' || $key === 'formatacao_redacao' || $key === 'oitiva_parafraseada') {
