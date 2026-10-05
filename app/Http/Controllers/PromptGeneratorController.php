@@ -70,7 +70,7 @@ class PromptGeneratorController extends Controller
             if ($incluirBoe) {
                 $textoRaw = $this->buscarTextoBoeCache($boe);
                 if ($textoRaw) {
-                    $fontesTexto[] = "--- HISTÓRICO ORIGINAL DO BOE ({$boe}) ---\n" . trim($textoRaw);
+                    $fontesTexto[] = "--- HISTÓRICO ORIGINAL DO BOE ({$boe}) ---\n" . $this->limparTextoOitiva($textoRaw);
                 }
             }
 
@@ -106,7 +106,7 @@ class PromptGeneratorController extends Controller
                     ];
 
                     if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
-                        $textoLimpoOitiva = strip_tags($oDb->interrogatorio);
+                        $textoLimpoOitiva = $this->limparTextoOitiva($oDb->interrogatorio);
                         if (trim($textoLimpoOitiva)) {
                             $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
                         }
@@ -146,7 +146,7 @@ class PromptGeneratorController extends Controller
                             ];
 
                             if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
-                                $textoLimpoOitiva = strip_tags($jsonContent['interrogatorio']);
+                                $textoLimpoOitiva = $this->limparTextoOitiva($jsonContent['interrogatorio']);
                                 if (trim($textoLimpoOitiva)) {
                                     $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
                                 }
@@ -175,7 +175,7 @@ class PromptGeneratorController extends Controller
                         ];
 
                         if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
-                            $textoLimpoOitiva = strip_tags($oL['texto'] ?? '');
+                            $textoLimpoOitiva = $this->limparTextoOitiva($oL['texto'] ?? '');
                             if (trim($textoLimpoOitiva)) {
                                 $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
                             }
@@ -248,7 +248,7 @@ class PromptGeneratorController extends Controller
             foreach ($templates as $key => $tpl) {
                 // Seleção relevante por papel
                 $relevante = false;
-                if ($key === 'roteiro_perguntas' || $key === 'correcao' || $key === 'oitiva_parafraseada') {
+                if ($key === 'roteiro_perguntas' || $key === 'correcao' || $key === 'formatacao_redacao' || $key === 'oitiva_parafraseada') {
                     $relevante = true;
                 } elseif ($papel === 'VITIMA' && strpos($key, 'vitima') !== false) {
                     $relevante = true;
@@ -625,6 +625,23 @@ class PromptGeneratorController extends Controller
                 'message' => 'Erro interno ao processar com IA (DeepSeek).'
             ], 500);
         }
+    }
+
+    /**
+     * Limpa marcas HTML, entidades (&ccedil;, &nbsp; etc) e normaliza quebras de linha no texto das oitivas.
+     */
+    private function limparTextoOitiva(?string $html): string
+    {
+        if (empty($html)) {
+            return '';
+        }
+        $texto = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $texto = strip_tags($texto);
+        $texto = html_entity_decode($texto, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $texto = str_replace(["\xc2\xa0", "&nbsp;"], ' ', $texto);
+        $texto = preg_replace('/[ \t]+/', ' ', $texto);
+        $texto = preg_replace('/\n\s*\n/', "\n\n", $texto);
+        return trim($texto);
     }
 
     /**

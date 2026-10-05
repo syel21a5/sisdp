@@ -631,13 +631,53 @@ TPL
     // CORREÇÃO / REVISÃO (PROMPT 0000)
     // =========================================================================
     'correcao' => [
-        'titulo' => 'Revisão de Depoimento',
-        'descricao' => 'Revisa e corrige um depoimento já escrito',
+        'titulo' => '🔍 Revisão & Auditoria de Depoimento (Lacunas e Contradições)',
+        'descricao' => 'Analisa o depoimento digitado em busca de contradições, lacunas investigativas e pontos omissos',
+        'template' => <<<'TPL'
+AUDITORIA INVESTIGATIVA E REVISÃO CRÍTICA DE OITIVA
+
+Dados do Procedimento:
+- BOE: {{BOE_NUMERO}}
+- Data do Fato: {{DATA_FATO}} | Hora: {{HORA_FATO}} | Local: {{LOCAL_FATO}}
+- Natureza Legal: {{INCIDENCIA_PENAL}}
+- Unidade Policial: {{DELEGACIA}}
+
+Pessoa Qualificada / Oitada:
+- Nome: {{NOME}}
+- Papel no Procedimento: {{LISTA_ENVOLVIDOS}}
+
+Você é um Especialista em Inteligência Policial e Direito Processual Penal (Auditor Investigativo).
+Sua missão é realizar uma ANÁLISE CRÍTICA E REVISÃO DE CONSISTÊNCIA do termo/depoimento fornecido abaixo, cruzando-o com os dados do BOE e demais oitivas do procedimento.
+
+SUA REVISÃO DEVE APONTAR OBJETIVAMENTE:
+
+1. ⚠️ CONTRADIÇÕES E INCONSISTÊNCIAS FÁTICAS:
+- Aponte qualquer divergência entre a versão apresentada por {{NOME}} e o histórico do BOE ou depoimentos de outros envolvidos (ex: horários, locais, veículo utilizado, presença de terceiros, valores ou dinâmica dos fatos).
+
+2. ❓ LACUNAS INVESTIGATIVAS E PERGUNTAS COMPLEMENTARES:
+- Identifique pontos omissos ou detalhes essenciais que faltaram esclarecer no depoimento antes da finalização (ex: notas fiscais, meio de pagamento/PIX, características físicas de suspeitos citados, itinerário de fuga, destino de bens apreendidos).
+- Sugira 3 a 5 perguntas diretas para o Escrivão/Delegado fazer IMEDIATAMENTE a {{NOME}} para sanar essas lacunas durante a oitiva no cartório.
+
+3. 🛡️ ELEMENTO SUBJETIVO E ENQUADRAMENTO LEGAL:
+- Verifique se o relato traz elementos suficientes sobre dolo/culpa ou teses de defesa (ex: boa-fé, desconhecimento da origem ilícita, legítima defesa, etc.).
+
+4. 📝 SUGESTÕES DE REDAÇÃO E CLAREZA TÉCNICA:
+- Indique se há trechos ambíguos ou frases que necessitem de maior clareza técnica.
+
+TEXTO DO BOE E DEPOIMENTOS/TERMOS PARA ANÁLISE:
+
+{{HISTORICO_BOE}}
+TPL
+    ],
+
+    'formatacao_redacao' => [
+        'titulo' => '✨ Formatação & Correção Gramatical do Termo',
+        'descricao' => 'Ajusta ortografia, gramática e formatação oficial (QUE em caixa alta)',
         'template' => <<<'TPL'
 AGORA VOCÊ É UM ASSISTENTE ESPECIALIZADO EM REVISÃO, correção e formatação de textos oficiais. Sua tarefa é revisar e organizar o texto fornecido, seguindo estas diretrizes detalhadas:
 
-- mantenha a precisão e a clareza em todos os depoimentos;
-- corrija erros de português, incluindo ortografia, gramática, concordância e regência verbal e nominal;
+- Mantenha a precisão e a clareza em todos os depoimentos;
+- Corrija erros de português, incluindo ortografia, gramática, concordância e regência verbal e nominal;
 - Ajuste a pontuação, como vírgulas, pontos, travessões e outros sinais, para garantir clareza e coesão;
 - ATENÇÃO: Insira "QUE" (em caixa alta e negrito) no INÍCIO DE CADA PARÁGRAFO;
 - Destaque os nomes de pessoas e codinomes em caixa alta e negrito (EXEMPLO);
