@@ -299,6 +299,12 @@ PROMPT;
 
                 if ($response->successful()) {
                     $data = $response->json();
+                    if (!is_array($data) || !isset($data['choices'][0]['message'])) {
+                        $rawBody = $response->body();
+                        Log::warning("Resposta inesperada da IA ({$currentModel}): " . substr($rawBody, 0, 300));
+                        $lastError = "Resposta malformatada da IA ({$currentModel})";
+                        continue;
+                    }
                     $message = $data['choices'][0]['message'];
 
                     // Verifica se a IA decidiu usar uma ferramenta

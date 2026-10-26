@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from typing import Optional, Dict
 import sys
 import os
 import json
@@ -172,9 +173,12 @@ async def sei_robot(request: SeiRobotRequest):
 
     return StreamingResponse(run_and_stream(), media_type="text/event-stream")
 
+active_robot_jobs: Dict[str, asyncio.subprocess.Process] = {}
+
 class InfopolRobotRequest(BaseModel):
     action: str
     session_file: str
+    job_id: Optional[str] = None
     nome: Optional[str] = None
     inicio: Optional[str] = None
     fim: Optional[str] = None
@@ -183,6 +187,7 @@ class InfopolRobotRequest(BaseModel):
     output_dir: Optional[str] = None
     usuario: Optional[str] = None
     senha: Optional[str] = None
+    envolvimento: Optional[str] = None
 
 @app.post("/infopol-robot")
 async def infopol_robot(request: InfopolRobotRequest):
@@ -196,6 +201,7 @@ async def infopol_robot(request: InfopolRobotRequest):
         if request.delegacia: args.extend(["--delegacia", request.delegacia])
         if request.indices: args.extend(["--indices", request.indices])
         if request.output_dir: args.extend(["--output_dir", request.output_dir])
+        if request.envolvimento: args.extend(["--envolvimento", request.envolvimento])
 
         process = await asyncio.create_subprocess_exec(
             *args,
@@ -204,22 +210,45 @@ async def infopol_robot(request: InfopolRobotRequest):
             stderr=asyncio.subprocess.PIPE
         )
         
+        if request.job_id:
+            active_robot_jobs[request.job_id] = process
+
         if request.usuario and request.senha:
             creds = json.dumps({"usuario": request.usuario, "senha": request.senha})
             process.stdin.write((creds + "\n").encode())
             await process.stdin.drain()
-        else:
-            process.stdin.close()
+        process.stdin.close()
 
-        while True:
-            line = await process.stdout.readline()
-            if not line:
-                break
-            yield line
-
-        await process.wait()
+        try:
+            while True:
+                line = await process.stdout.readline()
+                if not line:
+                    break
+                yield line
+        finally:
+            if request.job_id and request.job_id in active_robot_jobs:
+                active_robot_jobs.pop(request.job_id, None)
+            if process.returncode is None:
+                try:
+                    process.kill()
+                    await process.wait()
+                except Exception:
+                    pass
 
     return StreamingResponse(run_and_stream(), media_type="text/event-stream")
+
+@app.post("/cancel-robot-job/{job_id}")
+async def cancel_robot_job(job_id: str):
+    proc = active_robot_jobs.get(job_id)
+    if proc and proc.returncode is None:
+        try:
+            proc.kill()
+            await proc.wait()
+            active_robot_jobs.pop(job_id, None)
+            return {"success": True, "message": f"Job {job_id} encerrado com sucesso."}
+        except Exception as e:
+            return {"success": False, "message": str(e)}
+    return {"success": True, "message": "Nenhum processo ativo no momento."}
 
 if __name__ == "__main__":
     import uvicorn

@@ -142,7 +142,7 @@ var rotasImpressaoOutro = {
 // ROTAS PARA A ABA AUTOR1 (APFD)
 var rotasImpressaoAutor1 = {
     'TERMO DE INTERROGATORIO': "/interrogatorio/--DADOS--",
-    'INTERROGATORIO - APFD': "/interrogatorio-autor1apfd/--DADOS--",
+    'INTERROGATORIO - APFD': "/interrogatorio/--DADOS--",
     'AAFAI - AUTOR': "/aafai-autor1/--DADOS--",
     'APFD - AUTOR': "/apfd-autor1/--DADOS--",
     'APFD - AUTOR COM FIANÇA': "/apfd-autor1-com-fianca/--DADOS--",

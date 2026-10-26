@@ -112,11 +112,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     response.data.forEach(function (item) {
                         const row = `
                             <tr>
-                                <td>${item.Nome || ''}</td>
-                                <td>${item.Alcunha || ''}</td>
-                                <td>${item.RG || ''}</td>
-                                <td>${item.CPF || ''}</td>
-                                <td><button type="button" class="btn btn-sm btn-success btn-selecionar-condutor" data-id="${item.IdCad}">Selecionar</button></td>
+                                <td class="fw-semibold text-dark">${item.Nome || ''}</td>
+                                <td>${item.Alcunha || '<span class="text-muted small">-</span>'}</td>
+                                <td class="font-monospace text-secondary">${item.RG || '<span class="text-muted small">-</span>'}</td>
+                                <td class="font-monospace fw-semibold text-primary">${item.CPF || '<span class="text-muted small">-</span>'}</td>
+                                <td class="text-center"><button type="button" class="btn btn-sm btn-success btn-selecionar-condutor px-2 py-1 shadow-sm" data-id="${item.IdCad}"><i class="bi bi-check2-circle me-1"></i> Selecionar</button></td>
                             </tr>
                         `;
                         tbody.append(row);
@@ -249,11 +249,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
                         const $novaLinha = $(`
                             <tr class="table-success">
-                                <td>${nome}</td>
+                                <td class="fw-semibold text-dark">${nome}</td>
                                 <td>${alcunha}</td>
-                                <td>${rg}</td>
-                                <td>${cpfFormatado}</td>
-                                <td><button type="button" class="btn btn-sm btn-success btn-selecionar-condutor" data-id="${id}">Selecionar</button></td>
+                                <td class="font-monospace text-secondary">${rg}</td>
+                                <td class="font-monospace fw-semibold text-primary">${cpfFormatado}</td>
+                                <td class="text-center"><button type="button" class="btn btn-sm btn-success btn-selecionar-condutor px-2 py-1 shadow-sm" data-id="${id}"><i class="bi bi-check2-circle me-1"></i> Selecionar</button></td>
                             </tr>
                         `);
 

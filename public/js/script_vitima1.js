@@ -118,7 +118,7 @@ $(document).ready(function () {
     // === GRID DE PESQUISA DE VITIMA1 ===
     function carregarGridVitima1(filtro, termo) {
         if (!termo) {
-            $('#tabelaResultadosVitima1 tbody').html('<tr><td colspan="5" class="text-center">Digite um termo para pesquisa</td></tr>');
+            $('#tabelaResultadosVitima1 tbody').html('<tr><td colspan="6" class="py-4 text-center text-muted"><i class="bi bi-search text-primary fs-5 d-block mb-1"></i><span style="font-size: 0.85rem;">Digite um termo acima e clique em <strong>Pesquisar</strong> para consultar a base de cadastros.</span></td></tr>');
             return;
         }
 
@@ -133,24 +133,32 @@ $(document).ready(function () {
                 const tbody = $('#tabelaResultadosVitima1 tbody').empty();
                 if (response.data && response.data.length > 0) {
                     response.data.forEach(function (item) {
+                        const maeHtml = item.Mae ? `<span class="text-secondary" style="font-size: 0.83rem;">${item.Mae}</span>` : '<span class="text-muted small">-</span>';
+                        const rgHtml = item.RG ? `<span class="badge-rg">${item.RG}</span>` : '<span class="text-muted small">-</span>';
+                        const cpfHtml = item.CPF ? `<span class="badge-cpf">${item.CPF}</span>` : '<span class="text-muted small">-</span>';
                         const row = `
                             <tr>
-                                <td>${item.Nome || ''}</td>
-                                <td>${item.Alcunha || ''}</td>
-                                <td>${item.RG || ''}</td>
-                                <td>${item.CPF || ''}</td>
-                                <td><button type="button" class="btn btn-sm btn-success btn-selecionar-vitima1" data-id="${item.IdCad}">Selecionar</button></td>
+                                <td><div class="fw-bold text-dark" style="font-size: 0.85rem;">${item.Nome || ''}</div></td>
+                                <td>${maeHtml}</td>
+                                <td><span class="text-secondary" style="font-size: 0.83rem;">${item.Alcunha || '<span class="text-muted small">-</span>'}</span></td>
+                                <td>${rgHtml}</td>
+                                <td>${cpfHtml}</td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-primary btn-selecionar-vitima1 px-2 py-1 shadow-xs fw-semibold" data-id="${item.IdCad}" title="Selecionar e preencher este cadastro">
+                                        <i class="bi bi-check2-circle me-1"></i> Selecionar
+                                    </button>
+                                </td>
                             </tr>
                         `;
                         tbody.append(row);
                     });
                 } else {
-                    tbody.append('<tr><td colspan="5" class="text-center">Nenhuma vítima encontrada.</td></tr>');
+                    tbody.append('<tr><td colspan="6" class="py-4 text-center text-muted"><i class="bi bi-exclamation-circle text-warning fs-5 d-block mb-1"></i><span style="font-size: 0.85rem;">Nenhuma vítima localizada com o termo informado.</span></td></tr>');
                 }
             },
             error: function (xhr) {
                 const erro = xhr.responseJSON?.message || 'Erro na pesquisa';
-                $('#tabelaResultadosVitima1 tbody').html('<tr><td colspan="5" class="text-center">' + erro + '</td></tr>');
+                $('#tabelaResultadosVitima1 tbody').html('<tr><td colspan="6" class="py-4 text-center text-danger"><i class="bi bi-x-circle fs-5 d-block mb-1"></i><span style="font-size: 0.85rem;">' + erro + '</span></td></tr>');
                 console.error('Erro na pesquisa:', xhr);
             }
         });
@@ -328,11 +336,11 @@ $(document).ready(function () {
 
                         const $novaLinha = $(`
                             <tr class="table-success">
-                                <td>${nome}</td>
+                                <td class="fw-semibold text-dark">${nome}</td>
                                 <td>${alcunha}</td>
-                                <td>${rg}</td>
-                                <td>${cpfFormatado}</td>
-                                <td><button type="button" class="btn btn-sm btn-success btn-selecionar-vitima1" data-id="${id}">Selecionar</button></td>
+                                <td class="font-monospace text-secondary">${rg}</td>
+                                <td class="font-monospace fw-semibold text-primary">${cpfFormatado}</td>
+                                <td class="text-center"><button type="button" class="btn btn-sm btn-success btn-selecionar-vitima1 px-2 py-1 shadow-sm" data-id="${id}"><i class="bi bi-check2-circle me-1"></i> Selecionar</button></td>
                             </tr>
                         `);
 
@@ -424,6 +432,30 @@ $(document).ready(function () {
         console.log('✏️ EDITANDO VITIMA1 ID:', vitima1Id);
         currentVitima1Id = vitima1Id;
         enviarFormularioVitima1(rotas.vitima1.atualizar + '/' + vitima1Id, 'PUT');
+    });
+
+    // === ATALHO DIRETO: INTIMAR ESTA VÍTIMA ===
+    $('#btnIntimarVitima1').click(function () {
+        const nome = $('#inputNomeVitima1').val()?.trim();
+        if (!nome) {
+            mostrarErro('Preencha ou selecione uma vítima antes de intimar!');
+            return;
+        }
+
+        const telefone = $('#inputTelefoneVitima1').val()?.trim() || '';
+        const endereco = $('#inputEnderecoVitima1').val()?.trim() || '';
+        const boe = $('#inputBOE').val()?.trim() || '';
+        const condicao = 'VITIMA';
+
+        const params = new URLSearchParams({
+            nome: nome,
+            telefone: telefone,
+            endereco: endereco,
+            boe: boe,
+            condicao: condicao
+        });
+
+        window.open('/intimacao?' + params.toString(), '_blank');
     });
 
 

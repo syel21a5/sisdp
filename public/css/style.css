@@ -1336,6 +1336,67 @@ body {
     background-color: rgba(13, 110, 253, 0.05);
 }
 
+/* ==============================================================
+   TABELA MODERNA DE PESQUISA NA BASE DE CADASTROS (ENVOLVIDOS)
+   ============================================================== */
+.tabela-pesquisa-cadastros {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    width: 100% !important;
+    margin-bottom: 0 !important;
+}
+
+.tabela-pesquisa-cadastros thead th {
+    background-color: #f8fafc !important;
+    background-image: none !important;
+    color: #1e293b !important; /* Slate 900 de altíssimo contraste */
+    font-size: 0.76rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.5px !important;
+    text-transform: uppercase !important;
+    padding: 11px 14px !important;
+    border-top: none !important;
+    border-bottom: 2px solid #e2e8f0 !important;
+    vertical-align: middle !important;
+}
+
+.tabela-pesquisa-cadastros tbody td {
+    padding: 10px 14px !important;
+    vertical-align: middle !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    font-size: 0.84rem !important;
+    color: #334155 !important;
+}
+
+.tabela-pesquisa-cadastros tbody tr:hover td {
+    background-color: #f1f5f9 !important;
+}
+
+/* Badge estilizado para CPF/RG nas tabelas de pesquisa */
+.tabela-pesquisa-cadastros .badge-cpf {
+    background-color: #eff6ff !important;
+    color: #1d4ed8 !important;
+    border: 1px solid #bfdbfe !important;
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+    font-size: 0.80rem !important;
+    font-weight: 600 !important;
+    padding: 3px 7px !important;
+    border-radius: 4px !important;
+    display: inline-block !important;
+}
+
+.tabela-pesquisa-cadastros .badge-rg {
+    background-color: #f8fafc !important;
+    color: #475569 !important;
+    border: 1px solid #e2e8f0 !important;
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+    font-size: 0.80rem !important;
+    font-weight: 500 !important;
+    padding: 3px 7px !important;
+    border-radius: 4px !important;
+    display: inline-block !important;
+}
+
 /* ============================================= */
 /* BADGES E INDICADORES                          */
 /* ============================================= */
@@ -2049,4 +2110,17 @@ html[data-bs-theme="dark"] .table thead.bg-primary th {
     font-size: 1rem !important;
     letter-spacing: normal !important;
     text-transform: uppercase !important;
+}
+
+/* Botão Add Envolvido aos Chips - Azul suave e descansado para a visão humana */
+.btn-add-chip {
+    background-color: #0284c7 !important;
+    border-color: #0284c7 !important;
+    color: #ffffff !important;
+}
+.btn-add-chip:hover,
+.btn-add-chip:focus {
+    background-color: #0369a1 !important;
+    border-color: #0369a1 !important;
+    color: #ffffff !important;
 }

@@ -88,6 +88,7 @@ class BoeVincularController extends Controller
     public function listarVinculos($boe)
     {
         try {
+            $boe = trim($boe);
             $vinculos = BoePessoaVinculo::where('boe', $boe)->get();
 
             // Buscar detalhes das pessoas na tabela CadPessoa

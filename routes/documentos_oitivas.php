@@ -40,6 +40,10 @@ Route::middleware(['auth', 'permission:oitivas'])->group(function () {
         return $processarOitiva($dados, 'oitivas.Termo_de_Interrogatorio');
     })->name('interrogatorio');
 
+    Route::get('/interrogatorio-autor1apfd/{dados?}', function($dados = null) use ($processarOitiva) {
+        return $processarOitiva($dados, 'oitivas.Termo_de_Interrogatorio');
+    });
+
     Route::get('/declaracao/{dados?}', function($dados = null) use ($processarOitiva) {
         return $processarOitiva($dados, 'oitivas.Termo_de_Declaracao');
     })->name('declaracao');

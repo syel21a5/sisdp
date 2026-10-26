@@ -31,8 +31,19 @@ class ProcedimentosController extends Controller
         $ano = $request->input('ano');
         $mes = $request->input('mes');
         $status = $request->input('status');
+        $busca = trim($request->input('busca', ''));
+        $perPage = (int) $request->input('per_page', 10);
+        if ($perPage < 5 || $perPage > 100) $perPage = 10;
 
         $query = DB::table('cadprincipal');
+
+        if (!empty($busca)) {
+            $query->where(function ($q) use ($busca) {
+                $q->where('BOE', 'LIKE', "%{$busca}%")
+                  ->orWhere('IP', 'LIKE', "%{$busca}%")
+                  ->orWhere('incidencia_penal', 'LIKE', "%{$busca}%");
+            });
+        }
 
         // Normalizar status para cobrir variações de acento (à vs a)
         $statusNormalizado = $status;
@@ -76,7 +87,14 @@ class ProcedimentosController extends Controller
                 $query->whereMonth('data', $mes);
             }
             if ($status) {
-                if ($statusLike) {
+                if ($status === 'sem_status' || $status === 'Sem Status' || $status === 'Não Definido') {
+                    $query->where(function ($q) {
+                        $q->whereNull('status')
+                          ->orWhere('status', '')
+                          ->orWhere('status', 'Não Informado')
+                          ->orWhere('status', 'Nao Informado');
+                    });
+                } elseif ($statusLike) {
                     $query->where('status', 'LIKE', $statusLike);
                 } else {
                     $query->where('status', $status);
@@ -85,7 +103,7 @@ class ProcedimentosController extends Controller
         }
 
         // --- SEPARAÇÃO DE QUERIES ---
-// 1. Query para Estatísticas e Ranking (Sem Paginação)
+        // 1. Query para Estatísticas e Ranking (Sem Paginação)
         $queryStats = clone $query;
 
         // Otimização: Selecionar apenas colunas necessárias para agregação
@@ -101,11 +119,14 @@ class ProcedimentosController extends Controller
         $parados = 0;
         $remetidos = 0;
         $arquivados = 0;
+        $semStatus = 0;
 
         foreach ($statsAgrupados as $stat) {
-            $st = mb_strtolower($stat->status);
+            $st = trim(mb_strtolower($stat->status ?? ''));
 
-            if (str_contains($st, 'andamento'))
+            if (empty($st) || $st === 'não informado' || $st === 'nao informado' || $st === '-')
+                $semStatus += $stat->total;
+            elseif (str_contains($st, 'andamento'))
                 $emAndamento += $stat->total;
             elseif (str_contains($st, 'conclu'))
                 $concluidos += $stat->total;
@@ -115,6 +136,8 @@ class ProcedimentosController extends Controller
                 $remetidos += $stat->total;
             elseif (str_contains($st, 'arquivado'))
                 $arquivados += $stat->total;
+            else
+                $semStatus += $stat->total;
         }
 
 
@@ -137,7 +160,7 @@ class ProcedimentosController extends Controller
         $registros = $query
             ->select('id', 'BOE', 'IP', 'data', 'status', 'incidencia_penal', 'prioridade')
             ->orderBy('data', 'desc')
-            ->paginate(10); // 10 registros por página
+            ->paginate($perPage);
 
         // Transformar dados da paginação
         $tabela = $registros->getCollection()->map(function ($item) {
@@ -160,7 +183,8 @@ class ProcedimentosController extends Controller
                 'concluidos' => $concluidos,
                 'parados' => $parados,
                 'remetidos' => $remetidos,
-                'arquivados' => $arquivados
+                'arquivados' => $arquivados,
+                'sem_status' => $semStatus
             ],
             'ranking' => $rankingNaturezas,
             'registros' => $tabela,
@@ -217,7 +241,16 @@ class ProcedimentosController extends Controller
                 $query->whereMonth('data', $mes);
             }
             if (!empty($status)) {
-                $query->where('status', $status);
+                if ($status === 'sem_status' || $status === 'Sem Status' || $status === 'Não Definido') {
+                    $query->where(function ($q) {
+                        $q->whereNull('status')
+                          ->orWhere('status', '')
+                          ->orWhere('status', 'Não Informado')
+                          ->orWhere('status', 'Nao Informado');
+                    });
+                } else {
+                    $query->where('status', $status);
+                }
             }
         }
 

@@ -36,6 +36,7 @@ temp_*
 !composer.json
 !package.json
 !*.schema.json
+!public/data_circunscricoes_pe.json
 
 # Custom Ignored Directories
 /outros_backups

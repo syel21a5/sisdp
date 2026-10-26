@@ -99,13 +99,17 @@ Route::middleware(['auth'])->group(function () {
     // ✅ ROTAS DE CONSULTA DE ANTECEDENTES (PESSOA)
     Route::get('/consulta-pessoa', [ConsultaPessoaController::class, 'index'])->name('consulta.pessoa.index');
     Route::get('/consulta-pessoa/detalhes/{id}', [ConsultaPessoaController::class, 'detalhes'])->name('consulta.pessoa.detalhes');
+    Route::get('/consulta-pessoa/{id}/detalhes', [ConsultaPessoaController::class, 'detalhes']);
     Route::get('/pessoas/search', [PessoaController::class, 'search'])->name('pessoa.search');
     Route::get('/pessoas/search-fuzzy', [PessoaController::class, 'searchFuzzy'])->name('pessoa.searchFuzzy');
 
     // ✅ ROTAS PARA O SINCRONIZADOR SDS (INFOPOL)
     Route::get('/infopol/sincronizar', [App\Http\Controllers\InfopolController::class, 'index'])->name('infopol.index');
     Route::post('/infopol/conectar', [App\Http\Controllers\InfopolController::class, 'conectar'])->name('infopol.conectar');
+    Route::post('/infopol/desconectar', [App\Http\Controllers\InfopolController::class, 'desconectar'])->name('infopol.desconectar');
     Route::post('/infopol/buscar', [App\Http\Controllers\InfopolController::class, 'buscar'])->name('infopol.buscar');
+    Route::post('/infopol/cancelar', [App\Http\Controllers\InfopolController::class, 'cancelar'])->name('infopol.cancelar');
+    Route::post('/infopol/buscar-numero', [App\Http\Controllers\InfopolController::class, 'buscarPorNumero'])->name('infopol.buscarPorNumero');
     Route::post('/infopol/baixar-selecionados', [App\Http\Controllers\InfopolController::class, 'baixarSelecionados'])->name('infopol.baixarSelecionados');
     Route::get('/infopol/download/{jobId}', [App\Http\Controllers\InfopolController::class, 'download'])->name('infopol.download');
     Route::get('/infopol/screenshot/{jobId}/{filename}', [App\Http\Controllers\InfopolController::class, 'screenshot'])->name('infopol.screenshot');

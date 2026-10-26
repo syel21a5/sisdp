@@ -3340,7 +3340,6 @@
 
     @include('partials.modal_reconhecimento')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
-    <script src="{{ asset('js/core.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/DocumentoService.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/chips_envolvidos.js') }}?v={{ time() }}_novoVisualChips"></script>
     <script src="{{ asset('js/script_condutor_apfd.js') }}?v={{ time() }}"></script>
@@ -3433,6 +3432,10 @@
             // Aguarda a inicialização completa do OcorrenciasApp antes de carregar
             const tentarCarregar = (tentativas) => {
                 if (window.OcorrenciasApp && typeof window.OcorrenciasApp.carregarDadosRegistro === 'function') {
+                    if (typeof $ !== 'undefined') {
+                        $('#abasPrincipais a[href="#aba-inicio"]').tab('show');
+                        $('#subAbasInicio a[href="#dados"]').tab('show');
+                    }
                     window.OcorrenciasApp.carregarDadosRegistro(parseInt(abrirId, 10));
                     // Limpa o parâmetro da URL sem recarregar a página
                     history.replaceState(null, '', '/ip-apfd');
@@ -3441,6 +3444,13 @@
                 }
             };
             // Inicia as tentativas após o documento estar pronto
+            $(document).ready(function() {
+                setTimeout(() => tentarCarregar(20), 500);
+            });
+        }
+    })();
+    </script>
+
     <script>
     document.addEventListener('DOMContentLoaded', function() {
         const btnFormatar = document.getElementById('btnFormatarApreensaoLimpa');
@@ -3497,7 +3507,6 @@
             });
         }
     });
-    </script>
     </script>
 
     <!-- Offcanvas do Copiloto IA -->

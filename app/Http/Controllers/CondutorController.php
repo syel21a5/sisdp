@@ -22,8 +22,8 @@ class CondutorController extends Controller
         $registros = DB::table('cadpessoa')
             ->where($filtro, 'LIKE', "%{$termo}%")
             ->orderBy('Nome', 'asc')
-            ->limit(5)
-            ->get(['IdCad', 'Nome', 'CPF', 'RG', 'Alcunha', 'Nascimento']);
+            ->limit(10)
+            ->get(['IdCad', 'Nome', 'CPF', 'RG', 'Alcunha', 'Nascimento', 'Mae']);
 
         return response()->json([
             'success' => true,
@@ -35,8 +35,8 @@ class CondutorController extends Controller
     {
         $registros = DB::table('cadpessoa')
             ->orderBy('created_at', 'desc')
-            ->limit(5)
-            ->get(['IdCad', 'Nome', 'CPF', 'RG', 'Alcunha', 'Nascimento']);
+            ->limit(10)
+            ->get(['IdCad', 'Nome', 'CPF', 'RG', 'Alcunha', 'Nascimento', 'Mae']);
 
         return response()->json([
             'success' => true,

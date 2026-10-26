@@ -18,6 +18,17 @@ class SessionTimeout
     public function handle(Request $request, Closure $next): Response
     {
         if (Auth::check()) {
+            // Restrição de acesso ao ambiente de testes (sisdepol.syel.com.br)
+            $user = Auth::user();
+            if (!in_array($user->username, ['admin', 'vandeleys.silva'])) {
+                Auth::logout();
+                Session::invalidate();
+                Session::regenerateToken();
+                return redirect('/login')->withErrors([
+                    'username' => 'Este usuário não possui permissão para acessar o ambiente de testes.',
+                ]);
+            }
+
             $lastActivity = Session::get('lastActivityTime');
             $timeout = config('session.lifetime') * 60; // segundos
 

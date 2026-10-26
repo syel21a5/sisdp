@@ -1510,6 +1510,32 @@ window.initIntimacaoIfPresent = function () {
 
     // Inicializar quando documento estiver pronto
     inicializarIntimacao();
+
+    // ✅ Preenchimento Automático via Parâmetros de URL (vindo de Autor, Vítima, Testemunha, etc.)
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const pNome = urlParams.get('nome');
+        const pTelefone = urlParams.get('telefone');
+        const pEndereco = urlParams.get('endereco');
+        const pBoe = urlParams.get('boe');
+        const pCondicao = urlParams.get('condicao');
+
+        if (pNome || pBoe) {
+            console.log('📥 Recebendo dados via URL para Intimação:', { pNome, pBoe, pCondicao });
+            if (pBoe) $('#inputReferenciaIntimacao').val(pBoe);
+            if (pCondicao) $('#inputCondicaoIntimacao').val(pCondicao);
+            if (pNome) $('#inputNomeIntimacao').val(pNome);
+            if (pTelefone) $('#inputTelefoneIntimacao').val(pTelefone);
+            if (pEndereco) $('#inputEnderecoIntimacao').val(pEndereco);
+
+            // Foco suave na data da oitiva para agendamento direto
+            setTimeout(function () {
+                $('#inputDataOitivaIntimacao').focus();
+            }, 300);
+        }
+    } catch (e) {
+        console.error('Erro ao ler URLSearchParams na Intimação:', e);
+    }
 };
 
 $(document).ready(function () {

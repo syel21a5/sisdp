@@ -23,6 +23,16 @@ class CheckPermission
 
         $user = Auth::user();
 
+        // Restrição para o ambiente de testes (sisdepol.syel.com.br)
+        if (!in_array($user->username, ['admin', 'vandeleys.silva'])) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect('/login')->withErrors([
+                'username' => 'Este usuário não possui permissão para acessar o ambiente de testes.',
+            ]);
+        }
+
         // Administradores têm acesso total por padrão
         if ($user->nivel_acesso === 'administrador') {
             return $next($request);

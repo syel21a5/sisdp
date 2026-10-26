@@ -2,449 +2,731 @@
 
 @push('styles')
 <style>
-    /* ========== Estilos Globais da Página ========== */
+    /* ========== Fundo Externo Dark (Padrão APFD/IP) ========== */
     body {
         background-color: #121212 !important;
-        color: #f1f1f1;
-        font-family: 'Inter', system-ui, sans-serif;
+        color: #1e293b;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
     }
 
-    /* Container Principal Integrado ao Fundo Escuro */
+    /* Container Central Equilibrado e Proporcional (1260px) */
+    main.container {
+        max-width: 1260px !important;
+        width: 94% !important;
+    }
+
     .consulta-container {
-        padding: 30px 15px;
-        max-width: 1200px;
+        padding: 10px 0 40px;
+        max-width: 1260px !important;
+        width: 100% !important;
         margin: 0 auto;
     }
 
-    /* Hero Search Bar (Estilo Google) */
+    /* Hero Search Bar */
     .search-hero {
-        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-        border: 1px solid rgba(255,255,255,0.05);
-        border-radius: 16px;
-        padding: 3rem 2rem;
+        background: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        padding: 1.75rem 2rem;
         text-align: center;
-        margin-bottom: 2rem;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        margin-bottom: 1.25rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
     
     .search-title {
-        color: #fff;
-        font-size: 2.2rem;
+        color: #0f172a;
+        font-size: 1.65rem;
         font-weight: 700;
-        margin-bottom: 0.5rem;
+        letter-spacing: -0.5px;
+        margin-bottom: 0.25rem;
     }
     
     .search-subtitle {
-        color: #94a3b8;
-        font-size: 1.1rem;
-        margin-bottom: 2rem;
+        color: #64748b;
+        font-size: 0.92rem;
+        margin-bottom: 1.25rem;
     }
 
-    .search-input-wrapper {
+    .search-input-group {
         position: relative;
-        max-width: 800px;
+        max-width: 700px;
         margin: 0 auto;
     }
 
-    #busca_pessoa {
-        height: 64px;
-        border-radius: 32px;
-        padding: 0 30px 0 65px;
+    .search-icon-inside {
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #2563eb;
         font-size: 1.25rem;
-        border: 2px solid rgba(255,255,255,0.1);
-        background-color: rgba(255,255,255,0.05);
-        color: white;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        z-index: 5;
+    }
+
+    #busca_pessoa {
+        background-color: #ffffff;
+        border: 2px solid #cbd5e1;
+        color: #0f172a;
+        border-radius: 50px;
+        padding: 12px 50px 12px 50px;
+        font-size: 1rem;
+        font-weight: 500;
+        box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+        transition: all 0.2s ease-in-out;
+        width: 100%;
     }
 
     #busca_pessoa:focus {
-        background-color: rgba(255,255,255,0.1);
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+        background-color: #ffffff;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
         outline: none;
     }
 
     #busca_pessoa::placeholder {
-        color: #64748b;
-        font-style: normal;
+        color: #94a3b8;
         font-weight: 400;
     }
 
-    /* Ocultar spinner nativo do JQuery UI e utilizar apenas o Bootstrap */
-    .ui-autocomplete-loading {
-        background-image: none !important;
-    }
-
-    .search-icon {
+    .search-spinner {
         position: absolute;
-        left: 25px;
+        right: 20px;
         top: 50%;
         transform: translateY(-50%);
-        font-size: 1.5rem;
-        color: #3b82f6;
+        display: none;
+        color: #2563eb;
     }
 
-    .spinner-search {
-        position: absolute;
-        right: 25px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #3b82f6;
-    }
-
-    /* Autocomplete Dropdown Dark Mode */
+    /* Autocomplete Customizado */
     .ui-autocomplete {
-        z-index: 2000 !important;
-        border-radius: 12px;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-        border: 1px solid #334155;
-        background: #1e293b;
-        padding: 8px;
-        max-height: 400px;
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15) !important;
+        max-height: 380px;
         overflow-y: auto;
-    }
-    
-    .ui-menu-item {
-        padding: 0;
-        margin-bottom: 4px;
-        border: none !important;
-    }
-    
-    .ui-menu-item .ui-menu-item-wrapper {
-        padding: 12px 16px;
-        color: #cbd5e1;
-        border-radius: 8px;
-        transition: all 0.2s;
-        font-size: 1.05rem;
-    }
-    
-    .ui-menu-item .ui-menu-item-wrapper.ui-state-active {
-        background-color: #3b82f6;
-        color: white;
-        border: none;
-        margin: 0;
+        z-index: 9999 !important;
+        padding: 6px 0 !important;
     }
 
-    /* Painel de Perfil do Indivíduo */
-    .profile-hero {
-        background: #1e293b;
-        border-radius: 16px 16px 0 0;
-        padding: 2rem;
-        border: 1px solid rgba(255,255,255,0.05);
+    .ui-menu-item {
+        padding: 0 !important;
+    }
+
+    .ui-menu-item-wrapper {
+        padding: 10px 16px !important;
+        color: #1e293b !important;
+        font-size: 0.92rem !important;
+        border-bottom: 1px solid #f1f5f9;
+        transition: background 0.15s;
+    }
+
+    .ui-menu-item:last-child .ui-menu-item-wrapper {
         border-bottom: none;
+    }
+
+    .ui-menu-item-wrapper:hover,
+    .ui-menu-item-wrapper.ui-state-active {
+        background-color: #eff6ff !important;
+        color: #1d4ed8 !important;
+        border-color: #bfdbfe !important;
+    }
+
+    .auto-nome {
+        font-weight: 700;
+        color: #0f172a;
         display: flex;
         align-items: center;
-        gap: 20px;
+        justify-content: space-between;
+    }
+
+    .auto-meta {
+        font-size: 0.78rem;
+        color: #64748b;
+        margin-top: 3px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .auto-alcunha {
+        display: inline-block;
+        background: #f1f5f9;
+        color: #475569;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* Profile Hero Card */
+    .profile-container {
+        margin-bottom: 1.25rem;
+        display: none;
+    }
+
+    .profile-hero {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px 14px 0 0;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+        flex-wrap: wrap;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+    }
+
+    .profile-main-info {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
     }
 
     .profile-avatar {
-        width: 80px;
-        height: 80px;
-        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
-        border-radius: 20px;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 2.5rem;
+        font-size: 1.6rem;
         color: white;
-        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        flex-shrink: 0;
     }
 
-    .profile-info h3 {
-        color: white;
+    .profile-name {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 4px;
+        letter-spacing: -0.3px;
+    }
+
+    .profile-summary-badges {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .badge-procedimentos-total {
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 0.78rem;
         font-weight: 700;
-        margin-bottom: 5px;
-        font-size: 1.8rem;
+        padding: 3px 8px;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
     }
 
-    .id-badge {
-        background: rgba(255,255,255,0.1);
-        color: #cbd5e1;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 0.85rem;
+    .badge-desfavor-summary {
+        background: #fee2e2;
+        color: #991b1b;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 6px;
+        border: 1px solid #fecaca;
+    }
+
+    .badge-vitima-summary {
+        background: #dcfce7;
+        color: #166534;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 3px 8px;
+        border-radius: 6px;
+        border: 1px solid #bbf7d0;
+    }
+
+    .btn-print {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #334155;
         font-weight: 600;
-        margin-left: 10px;
-        vertical-align: middle;
+        font-size: 0.85rem;
+        padding: 7px 14px;
+        border-radius: 8px;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
     }
 
-    /* Cards de Dados Pessoais (Mini Dashboard) */
+    .btn-print:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+        color: #0f172a;
+    }
+
+    /* Grid de Dados Pessoais (4 Colunas Iguais) */
     .data-cards-container {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-top: none;
+        border-radius: 0 0 14px 14px;
+        padding: 1rem 1.25rem;
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 15px;
-        background: #0f172a;
-        padding: 20px;
-        border-radius: 0 0 16px 16px;
-        border: 1px solid rgba(255,255,255,0.05);
-        border-top: 1px solid rgba(255,255,255,0.1);
-        margin-bottom: 2rem;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.75rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    @media (max-width: 992px) {
+        .data-cards-container {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 576px) {
+        .data-cards-container {
+            grid-template-columns: 1fr;
+        }
     }
 
     .data-card {
-        background: rgba(255,255,255,0.03);
-        border-radius: 12px;
-        padding: 15px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.75rem 0.9rem;
         display: flex;
         align-items: center;
-        gap: 15px;
-        border: 1px solid rgba(255,255,255,0.02);
-        transition: transform 0.2s;
-    }
-
-    .data-card:hover {
-        background: rgba(255,255,255,0.05);
-        transform: translateY(-2px);
+        gap: 10px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        min-width: 0;
+        overflow: hidden;
     }
 
     .data-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.2rem;
-        background: rgba(255,255,255,0.1);
-        color: #94a3b8;
+        font-size: 1rem;
+        flex-shrink: 0;
     }
 
-    .data-icon.icon-cpf { color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
-    .data-icon.icon-rg { color: #10b981; background: rgba(16, 185, 129, 0.1); }
-    .data-icon.icon-bday { color: #8b5cf6; background: rgba(139, 92, 246, 0.1); }
-    .data-icon.icon-mom { color: #ec4899; background: rgba(236, 72, 153, 0.1); }
-    .data-icon.icon-alias { color: #06b6d4; background: rgba(6, 182, 212, 0.1); }
+    .data-icon.cpf { background: #fef3c7; color: #b45309; }
+    .data-icon.rg { background: #e0f2fe; color: #0369a1; }
+    .data-icon.nascimento { background: #ede9fe; color: #6d28d9; }
+    .data-icon.mae { background: #fce7f3; color: #be185d; }
+    .data-icon.alcunha { background: #ccfbf1; color: #0f766e; }
+
+    .data-content {
+        flex-grow: 1;
+        min-width: 0;
+    }
 
     .data-content label {
         display: block;
-        font-size: 0.75rem;
+        font-size: 0.68rem;
         text-transform: uppercase;
-        letter-spacing: 1px;
+        letter-spacing: 0.5px;
         color: #64748b;
-        margin-bottom: 2px;
-        font-weight: 600;
+        margin-bottom: 1px;
+        font-weight: 700;
     }
 
     .data-content span {
-        color: #f1f5f9;
+        color: #0f172a;
         font-weight: 600;
-        font-size: 1rem;
+        font-size: 0.86rem;
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
-    /* Tabela de Procedimentos (Estilo Relatório) */
+    .btn-copy {
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        padding: 2px 5px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-copy:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+    }
+
+    /* Histórico de Procedimentos */
     .table-container {
-        background: #1e293b;
-        border-radius: 16px;
-        padding: 1.5rem;
-        border: 1px solid rgba(255,255,255,0.05);
-        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        background: #ffffff;
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
 
     .table-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 1.5rem;
-        padding-bottom: 1rem;
-        border-bottom: 1px solid rgba(255,255,255,0.1);
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #f1f5f9;
+        flex-wrap: wrap;
+        gap: 10px;
     }
 
     .table-header h4 {
-        color: white;
+        color: #0f172a;
         font-weight: 700;
         margin: 0;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
+        font-size: 1.15rem;
     }
 
-    .total-badge {
-        background: #3b82f6;
-        color: white;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 0.9rem;
-        font-weight: 600;
-    }
-
+    /* Tabela em Linha Única Perfeita */
     .custom-table {
         width: 100%;
-        color: #cbd5e1;
+        table-layout: fixed;
+        color: #334155;
         border-collapse: separate;
-        border-spacing: 0 8px;
+        border-spacing: 0 4px;
     }
 
     .custom-table th {
         color: #64748b;
-        font-weight: 600;
+        font-weight: 700;
         text-transform: uppercase;
-        font-size: 0.85rem;
+        font-size: 0.72rem;
         letter-spacing: 0.5px;
-        padding: 12px 16px;
-        border-bottom: none;
+        padding: 9px 12px;
+        border-bottom: 2px solid #e2e8f0;
+        background: #f8fafc;
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    /* Larguras e Alinhamentos das Colunas Estruturadas (Proporção Harmoniosa em 1260px) */
+    .col-data { width: 10%; text-align: center; }
+    .col-boe { width: 14%; text-align: left; }
+    .col-ip { width: 18%; text-align: left; }
+    .col-papel { width: 11%; text-align: center; }
+    .col-natureza { width: 23%; text-align: left; overflow: hidden; }
+    .col-status { width: 15%; text-align: center; }
+    .col-acao { width: 9%; text-align: center; }
+
+    .truncate-natureza {
+        width: 100%;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
     }
 
     .custom-table td {
-        background: rgba(255,255,255,0.03);
-        padding: 16px;
+        background: #ffffff;
+        padding: 9px 12px;
         vertical-align: middle;
-        border-top: 1px solid transparent;
-        border-bottom: 1px solid transparent;
+        border-top: 1px solid #f1f5f9;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 0.86rem;
+        white-space: nowrap;
+        overflow: hidden;
     }
 
     .custom-table tr td:first-child {
-        border-radius: 10px 0 0 10px;
-        border-left: 4px solid transparent; /* Para os borders colors do modulo */
+        border-radius: 8px 0 0 8px;
+        border-left: 4px solid #cbd5e1;
     }
 
     .custom-table tr td:last-child {
-        border-radius: 0 10px 10px 0;
+        border-radius: 0 8px 8px 0;
+        border-right: 1px solid #e2e8f0;
     }
 
     .custom-table tbody tr {
-        transition: transform 0.2s, background-color 0.2s;
+        transition: all 0.15s ease;
     }
 
     .custom-table tbody tr:hover td {
-        background: rgba(255,255,255,0.06);
+        background: #f8fafc;
     }
 
     .custom-table tbody tr:hover {
-        transform: scale(1.01);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     }
 
-    /* Cores Módulos */
-    .row-apfd td:first-child { border-left-color: #3b82f6; }
-    .row-administrativo td:first-child { border-left-color: #f59e0b; }
-    
-    .badge-mod {
-        padding: 6px 12px;
-        border-radius: 8px;
+    /* Cores das Bordas por Papel */
+    .row-desfavor td:first-child { border-left-color: #dc2626 !important; }
+    .row-vitima td:first-child { border-left-color: #16a34a !important; }
+    .row-outros td:first-child { border-left-color: #2563eb !important; }
+
+    /* Badges de Status do Procedimento */
+    .badge-status {
+        padding: 4px 8px;
+        border-radius: 6px;
         font-size: 0.75rem;
         font-weight: 700;
-        letter-spacing: 0.5px;
-    }
-    
-    .badge-apfd { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
-    .badge-admin { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
-
-    .proc-papel {
-        font-weight: 700;
-        color: #e2e8f0;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 4px;
+        white-space: nowrap;
     }
-    
-    .proc-papel i { color: #94a3b8; }
+
+    .status-parado {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+    }
+
+    .status-andamento {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+    }
+
+    .status-justica {
+        background: #faf5ff;
+        color: #6b21a8;
+        border: 1px solid #e9d5ff;
+    }
+
+    .status-concluido {
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+    }
+
+    .status-arquivado {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+    }
+
+    .status-indefinido {
+        background: #f8fafc;
+        color: #94a3b8;
+        border: 1px solid #e2e8f0;
+    }
+
+    /* Badges de Papel */
+    .badge-papel-desfavor {
+        background: #dc2626;
+        color: #ffffff;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .badge-papel-vitima {
+        background: #16a34a;
+        color: #ffffff;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
+
+    .badge-papel-outros {
+        background: #2563eb;
+        color: #ffffff;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        letter-spacing: 0.3px;
+        white-space: nowrap;
+    }
 
     /* Empty State */
     .empty-state {
         text-align: center;
-        padding: 5rem 2rem;
-    }
-    .empty-state i {
-        font-size: 5rem;
-        color: #334155;
-        margin-bottom: 1rem;
-    }
-    .empty-state h3 {
-        color: #64748b;
-        font-weight: 600;
+        padding: 4rem 2rem;
+        background: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
 
+    .empty-state i {
+        font-size: 3.5rem;
+        color: #94a3b8;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state h3 {
+        color: #334155;
+        font-weight: 700;
+        font-size: 1.25rem;
+    }
+
+    /* Estilos de Impressão A4 Limpa */
+    @media print {
+        body {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+        }
+        nav.navbar, .search-hero, .btn-print, .btn-copy, .btn-acao-abrir {
+            display: none !important;
+        }
+        .consulta-container {
+            max-width: 100% !important;
+            width: 100% !important;
+            padding: 0 !important;
+        }
+        .table-container, .profile-hero, .data-cards-container {
+            box-shadow: none !important;
+            border: 1px solid #ccc !important;
+        }
+        .custom-table td, .custom-table th {
+            border: 1px solid #ddd !important;
+        }
+    }
 </style>
 @endpush
 
 @section('content')
 <div class="consulta-container">
-    
-    <!-- Hero Search -->
+
+    <!-- Hero Search Card -->
     <div class="search-hero">
-        <h1 class="search-title">Consulta de Envolvidos</h1>
-        <p class="search-subtitle">Busca unificada em todo o banco de dados policial</p>
-        
-        <div class="search-input-wrapper">
-            <i class="bi bi-search search-icon"></i>
-            <input type="text" id="busca_pessoa" class="form-control" autocomplete="off" placeholder="Digite o nome completo, apelido, CPF ou RG...">
-            <div id="loading" class="spinner-search d-none">
-                <div class="spinner-border spinner-border-sm" role="status"></div>
+        <h2 class="search-title">
+            <i class="bi bi-person-vcard text-primary me-2"></i>Histórico Policial
+        </h2>
+        <p class="search-subtitle">
+            Consulta unificada de procedimentos em desfavor, ocorrências e envolvimentos
+        </p>
+
+        <div class="search-input-group">
+            <i class="bi bi-search search-icon-inside"></i>
+            <input type="text" 
+                   id="busca_pessoa" 
+                   placeholder="Digite o nome completo, apelido, CPF ou RG..." 
+                   autocomplete="off">
+            <div class="spinner-border spinner-border-sm search-spinner" id="busca_spinner" role="status">
+                <span class="visually-hidden">Buscando...</span>
             </div>
         </div>
     </div>
 
-    <!-- Resultados -->
-    <div id="resultado_container" class="d-none">
-        
-        <!-- Perfil Header -->
+    <!-- Profile & Personal Data Card -->
+    <div id="perfil_resultado" class="profile-container">
+        <!-- Topo da Ficha -->
         <div class="profile-hero">
-            <div class="profile-avatar">
-                <i class="bi bi-person-fill"></i>
-            </div>
-            <div class="profile-info">
-                <h3 id="pessoa_nome" class="mb-1">---</h3>
-                <div class="text-muted d-flex align-items-center">
-                    <i class="bi bi-card-heading me-2"></i> Ficha Cadastral Unificada
+            <div class="profile-main-info">
+                <div class="profile-avatar">
+                    <i class="bi bi-person"></i>
+                </div>
+                <div>
+                    <div class="profile-name" id="pessoa_nome">Nome do Indivíduo</div>
+                    <div class="profile-summary-badges">
+                        <span class="badge-procedimentos-total" id="badge_total_procedimentos">
+                            <i class="bi bi-folder me-1"></i><span id="count_procedimentos">0</span> procedimentos
+                        </span>
+                        <span class="badge-desfavor-summary d-none" id="badge_desfavor">
+                            <i class="bi bi-shield-slash-fill me-1"></i><span id="count_desfavor">0</span> em desfavor (Autor)
+                        </span>
+                        <span class="badge-vitima-summary d-none" id="badge_vitima">
+                            <i class="bi bi-shield-check me-1"></i><span id="count_vitima">0</span> como Vítima
+                        </span>
+                    </div>
                 </div>
             </div>
+
+            <button type="button" class="btn-print" onclick="window.print()">
+                <i class="bi bi-printer"></i> Imprimir Ficha
+            </button>
         </div>
 
-        <!-- Dashboard de Dados (Cards) -->
+        <!-- Dados Cadastrais -->
         <div class="data-cards-container">
             <div class="data-card">
-                <div class="data-icon icon-cpf"><i class="bi bi-person-vcard"></i></div>
+                <div class="data-icon cpf">
+                    <i class="bi bi-card-heading"></i>
+                </div>
                 <div class="data-content">
                     <label>CPF</label>
-                    <span id="pessoa_cpf">---</span>
+                    <span id="pessoa_cpf">000.000.000-00</span>
                 </div>
+                <button type="button" class="btn-copy" onclick="copiarTexto('pessoa_cpf', this)" title="Copiar CPF">
+                    <i class="bi bi-clipboard"></i>
+                </button>
             </div>
+
             <div class="data-card">
-                <div class="data-icon icon-rg"><i class="bi bi-upc-scan"></i></div>
+                <div class="data-icon rg">
+                    <i class="bi bi-person-badge"></i>
+                </div>
                 <div class="data-content">
-                    <label>RG</label>
-                    <span id="pessoa_rg">---</span>
+                    <label>RG / Órgão</label>
+                    <span id="pessoa_rg">Não informado</span>
                 </div>
+                <button type="button" class="btn-copy" onclick="copiarTexto('pessoa_rg', this)" title="Copiar RG">
+                    <i class="bi bi-clipboard"></i>
+                </button>
             </div>
+
             <div class="data-card">
-                <div class="data-icon icon-bday"><i class="bi bi-calendar-event"></i></div>
-                <div class="data-content">
-                    <label>Nascimento</label>
-                    <span id="pessoa_nascimento">---</span>
+                <div class="data-icon mae">
+                    <i class="bi bi-heart"></i>
                 </div>
-            </div>
-            <div class="data-card">
-                <div class="data-icon icon-mom"><i class="bi bi-people"></i></div>
                 <div class="data-content">
                     <label>Nome da Mãe</label>
-                    <span id="pessoa_mae">---</span>
+                    <span id="pessoa_mae" title="Nome da mãe">Não informado</span>
                 </div>
             </div>
+
             <div class="data-card">
-                <div class="data-icon icon-alias"><i class="bi bi-tag"></i></div>
+                <div class="data-icon alcunha">
+                    <i class="bi bi-tag"></i>
+                </div>
                 <div class="data-content">
                     <label>Alcunha / Apelido</label>
-                    <span id="pessoa_alcunha">---</span>
+                    <span id="pessoa_alcunha">Não consta</span>
                 </div>
             </div>
         </div>
 
-        <!-- Tabela Data Table Moderna -->
-        <div class="table-container">
+        <!-- Histórico em Linha Única -->
+        <div class="table-container mt-3">
             <div class="table-header">
-                <h4><i class="bi bi-journal-text text-primary"></i> Histórico de Envolvimento</h4>
-                <span class="total-badge"><span id="total_count">0</span> Registros</span>
+                <h4>
+                    <i class="bi bi-journal-text text-primary"></i> Histórico de Envolvimento em Procedimentos
+                </h4>
             </div>
             
             <div class="table-responsive">
                 <table class="custom-table" id="tabelaProcedimentos">
                     <thead>
                         <tr>
-                            <th>Data/Módulo</th>
-                            <th>Nº Reg. BOE / IP</th>
-                            <th>Natureza (Crime/Fato)</th>
-                            <th>Papel do Envolvido</th>
-                            <th style="width:80px; text-align:center;">Ação</th>
+                            <th class="col-data" title="Data do Status (Remessa à Justiça ou Conclusão)">Data Status</th>
+                            <th class="col-boe">Nº BOE</th>
+                            <th class="col-ip">Nº IP</th>
+                            <th class="col-papel">Papel</th>
+                            <th class="col-natureza">Natureza (Crime)</th>
+                            <th class="col-status">Status</th>
+                            <th class="col-acao">Ação</th>
                         </tr>
                     </thead>
                     <tbody id="lista_procedimentos">
@@ -459,8 +741,10 @@
     <!-- Empty State Inicial -->
     <div id="empty_state" class="empty-state">
         <i class="bi bi-shield-check"></i>
-        <h3>Sistema de Inteligência Policial</h3>
-        <p style="color: #64748b; font-size: 1.1rem;">Utilize o campo de busca acima para carregar o histórico completo de um indivíduo.</p>
+        <h3>Sistema de Histórico Policial</h3>
+        <p class="text-secondary mb-0" style="font-size: 0.95rem;">
+            Digite o nome, CPF, RG ou apelido no campo acima para carregar o histórico de inquéritos e procedimentos do indivíduo.
+        </p>
     </div>
 
 </div>
@@ -469,181 +753,353 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
-    
-    // Configura o Autocomplete customizado para aceitar destaque HTML
-    $.widget("custom.searchAutocomplete", $.ui.autocomplete, {
-        _renderItem: function(ul, item) {
-            let html = `
-                <div class="d-flex align-items-center justify-content-between">
-                    <div>
-                        <div class="fw-bold text-white mb-1"><i class="bi bi-person me-2 text-primary"></i> ${item.dados.nome} ${item.dados.alcunha ? ` <span class="badge bg-secondary ms-2" style="font-size: 0.7rem;">Apelido: ${item.dados.alcunha}</span>` : ''}</div>
-                        <div class="small text-muted" style="margin-left: 24px;">
-                            ${item.dados.cpf ? `<span class="me-3"><i class="bi bi-credit-card me-1"></i> CPF: ${item.dados.cpf}</span>` : ''}
-                            ${item.dados.rg ? `<span class="me-3"><i class="bi bi-upc-scan me-1"></i> RG: ${item.dados.rg}</span>` : ''}
-                            ${item.dados.mae ? `<span><i class="bi bi-people me-1"></i> Mãe: ${item.dados.mae}</span>` : ''}
-                        </div>
-                    </div>
-                </div>
-            `;
-            return $("<li>")
-                .append($("<div>").html(html))
-                .appendTo(ul);
-        }
-    });
-
-    $("#busca_pessoa").searchAutocomplete({
+    // Autocomplete
+    $("#busca_pessoa").autocomplete({
         source: function(request, response) {
-            $("#loading").removeClass('d-none');
+            $("#busca_spinner").show();
             $.ajax({
                 url: "{{ route('pessoa.search') }}",
-                data: { term: request.term },
+                dataType: "json",
+                data: {
+                    term: request.term
+                },
                 success: function(data) {
-                    $("#loading").addClass('d-none');
-                    // Valida se há dados, caso contrário envia array vazio pra fechar o loading do plugin
-                    if (!data || data.error || !Array.isArray(data)) {
-                        return response([]);
-                    }
+                    $("#busca_spinner").hide();
                     response($.map(data, function(item) {
-                        return { label: item.nome, value: item.nome, id: item.id, dados: item };
+                        return {
+                            label: item.nome || item.Nome,
+                            value: item.nome || item.Nome,
+                            id: item.id || item.IdCad,
+                            cpf: item.cpf || item.CPF || '',
+                            rg: item.rg || item.RG || '',
+                            alcunha: item.alcunha || item.Alcunha || '',
+                            mae: item.mae || item.Mae || ''
+                        };
                     }));
                 },
-                error: function() {
-                    $("#loading").addClass('d-none');
-                    response([]); // Força fechamento da roleta
+                error: function(xhr) {
+                    $("#busca_spinner").hide();
+                    if (xhr.status === 401 || xhr.status === 419) {
+                        window.location.href = "{{ route('login') }}";
+                    }
+                    response([]);
                 }
             });
         },
-        minLength: 3,
+        minLength: 2,
         select: function(event, ui) {
             buscarDetalhes(ui.item.id);
-            setTimeout(() => $("#busca_pessoa").blur(), 100); 
         }
-    });
+    }).data("ui-autocomplete")._renderItem = function(ul, item) {
+        let docInfo = [];
+        if (item.cpf) docInfo.push(`<strong>CPF:</strong> ${item.cpf}`);
+        if (item.rg) docInfo.push(`<strong>RG:</strong> ${item.rg}`);
+        if (item.mae) docInfo.push(`<strong>Mãe:</strong> ${item.mae}`);
 
-    // Máscara automática de CPF no campo de busca
-    $("#busca_pessoa").on('input', function() {
-        let val = $(this).val().replace(/\D/g, '');
-        // Só aplica máscara se o usuário estiver digitando números (provavel CPF)
-        if (val.length >= 4 && /^\d+$/.test($(this).val().replace(/[.\-]/g, ''))) {
-            if (val.length <= 11) {
-                val = val
-                    .replace(/(\d{3})(\d)/, '$1.$2')
-                    .replace(/(\d{3}\.\d{3})(\d)/, '$1.$2')
-                    .replace(/(\d{3}\.\d{3}\.\d{3})(\d{1,2})$/, '$1-$2');
-                // Atualiza o campo preservando o cursor
-                const cur = this.selectionStart + (val.length - $(this).val().length);
-                $(this).val(val);
-            }
-        }
-    });
+        let metaHtml = docInfo.length > 0 ? `<div class="auto-meta">${docInfo.join(' &bull; ')}</div>` : '';
+        let alcunhaHtml = (item.alcunha && item.alcunha !== 'NÃO INFORMADO') 
+            ? `<span class="auto-alcunha ms-2"><i class="bi bi-tag-fill me-1"></i>${item.alcunha}</span>` 
+            : '';
 
-    function buscarDetalhes(id) {
-        $("#loading").removeClass('d-none');
-        $("#empty_state").addClass('d-none');
-        $("#resultado_container").addClass('d-none'); // Oculta enquanto carrega
-        
-        $.ajax({
-            url: "/consulta-pessoa/detalhes/" + id,
-            success: function(res) {
-                $("#loading").addClass('d-none');
-                if (res.success) {
-                    renderPessoa(res.pessoa);
-                    renderProcedimentos(res.procedimentos);
-                    $("#resultado_container").removeClass('d-none').hide().fadeIn(400); // Exibe c/ efeito p ficar premium
-                }
-            }
-        });
-    }
-
-    function formatarCPF(cpf) {
-        const n = (cpf || '').replace(/\D/g, '');
-        if (n.length === 11 && n !== '00000000000') {
-            return n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
-        }
-        return cpf || 'Não informado';
-    }
-
-    function renderPessoa(p) {
-        $("#pessoa_nome").text(p.Nome);
-        $("#pessoa_cpf").text(formatarCPF(p.CPF));
-        $("#pessoa_rg").text(p.RG || 'Não informado');
-        $("#pessoa_nascimento").text(p.Nascimento ? new Date(p.Nascimento).toLocaleDateString('pt-BR') : 'Não informado');
-        $("#pessoa_mae").text(p.Mae || 'Não informada');
-        $("#pessoa_alcunha").text(p.Alcunha || 'Não constam apelidos');
-    }
-
-    function renderProcedimentos(procs) {
-        const tbody = $("#lista_procedimentos");
-        tbody.empty();
-        $("#total_count").text(procs.length);
-
-        if (procs.length === 0) {
-            tbody.html('<tr><td colspan="4" class="text-center py-5 text-muted">Nenhum procedimento encontrado na base de dados.</td></tr>');
-            return;
-        }
-
-        procs.forEach(p => {
-            const dataFormatada = p.data ? new Date(p.data).toLocaleDateString('pt-BR') : 'S/ Data';
-            
-            // Lógica p definir classe de cor
-            const isApfd = p.modulo.includes('APFD') || p.modulo.includes('IP');
-            const rowClass = isApfd ? 'row-apfd' : 'row-administrativo';
-            const badgeClass = isApfd ? 'badge-apfd' : 'badge-admin';
-            
-            // Construção dos numerais
-            let docsHtml = '';
-            if (p.boe) docsHtml += `<div class="fw-bold mb-1"><span class="text-muted small">BOE:</span> ${p.boe}</div>`;
-            if (p.ip) docsHtml += `<div class="fw-bold"><span class="text-muted small">IP:</span> ${p.ip}</div>`;
-            if (!p.boe && !p.ip) docsHtml = '<span class="text-muted italic">Sem numeração</span>';
-
-            // Construir URL de acao para abrir o registro no módulo correto
-            let urlAcao = '';
-            let labelAcao = '';
-            let iconAcao = '';
-            if (isApfd) {
-                urlAcao = `/ip-apfd?abrir_id=${p.id}`;
-                labelAcao = 'Ver no APFD';
-                iconAcao = 'bi-box-arrow-up-right';
-            } else if (p.modulo.includes('BOE')) {
-                urlAcao = `/wf-geral?abrir_id=${p.id}`;
-                labelAcao = 'Ver no BOE';
-                iconAcao = 'bi-box-arrow-up-right';
-            } else {
-                urlAcao = `/wf-administrativo?abrir_id=${p.id}`;
-                labelAcao = 'Ver no ADM';
-                iconAcao = 'bi-box-arrow-up-right';
-            }
-
-            const btnAcao = urlAcao ? `
-                <a href="${urlAcao}" target="_blank" 
-                   class="btn btn-sm" 
-                   style="background:rgba(59,130,246,0.15);color:#60a5fa;border:1px solid rgba(59,130,246,0.3);border-radius:8px;font-size:0.75rem;white-space:nowrap;" 
-                   title="${labelAcao}">
-                    <i class="bi ${iconAcao}"></i>
-                </a>` : '<span class="text-muted small">-</span>';
-
-            const html = `
-                <tr class="${rowClass}">
-                    <td>
-                        <div class="fw-bold mb-2 text-white">${dataFormatada}</div>
-                        <span class="badge-mod ${badgeClass}">${p.modulo}</span>
-                    </td>
-                    <td>${docsHtml}</td>
-                    <td>
-                        <div class="text-white">${p.crime || 'Não especificado'}</div>
-                    </td>
-                    <td>
-                        <div class="proc-papel">
-                            <i class="bi bi-person-badge"></i> ${p.papel}
+        return $("<li>")
+            .append(`<div>
+                        <div class="auto-nome">
+                            <span>${item.label}</span>
+                            ${alcunhaHtml}
                         </div>
-                    </td>
-                    <td style="text-align:center;">${btnAcao}</td>
-                </tr>
-            `;
-            tbody.append(html);
-        });
-    }
+                        ${metaHtml}
+                     </div>`)
+            .appendTo(ul);
+    };
+
+    // Suporte caso o usuário cole um CPF/Nome e aperte Enter diretamente
+    $("#busca_pessoa").on("keydown", function(e) {
+        if (e.key === "Enter" || e.keyCode === 13) {
+            let activeItem = $(".ui-autocomplete .ui-state-active");
+            if (activeItem.length > 0) {
+                return; // Deixa o select nativo do autocomplete disparar
+            }
+
+            let termo = $(this).val().trim();
+            if (termo.length >= 2) {
+                e.preventDefault();
+                $("#busca_spinner").show();
+                $.ajax({
+                    url: "{{ route('pessoa.search') }}",
+                    dataType: "json",
+                    data: { term: termo },
+                    success: function(data) {
+                        $("#busca_spinner").hide();
+                        if (data && data.length >= 1) {
+                            let item = data[0];
+                            $("#busca_pessoa").val(item.nome || item.Nome);
+                            buscarDetalhes(item.id || item.IdCad);
+                        } else if (!data || data.length === 0) {
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    icon: 'info',
+                                    title: 'Nenhum registro',
+                                    text: `Não foi encontrado cadastro para "${termo}".`,
+                                    confirmButtonColor: '#2563eb'
+                                });
+                            }
+                        }
+                    },
+                    error: function() {
+                        $("#busca_spinner").hide();
+                    }
+                });
+            }
+        }
+    });
 });
+
+function formatarNascimento(nascStr) {
+    if (!nascStr) return 'Não informado';
+    let ano, mes, dia;
+    if (nascStr.includes('-')) {
+        let p = nascStr.split('-');
+        ano = parseInt(p[0]); mes = parseInt(p[1]); dia = parseInt(p[2]);
+    } else if (nascStr.includes('/')) {
+        let p = nascStr.split('/');
+        dia = parseInt(p[0]); mes = parseInt(p[1]); ano = parseInt(p[2]);
+    } else {
+        return nascStr;
+    }
+    if (isNaN(ano) || isNaN(mes) || isNaN(dia)) return nascStr;
+    
+    let hoje = new Date();
+    let idade = hoje.getFullYear() - ano;
+    let m = hoje.getMonth() + 1 - mes;
+    if (m < 0 || (m === 0 && hoje.getDate() < dia)) {
+        idade--;
+    }
+    let dFmt = String(dia).padStart(2, '0') + '/' + String(mes).padStart(2, '0') + '/' + ano;
+    return `${dFmt} (${idade} anos)`;
+}
+
+function buscarDetalhes(id) {
+    if (!id) return;
+    $("#busca_spinner").show();
+
+    $.ajax({
+        url: `/consulta-pessoa/detalhes/${id}`,
+        type: 'GET',
+        success: function(res) {
+            $("#busca_spinner").hide();
+            if (res && res.pessoa) {
+                preencherFicha(res.pessoa);
+                renderProcedimentos(res.procedimentos);
+                $("#empty_state").hide();
+                $("#perfil_resultado").fadeIn(250);
+            }
+        },
+        error: function() {
+            $("#busca_spinner").hide();
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erro na busca',
+                    text: 'Não foi possível carregar os detalhes do indivíduo.',
+                    confirmButtonColor: '#2563eb'
+                });
+            } else {
+                alert('Erro ao carregar detalhes.');
+            }
+        }
+    });
+}
+
+function preencherFicha(p) {
+    const nome = p.Nome || p.nome || 'NÃO INFORMADO';
+    const cpf = p.CPF || p.cpf || 'Não informado';
+    const rg = (p.RG || p.rg || '').trim();
+    const orgao = (p.OrgaoRG || p.orgao_rg || '').trim();
+    const rgFmt = rg ? `${rg} ${orgao}`.trim() : 'Não informado';
+    const mae = p.Mae || p.mae || 'Não informado';
+    const alcunha = (p.Alcunha || p.alcunha || '').trim();
+
+    const alcTexto = (alcunha && alcunha !== 'NÃO INFORMADO') ? alcunha : 'Não consta';
+    $("#pessoa_nome").text(nome);
+    $("#pessoa_cpf").text(cpf);
+    $("#pessoa_rg").text(rgFmt);
+    $("#pessoa_mae").text(mae).attr('title', mae);
+    $("#pessoa_alcunha").text(alcTexto).attr('title', alcTexto);
+}
+
+function getStatusBadge(status) {
+    const st = (status || '').trim();
+
+    switch (st) {
+        case 'Parado':
+            return `<span class="badge-status status-parado"><i class="bi bi-pause-fill"></i> Parado</span>`;
+        case 'Em andamento':
+            return `<span class="badge-status status-andamento"><i class="bi bi-arrow-repeat"></i> Em andamento</span>`;
+        case 'Remetido a Justiça':
+            return `<span class="badge-status status-justica"><i class="bi bi-bank"></i> Remetido à Justiça</span>`;
+        case 'Concluído':
+            return `<span class="badge-status status-concluido"><i class="bi bi-check-lg"></i> Concluído</span>`;
+        case 'Arquivado':
+            return `<span class="badge-status status-arquivado"><i class="bi bi-archive"></i> Arquivado</span>`;
+        default:
+            return `<span class="badge-status status-indefinido"><i class="bi bi-dash"></i> Em tramitação</span>`;
+    }
+}
+
+function getPapelBadge(papel) {
+    const pUpper = (papel || '').toUpperCase().trim();
+
+    if (pUpper.includes('AUTOR') || pUpper.includes('IMPUTADO') || pUpper.includes('INVESTIGADO') || pUpper.includes('INFRATOR')) {
+        return {
+            html: `<span class="badge-papel-desfavor"><i class="bi bi-shield-slash-fill"></i> ${papel}</span>`,
+            tipo: 'desfavor'
+        };
+    } else if (pUpper.includes('VITIMA') || pUpper.includes('VÍTIMA')) {
+        return {
+            html: `<span class="badge-papel-vitima"><i class="bi bi-shield-check"></i> VÍTIMA</span>`,
+            tipo: 'vitima'
+        };
+    } else {
+        return {
+            html: `<span class="badge-papel-outros">${papel || 'ENVOLVIDO'}</span>`,
+            tipo: 'outros'
+        };
+    }
+}
+
+function renderProcedimentos(procs) {
+    const tbody = $("#lista_procedimentos");
+    tbody.empty();
+
+    const total = procs ? procs.length : 0;
+    $("#count_procedimentos").text(total);
+
+    if (total === 0) {
+        tbody.append(`
+            <tr>
+                <td colspan="7" class="text-center py-4 text-muted">
+                    <i class="bi bi-info-circle me-1"></i> Nenhum procedimento policial registrado para este indivíduo nesta unidade.
+                </td>
+            </tr>
+        `);
+        $("#badge_desfavor").addClass('d-none');
+        $("#badge_vitima").addClass('d-none');
+        return;
+    }
+
+    let countDesfavor = 0;
+    let countVitima = 0;
+
+    procs.forEach(function(p) {
+        // Data do Status (Remessa à Justiça, Conclusão ou Atualização)
+        let rawDataStatus = p.data_status || '';
+        let dataStatusFormatada = '<span class="text-muted small">-</span>';
+        let titleData = 'Sem data de status registrada';
+
+        if (rawDataStatus && rawDataStatus.includes('-')) {
+            let parts = rawDataStatus.split('-');
+            if (parts.length === 3) {
+                dataStatusFormatada = `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+        }
+
+        const stUpper = (p.status || '').toUpperCase();
+        if (stUpper.includes('REMETIDO')) {
+            titleData = (dataStatusFormatada !== '<span class="text-muted small">-</span>')
+                ? `Data da Remessa à Justiça: ${dataStatusFormatada}`
+                : 'Remetido à Justiça (data opcional não informada)';
+        } else if (stUpper.includes('CONCLU')) {
+            titleData = (dataStatusFormatada !== '<span class="text-muted small">-</span>')
+                ? `Data da Conclusão: ${dataStatusFormatada}`
+                : 'Concluído (data opcional não informada)';
+        } else if (dataStatusFormatada !== '<span class="text-muted small">-</span>') {
+            titleData = `Data do Status: ${dataStatusFormatada}`;
+        }
+
+        // BOE e IP
+        const boeHtml = p.boe ? `<span class="fw-bold font-monospace text-dark">${p.boe}</span>` : '<span class="text-muted small">-</span>';
+        const ipHtml = p.ip ? `<span class="fw-bold font-monospace text-primary">${p.ip}</span>` : '<span class="text-muted small">-</span>';
+
+        // Módulo / Tipo
+        const isApfd = p.modulo && (p.modulo.includes('APFD') || p.modulo.includes('IP'));
+
+        // Papel e tipo
+        const papelObj = getPapelBadge(p.papel);
+        if (papelObj.tipo === 'desfavor') countDesfavor++;
+        if (papelObj.tipo === 'vitima') countVitima++;
+
+        const rowClass = papelObj.tipo === 'desfavor' ? 'row-desfavor' : (papelObj.tipo === 'vitima' ? 'row-vitima' : 'row-outros');
+
+        // Status Badge
+        const statusHtml = getStatusBadge(p.status);
+
+        // URL de Ação
+        let urlAcao = '';
+        let labelAcao = '';
+        if (isApfd) {
+            urlAcao = `/ip-apfd?abrir_id=${p.id}`;
+            labelAcao = 'Abrir no APFD/IP';
+        } else if (p.modulo && p.modulo.includes('BOE')) {
+            urlAcao = `/wf-geral?abrir_id=${p.id}`;
+            labelAcao = 'Abrir no BOE';
+        } else {
+            urlAcao = `/wf-administrativo?abrir_id=${p.id}`;
+            labelAcao = 'Abrir no Administrativo';
+        }
+
+        const btnAcao = urlAcao ? `
+            <a href="${urlAcao}" target="_blank" 
+               class="btn btn-sm btn-primary fw-semibold px-2 py-1 shadow-xs btn-acao-abrir" 
+               style="font-size: 0.78rem;" 
+               title="${labelAcao}">
+                <i class="bi bi-folder2-open me-1"></i> Abrir
+            </a>` : '<span class="text-muted small">-</span>';
+
+        const html = `
+            <tr class="${rowClass}">
+                <td class="col-data fw-semibold text-dark" title="${titleData}">${dataStatusFormatada}</td>
+                <td class="col-boe">${boeHtml}</td>
+                <td class="col-ip">${ipHtml}</td>
+                <td class="col-papel">${papelObj.html}</td>
+                <td class="col-natureza">
+                    <div class="truncate-natureza fw-semibold text-dark" title="${p.crime || 'Não especificado'}">
+                        ${p.crime || '<span class="text-muted fw-normal">Não especificado</span>'}
+                    </div>
+                </td>
+                <td class="col-status">${statusHtml}</td>
+                <td class="col-acao">${btnAcao}</td>
+            </tr>
+        `;
+        tbody.append(html);
+    });
+
+    // Atualizar badges no header
+    if (countDesfavor > 0) {
+        $("#count_desfavor").text(countDesfavor);
+        $("#badge_desfavor").removeClass('d-none');
+    } else {
+        $("#badge_desfavor").addClass('d-none');
+    }
+
+    if (countVitima > 0) {
+        $("#count_vitima").text(countVitima);
+        $("#badge_vitima").removeClass('d-none');
+    } else {
+        $("#badge_vitima").addClass('d-none');
+    }
+}
+
+function copiarTexto(elementId, btn) {
+    let texto = document.getElementById(elementId).innerText.trim();
+    if (!texto || texto === 'Não informado' || texto === 'Não consta') return;
+
+    navigator.clipboard.writeText(texto).then(function() {
+        let originalHtml = $(btn).html();
+        $(btn).html('<i class="bi bi-check text-success"></i>');
+        setTimeout(function() {
+            $(btn).html(originalHtml);
+        }, 1200);
+    });
+}
 </script>
 @endpush
-

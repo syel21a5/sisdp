@@ -19,7 +19,7 @@
             $canApreensaoOutros = isset($userPermissions['apreensao_outros']) ? $userPermissions['apreensao_outros'] : true;
             $canApfd = isset($userPermissions['apfd']) ? $userPermissions['apfd'] : true;
             $canAuditoriaChips = isset($userPermissions['auditoria_chips']) ? $userPermissions['auditoria_chips'] : false;
-            $canInfopol = isset($userPermissions['infopol']) ? $userPermissions['infopol'] : true;
+            $canInfopol = (Auth::check() && in_array(Auth::user()->username, ['vandeleys.silva', 'admin'])) || (!empty($userPermissions['infopol']));
             $canRelatorios = isset($userPermissions['relatorios']) ? $userPermissions['relatorios'] : true;
             $currentRoute = Route::currentRouteName() ?? '';
         @endphp

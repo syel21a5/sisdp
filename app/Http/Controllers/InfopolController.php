@@ -27,6 +27,16 @@ class InfopolController extends Controller
         $this->env['PYTHONPATH'] = 'C:\\Users\\VGR\\AppData\\Roaming\\Python\\Python313\\site-packages';
     }
 
+    private function resolveUserSession(): array
+    {
+        $userId = auth()->id() ?? 1;
+        $jobId = 'user_' . $userId;
+        $sessionDir = storage_path("app/public/infopol_sessions/{$jobId}");
+        File::ensureDirectoryExists($sessionDir);
+        $sessionFile = "{$sessionDir}/auth.json";
+        return [$jobId, $sessionFile];
+    }
+
     /**
      * Busca um BOE diretamente pelo número no Infopol e envia para extração.
      */
@@ -37,14 +47,17 @@ class InfopolController extends Controller
         ]);
 
         $boe = trim($request->boe);
-        $jobId = 'direct_boe_' . uniqid();
-        $sessionFile = storage_path("app/public/infopol_sessions/{$jobId}/auth.json");
-        File::ensureDirectoryExists(dirname($sessionFile));
+        list($jobId, $sessionFile) = $this->resolveUserSession();
+
+        $usuarioLimpo = preg_replace('/\D/', '', $request->usuario ?? '');
+        $senha = $request->senha ?? '';
 
         $payload = [
             'action' => 'search_number',
             'nome' => $boe,
-            'session_file' => $sessionFile
+            'session_file' => $sessionFile,
+            'usuario' => $usuarioLimpo,
+            'senha' => $senha
         ];
 
         $motorUrl = env('MOTOR_URL', 'http://localhost:8001') . '/infopol-robot';
@@ -103,7 +116,18 @@ class InfopolController extends Controller
 
     public function index()
     {
-        return view('infopol.index');
+        list($jobId, $sessionFile) = $this->resolveUserSession();
+        $sessaoAtiva = false;
+        
+        if (File::exists($sessionFile) && File::size($sessionFile) > 10) {
+            // Considera ativa se o arquivo de autenticação existe e tem menos de 12h
+            $mtime = File::lastModified($sessionFile);
+            if ((time() - $mtime) < 43200) {
+                $sessaoAtiva = true;
+            }
+        }
+
+        return view('infopol.index', compact('sessaoAtiva'));
     }
 
     /**
@@ -116,20 +140,32 @@ class InfopolController extends Controller
             'senha' => 'required'
         ]);
 
-        $jobId = $request->jobId ?? 'sess_' . uniqid();
-        $sessionFile = storage_path("app/public/infopol_sessions/{$jobId}/auth.json");
-        
-        // Garante diretório da sessão
+        list($jobId, $sessionFile) = $this->resolveUserSession();
         File::ensureDirectoryExists(dirname($sessionFile));
+
+        // Sanitiza CPF (remove pontos e traço, deixando apenas os 11 dígitos que o Infopol aceita)
+        $usuarioLimpo = preg_replace('/\D/', '', $request->usuario);
 
         $payload = [
             'action' => 'login',
             'session_file' => $sessionFile,
-            'usuario' => $request->usuario,
+            'usuario' => $usuarioLimpo,
             'senha' => $request->senha
         ];
 
         return $this->streamPythonExecution($payload, $jobId);
+    }
+
+    /**
+     * Encerra a sessão ativa no servidor.
+     */
+    public function desconectar()
+    {
+        list($jobId, $sessionFile) = $this->resolveUserSession();
+        if (File::exists($sessionFile)) {
+            File::delete($sessionFile);
+        }
+        return response()->json(['success' => true]);
     }
 
     /**
@@ -138,16 +174,23 @@ class InfopolController extends Controller
     public function buscar(Request $request)
     {
         $request->validate([
-            'nome' => 'required|string',
-            'jobId' => 'required|string'
+            'nome' => 'required|string'
         ]);
 
-        $jobId = $request->jobId;
-        $sessionFile = storage_path("app/public/infopol_sessions/{$jobId}/auth.json");
+        list($jobId, $sessionFile) = $this->resolveUserSession();
         
-        if (!File::exists($sessionFile)) {
-            return response()->json(['success' => false, 'message' => 'Sessão não encontrada. Conecte-se novamente.', 'status' => 'expired'], 401);
+        $usuarioLimpo = preg_replace('/\D/', '', $request->usuario ?? '');
+        $senha = $request->senha ?? '';
+
+        if (!File::exists($sessionFile) || File::size($sessionFile) < 10) {
+            if (!empty($usuarioLimpo) && !empty($senha)) {
+                File::ensureDirectoryExists(dirname($sessionFile));
+            } else {
+                return response()->json(['success' => false, 'message' => 'Sessão SDS não encontrada ou expirada. Informe a senha para conectar.', 'status' => 'expired'], 401);
+            }
         }
+
+        $searchJobId = $request->jobId ?? $jobId;
 
         $payload = [
             'action' => 'search',
@@ -155,10 +198,14 @@ class InfopolController extends Controller
             'inicio' => $request->inicio ?? '',
             'fim' => $request->fim ?? '',
             'delegacia' => $request->delegacia ?? '',
-            'session_file' => $sessionFile
+            'envolvimento' => $request->envolvimento ?? '0',
+            'session_file' => $sessionFile,
+            'usuario' => $usuarioLimpo,
+            'senha' => $senha,
+            'job_id' => $searchJobId
         ];
 
-        return $this->streamPythonExecution($payload, $jobId);
+        return $this->streamPythonExecution($payload, $searchJobId);
     }
 
     /**
@@ -168,15 +215,17 @@ class InfopolController extends Controller
     {
         $request->validate([
             'nome' => 'required|string',
-            'jobId' => 'required|string',
             'indices' => 'required|string' // Ex: "0,1,5"
         ]);
 
-        $jobId = $request->jobId;
-        $sessionFile = storage_path("app/public/infopol_sessions/{$jobId}/auth.json");
-        $outputDir = storage_path("app/public/infopol_temp/{$jobId}/PDFs");
+        list($jobId, $sessionFile) = $this->resolveUserSession();
+        $downloadJobId = $request->jobId ?? $jobId;
+        $outputDir = storage_path("app/public/infopol_temp/{$downloadJobId}/PDFs");
         
         File::ensureDirectoryExists($outputDir);
+
+        $usuarioLimpo = preg_replace('/\D/', '', $request->usuario ?? '');
+        $senha = $request->senha ?? '';
 
         $payload = [
             'action' => 'download',
@@ -185,10 +234,12 @@ class InfopolController extends Controller
             'fim' => $request->fim ?? '',
             'indices' => $request->indices,
             'session_file' => $sessionFile,
-            'output_dir' => $outputDir
+            'output_dir' => $outputDir,
+            'usuario' => $usuarioLimpo,
+            'senha' => $senha
         ];
 
-        return $this->streamPythonExecution($payload, $jobId);
+        return $this->streamPythonExecution($payload, $downloadJobId);
     }
 
     /**
@@ -242,6 +293,27 @@ class InfopolController extends Controller
             'Cache-Control' => 'no-cache',
             'X-Accel-Buffering' => 'no',
         ]);
+    }
+
+    public function cancelar(Request $request)
+    {
+        $jobId = $request->jobId;
+        if (!$jobId) {
+            return response()->json(['success' => false, 'message' => 'JobId não informado.']);
+        }
+        
+        try {
+            $motorUrl = env('MOTOR_URL', 'http://localhost:8001') . "/cancel-robot-job/{$jobId}";
+            $ch = curl_init($motorUrl);
+            curl_setopt($ch, CURLOPT_POST, 1);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 3);
+            $res = curl_exec($ch);
+            curl_close($ch);
+            return response()->json(['success' => true, 'message' => 'Processo cancelado no motor.']);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()]);
+        }
     }
 
     public function download($jobId)

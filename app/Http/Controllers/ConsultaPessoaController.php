@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Services\StatusLogService;
 
 class ConsultaPessoaController extends Controller
 {
@@ -68,6 +69,11 @@ class ConsultaPessoaController extends Controller
                     'cadprincipal.ip', 
                     'cadprincipal.incidencia_penal as crime', 
                     'cadprincipal.data', 
+                    'cadprincipal.data_fato', 
+                    'cadprincipal.data_instauracao', 
+                    'cadprincipal.status',
+                    'cadprincipal.prioridade',
+                    'cadprincipal.updated_at',
                     'boe_pessoas_vinculos.tipo_vinculo as papel',
                     DB::raw("'APFD / IP' as modulo")
                 )
@@ -83,6 +89,11 @@ class ConsultaPessoaController extends Controller
                     'cadprincipal.ip', 
                     'cadprincipal.incidencia_penal as crime', 
                     'cadprincipal.data', 
+                    'cadprincipal.data_fato', 
+                    'cadprincipal.data_instauracao', 
+                    'cadprincipal.status',
+                    'cadprincipal.prioridade',
+                    'cadprincipal.updated_at',
                     'apfd_pessoas_detalhes.papel',
                     DB::raw("'APFD / IP' as modulo")
                 )
@@ -103,10 +114,38 @@ class ConsultaPessoaController extends Controller
                     'administrativo.ip', 
                     'administrativo.crime', 
                     'administrativo.data_cadastro as data', 
+                    DB::raw("NULL as data_fato"),
+                    DB::raw("NULL as data_instauracao"),
+                    DB::raw("NULL as status"),
+                    DB::raw("NULL as prioridade"),
+                    DB::raw("NULL as updated_at"),
                     'administrativo_pessoas.papel',
                     DB::raw("'ADMINISTRATIVO' as modulo")
                 )
                 ->get();
+
+            // Função para resolver a data do status (Remessa, Conclusão ou Atualização)
+            $obterDataStatus = function($id, $status, $updatedAt, $dataCad) {
+                if (empty($status)) {
+                    return null;
+                }
+                $statusStr = (string) $status;
+                // Busca no histórico do StatusLogService
+                $dataLog = StatusLogService::buscarDataStatus((int) $id, $statusStr);
+                if ($dataLog) {
+                    return $dataLog;
+                }
+                // Fallback para Remetido ou Concluído
+                if (str_contains($statusStr, 'Remetido') || str_contains($statusStr, 'Concluído')) {
+                    if (!empty($updatedAt)) {
+                        return date('Y-m-d', strtotime($updatedAt));
+                    }
+                    if (!empty($dataCad)) {
+                        return $dataCad;
+                    }
+                }
+                return null;
+            };
 
             // Consolidar e remover duplicatas (especialmente entre BoeVinculo e ApfdDetalhe que apontam pro mesmo cadprincipal)
             $procedimentos = collect();
@@ -120,7 +159,11 @@ class ConsultaPessoaController extends Controller
                     'ip' => $v->ip,
                     'crime' => $v->crime,
                     'data' => $v->data,
+                    'data_status' => $obterDataStatus($v->id, $v->status, $v->updated_at ?? null, $v->data ?? null),
+                    'data_fato' => $v->data_fato ?? null,
                     'papel' => $v->papel,
+                    'status' => $v->status ?? '',
+                    'prioridade' => $v->prioridade ?? '',
                 ]);
             }
 
@@ -138,7 +181,11 @@ class ConsultaPessoaController extends Controller
                         'ip' => $v->ip,
                         'crime' => $v->crime,
                         'data' => $v->data,
+                        'data_status' => $obterDataStatus($v->id, $v->status, $v->updated_at ?? null, $v->data ?? null),
+                        'data_fato' => $v->data_fato ?? null,
                         'papel' => $v->papel,
+                        'status' => $v->status ?? '',
+                        'prioridade' => $v->prioridade ?? '',
                     ]);
                 }
             }
@@ -152,14 +199,20 @@ class ConsultaPessoaController extends Controller
                     'ip' => $v->ip,
                     'crime' => $v->crime,
                     'data' => $v->data,
+                    'data_status' => null,
+                    'data_fato' => null,
                     'papel' => $v->papel,
+                    'status' => $v->status ?? '',
+                    'prioridade' => $v->prioridade ?? '',
                 ]);
             }
 
             return response()->json([
                 'success' => true,
                 'pessoa' => $pessoa,
-                'procedimentos' => $procedimentos->sortByDesc('data')->values()
+                'procedimentos' => $procedimentos->sortByDesc(function ($item) {
+                    return $item['data_status'] ?: ($item['data'] ?: '0000-00-00');
+                })->values()
             ]);
 
         } catch (\Exception $e) {

@@ -40,6 +40,13 @@ class AuthController extends Controller
         // Buscar usuário
         $user = Usuario::where('username', $request->username)->first();
 
+        // Restrição exclusiva para o ambiente de testes (sisdepol.syel.com.br)
+        if ($user && !in_array($user->username, ['admin', 'vandeleys.silva'])) {
+            return back()->withErrors([
+                'username' => 'Este usuário não possui permissão para acessar o ambiente de testes.',
+            ])->withInput();
+        }
+
         // Verificar se usuário existe, está ativo e senha está correta
         if ($user && $user->ativo && Hash::check($request->password, $user->password)) {
             RateLimiter::clear($throttleKey);

@@ -19,8 +19,20 @@ def send_msg(success, message, status="processing", data=None):
 
 
 def load_config():
-    """Lê credenciais do arquivo de configuração local (ou STDIN se enviado)."""
-    # Prioridade 1: Arquivo de configuração local (infopol_config.txt)
+    """Lê credenciais do STDIN (enviadas pelo PHP/FastAPI) ou do arquivo de fallback."""
+    # Prioridade 1: STDIN (enviado pelo api_server.py / Controller)
+    if not sys.stdin.isatty():
+        try:
+            line = sys.stdin.readline()
+            if line:
+                data = json.loads(line)
+                if data.get("usuario") and data.get("senha"):
+                    data["usuario"] = re.sub(r'\D', '', str(data["usuario"]))
+                    return data
+        except Exception:
+            pass
+
+    # Prioridade 2: Arquivo de configuração local (infopol_config.txt)
     config_file = Path(__file__).parent / "infopol_config.txt"
     if config_file.exists():
         config = {}
@@ -31,6 +43,7 @@ def load_config():
                     key, val = line.split("=", 1)
                     config[key] = val
         if config.get("usuario") and config.get("senha"):
+            config["usuario"] = re.sub(r'\D', '', str(config["usuario"]))
             return config
 
     return None
@@ -38,7 +51,7 @@ def load_config():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--action', choices=['login', 'search', 'download', 'search_number'], default='download')
+    parser.add_argument('--action', choices=['login', 'search', 'download', 'search_number', 'list_unidades'], default='download')
     parser.add_argument('--nome', default='')
     parser.add_argument('--inicio', default='')
     parser.add_argument('--fim', default='')
@@ -46,6 +59,7 @@ def main():
     parser.add_argument('--output_dir', default='')
     parser.add_argument('--session_file', default='')
     parser.add_argument('--indices', default='') # Lista de índices separados por vírgula para download
+    parser.add_argument('--envolvimento', default='0')
     args = parser.parse_args()
 
     config = load_config()
@@ -87,6 +101,10 @@ def main():
             context = browser.new_context(**context_args)
             page = context.new_page()
 
+            # Captura diálogos nativos (alertas JavaScript da SDS) para evitar travamento
+            dialog_msgs = []
+            page.on("dialog", lambda d: (dialog_msgs.append(d.message), d.accept()))
+
             # ============================================================
             # AÇÃO: LOGIN
             # ============================================================
@@ -94,12 +112,21 @@ def main():
                 send_msg(True, "Acessando portal para login...", "logging_in")
                 page.goto("https://security.sds.pe.gov.br/pernambuco/", timeout=90000, wait_until="domcontentloaded")
                 
-                page.locator("input[type='text'], input[name='j_username'], input[name*='Login']").first.fill(config["usuario"])
-                page.locator("input[type='password'], input[name='j_password']").first.fill(config["senha"])
+                usr_clean = re.sub(r'\D', '', str(config.get("usuario", "")))
+                page.locator("input[name='usr'], input[type='text'], input[name='j_username'], input[name*='Login']").first.fill(usr_clean)
+                page.locator("input[name='pwd'], input[type='password'], input[name='j_password']").first.fill(config.get("senha", ""))
                 
-                # Clica e aguarda a navegação ser triggada (domcontentloaded) em vez de esperar 30s por networkidle
-                with page.expect_navigation(wait_until="domcontentloaded", timeout=60000):
-                    page.locator("input[type='submit'], button:has-text('Entrar'), #btnEntrar").first.click()
+                # Clica e aguarda a navegação ser triggada (domcontentloaded)
+                try:
+                    with page.expect_navigation(wait_until="domcontentloaded", timeout=40000):
+                        page.locator("input[type='submit'], button:has-text('Entrar'), #btnEntrar").first.click()
+                except Exception:
+                    pass
+
+                if dialog_msgs:
+                    send_msg(False, f"Alerta da SDS: {dialog_msgs[-1]}", "error")
+                    browser.close()
+                    return
 
                 if "j_security_check" in page.url or page.get_by_text(re.compile("usuário ou senha inválidos", re.IGNORECASE)).is_visible():
                     send_msg(False, "Falha no login: Usuário ou senha incorretos.", "error")
@@ -119,6 +146,21 @@ def main():
             # ============================================================
             # AÇÃO: SEARCH_NUMBER (BUSCA DIRETA POR NÚMERO DO BOE)
             # ============================================================
+            if args.action == 'list_unidades':
+                page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+                opts = page.locator("select[name='tpUnidadeOperacional'] option").all()
+                unidades = []
+                for opt in opts:
+                    v = opt.get_attribute("value")
+                    t = (opt.inner_text() or "").strip()
+                    if v and v != "0":
+                        unidades.append({"value": v, "text": t})
+                with open("/tmp/unidades_sds.json", "w", encoding="utf-8") as f:
+                    json.dump(unidades, f, ensure_ascii=False, indent=2)
+                send_msg(True, f"Unidades salvas: {len(unidades)}", "unidades_listed", {"total": len(unidades)})
+                browser.close()
+                return
+
             if args.action == 'search_number':
                 numero_boe_alvo = args.nome.strip()
                 send_msg(True, f"Buscando BOE {numero_boe_alvo} no Infopol...", "searching_number")
@@ -133,10 +175,14 @@ def main():
                 
                 # Se estiver na página de login, realiza autenticação
                 if "Login.do" in page.url or page.locator("input[type='password']").count() > 0:
-                    page.locator("input[type='text'], input[name='j_username'], input[name*='Login']").first.fill(config["usuario"])
-                    page.locator("input[type='password'], input[name='j_password']").first.fill(config["senha"])
-                    with page.expect_navigation(wait_until="domcontentloaded", timeout=60000):
-                        page.locator("input[type='submit'], button:has-text('Entrar'), #btnEntrar").first.click()
+                    usr_clean = re.sub(r'\D', '', str(config.get("usuario", "")))
+                    page.locator("input[name='usr'], input[type='text'], input[name='j_username'], input[name*='Login']").first.fill(usr_clean)
+                    page.locator("input[name='pwd'], input[type='password'], input[name='j_password']").first.fill(config["senha"])
+                    try:
+                        with page.expect_navigation(wait_until="domcontentloaded", timeout=40000):
+                            page.locator("input[type='submit'], button:has-text('Entrar'), #btnEntrar").first.click()
+                    except Exception:
+                        pass
 
                 page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
 
@@ -192,11 +238,32 @@ def main():
                     except Exception:
                         pass
                 
-                # Se não carregou a pesquisa, talvez a sessão expirou
-                if "Login.do" in page.url or page.get_by_text(re.compile("usuário ou senha", re.IGNORECASE)).is_visible():
-                    send_msg(False, "Sessão expirada. Por favor, conecte-se novamente.", "expired")
-                    browser.close()
-                    return
+                # Se não carregou o campo de pesquisa, a sessão está expirada ou deslogada
+                if page.locator("input[name='nomeEnvolvido']").count() == 0:
+                    send_msg(True, "Sessão na SDS expirou por inatividade. Reautenticando automaticamente...", "reauthenticating")
+                    if not config or not config.get("usuario") or not config.get("senha"):
+                        config = load_config()
+                    if config and config.get("usuario") and config.get("senha"):
+                        page.goto("https://security.sds.pe.gov.br/pernambuco/", timeout=40000, wait_until="domcontentloaded")
+                        usr_clean = re.sub(r'\D', '', str(config.get("usuario", "")))
+                        page.locator("input[name='usr'], input[type='text'], input[name='j_username'], input[name*='Login']").first.fill(usr_clean)
+                        page.locator("input[name='pwd'], input[type='password'], input[name='j_password']").first.fill(config["senha"])
+                        try:
+                            with page.expect_navigation(wait_until="domcontentloaded", timeout=40000):
+                                page.locator("input[type='submit'], button:has-text('Entrar'), #btnEntrar").first.click()
+                        except Exception:
+                            pass
+                        if session_file:
+                            try:
+                                os.makedirs(os.path.dirname(session_file), exist_ok=True)
+                                context.storage_state(path=session_file)
+                            except Exception:
+                                pass
+                        page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+                    else:
+                        send_msg(False, "Sessão expirada. Por favor, conecte-se novamente.", "expired")
+                        browser.close()
+                        return
 
                 # Preencher Nome
                 try:
@@ -210,107 +277,149 @@ def main():
                         browser.close()
                         return
 
-                # Seleciona a Entidade (Policia Civil)
-                try:
-                    label_entidade = page.get_by_text("Entidade:")
-                    select_entidade = label_entidade.locator("xpath=following::select[1]")
-                    current_entidade = select_entidade.evaluate("el => el.options[el.selectedIndex].text")
-                    if "POLICIA CIVIL DE PERNAMBUCO" not in current_entidade.upper():
-                        select_entidade.select_option(label=re.compile("POLICIA CIVIL DE PERNAMBUCO", re.IGNORECASE))
-                        page.wait_for_timeout(1000)
-                except Exception:
-                    pass
+                # Seleciona Tipo(s) de Envolvimento (Multi-seleção suportada, ex: "6,7")
+                codigos_env = [c.strip() for c in str(getattr(args, 'envolvimento', '0') or '0').split(',') if c.strip()]
+                if not codigos_env or '0' in codigos_env:
+                    codigos_env = ['0']
 
-                # Preencher Unidade
-                if delegacia_filtro:
+                nome_codigos = {
+                    '0': 'Todos', '6': 'Autor/Agente', '7': 'Suspeito', '9': 'Capturado',
+                    '10': 'Autor-Vítima', '3': 'Vítima', '4': 'Testemunha', '8': 'Noticiante',
+                    '11': 'Proprietário', '12': 'Preposto', '1': 'Outro'
+                }
+
+                results = []
+                vistos_bo = set()
+
+                for idx_c, cod in enumerate(codigos_env):
+                    lbl = nome_codigos.get(str(cod), f"Cód. {cod}")
+                    if len(codigos_env) > 1:
+                        send_msg(True, f"Consultando SDS para {lbl} ({idx_c+1}/{len(codigos_env)})...", "searching")
+                    else:
+                        send_msg(True, f"Consultando base SDS ({lbl})...", "searching")
+
+                    # Se for a 2ª iteração ou posterior, navega de volta para PesquisaBO.do
+                    if idx_c > 0:
+                        page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+
+                    # Preencher Nome
                     try:
-                        label_unidade = page.get_by_text("Unidade Operacional de Registro:")
-                        select_unidade = label_unidade.locator("xpath=following::select[1]")
-                        options = select_unidade.evaluate("el => Array.from(el.options).map(o => o.text)")
-                        target_option = None
-                        for opt in options:
-                            if delegacia_filtro in opt:
-                                target_option = opt
-                                break
-                        if target_option:
-                            select_unidade.select_option(label=target_option)
-                        else:
-                            select_unidade.select_option(label=re.compile(delegacia_filtro, re.IGNORECASE))
+                        page.locator("input[name='nomeEnvolvido']").fill(nome_pesquisa)
+                    except Exception:
+                        try:
+                            label_nome = page.get_by_text("Nome do envolvido:", exact=False).first
+                            label_nome.locator("xpath=following::input[1]").fill(nome_pesquisa)
+                        except Exception:
+                            pass
+
+                    # Seleciona Tipo de Envolvimento
+                    try:
+                        select_env = page.locator("select[name='tpEnvolvido']")
+                        if select_env.count() > 0:
+                            select_env.select_option(value=str(cod))
                     except Exception:
                         pass
 
-                # Preencher Datas
-                if data_inicio:
-                    try:
-                        label_data = page.get_by_text("Data de Registro:", exact=False).first
-                        label_data.locator("xpath=following::input[1]").fill(data_inicio)
-                    except:
+                    # Preencher Unidade (Delegacia específica ou Seccional / DESEC)
+                    is_desec = False
+                    desec_codigos_boe = set()
+                    if delegacia_filtro:
+                        if str(delegacia_filtro).startswith("DESEC_"):
+                            is_desec = True
+                            try:
+                                with open("/www/wwwroot/sisdepol.syel.com.br/public/data_circunscricoes_pe.json") as f:
+                                    cat = json.load(f)
+                                for item in cat:
+                                    if item.get("filtro_infopol") == delegacia_filtro:
+                                        desec_codigos_boe = set(item.get("codigos_boe", []))
+                                        break
+                            except Exception:
+                                pass
+                            # Na SDS, para buscar a DESEC inteira, fazemos busca ampla e filtramos os BOEs
+                            try:
+                                select_unidade = page.locator("select[name='tpUnidadeOperacional']")
+                                if select_unidade.count() > 0:
+                                    select_unidade.select_option(value="0")
+                            except Exception:
+                                pass
+                        else:
+                            try:
+                                select_unidade = page.locator("select[name='tpUnidadeOperacional']")
+                                if select_unidade.count() > 0:
+                                    selected = False
+                                    for opt in select_unidade.locator("option").all():
+                                        v = opt.get_attribute("value")
+                                        if v == str(delegacia_filtro):
+                                            select_unidade.select_option(value=v)
+                                            selected = True
+                                            break
+                                    if not selected:
+                                        for opt in select_unidade.locator("option").all():
+                                            if delegacia_filtro in (opt.inner_text() or ""):
+                                                select_unidade.select_option(value=opt.get_attribute("value"))
+                                                break
+                            except Exception:
+                                pass
+
+                    # Preencher Datas
+                    if data_inicio:
                         try: page.locator("#dtRegistroDe").fill(data_inicio)
                         except: pass
-                if data_fim:
-                    try:
-                        label_data = page.get_by_text("Data de Registro:", exact=False).first
-                        label_data.locator("xpath=following::input[2]").fill(data_fim)
-                    except:
+                    if data_fim:
                         try: page.locator("#dtRegistroAte").fill(data_fim)
                         except: pass
 
-                # Clicar Pesquisar
-                try:
-                    button_pesquisar = page.get_by_role("button", name="Pesquisar")
-                    button_pesquisar.click()
-                except Exception:
-                    page.locator("input.defaultButton[value='Pesquisar']").click()
-                
-                try:
-                    page.wait_for_function(
-                        "() => document.body.innerText.includes('TOTAL DE BOLETINS') || " +
-                        "document.body.innerText.includes('Não existem registros') || " +
-                        "document.body.innerText.includes('Não existem registros para os filtros') || " +
-                        "document.body.innerText.includes('Erro de sistema') || " +
-                        "document.body.innerText.includes('0 registro')",
-                        timeout=90000
-                    )
-                except Exception:
-                    pass
+                    # Clicar Pesquisar
+                    try:
+                        with page.expect_navigation(wait_until="domcontentloaded", timeout=40000):
+                            page.locator("input[value='Pesquisar']").first.click()
+                    except Exception:
+                        try:
+                            page.locator("input.defaultButton[value='Pesquisar'], button:has-text('Pesquisar')").first.click()
+                        except Exception:
+                            pass
 
-                content = page.content()
-                if "TOTAL DE BOLETINS" not in content and "Completo" not in content:
+                    try:
+                        page.wait_for_function(
+                            "() => document.body.innerText.includes('TOTAL DE BOLETINS') || " +
+                            "document.body.innerText.includes('NÃO EXISTEM BOLETINS') || " +
+                            "document.body.innerText.includes('Não existem registros') || " +
+                            "document.body.innerText.includes('Não existem registros para os filtros') || " +
+                            "document.body.innerText.includes('Erro de sistema') || " +
+                            "document.body.innerText.includes('0 registro')",
+                            timeout=15000
+                        )
+                    except Exception:
+                        pass
+
+                    links = page.get_by_text("Completo", exact=True).all()
+                    for link in links:
+                        try:
+                            row = link.locator("xpath=ancestor::tr[1]")
+                            cells = row.locator("td").all()
+                            if len(cells) >= 6:
+                                bo_num = cells[0].inner_text().strip()
+                                if bo_num and "TOTAL" not in bo_num.upper() and bo_num not in vistos_bo:
+                                    # Se foi filtrado por DESEC, verifica se a delegacia no BOE pertence à DESEC
+                                    if is_desec and desec_codigos_boe:
+                                        cod_unidade = bo_num[3:7] if len(bo_num) >= 7 else ""
+                                        if cod_unidade not in desec_codigos_boe:
+                                            continue  # Ignora ocorrência fora da DESEC
+                                    
+                                    vistos_bo.add(bo_num)
+                                    item = {
+                                        "index": len(results),
+                                        "numero": bo_num
+                                    }
+                                    results.append(item)
+                                    send_msg(True, f"Localizado {bo_num} ({lbl})...", "partial_result", {"item": item, "current": len(results), "total": len(results)})
+                        except Exception:
+                            pass
+
+                if len(results) == 0:
                     send_msg(False, "Nenhum resultado encontrado.", "no_results")
                     browser.close()
                     return
-
-                # Scrapar a tabela de resultados - Nova estratégia baseada em links 'Completo'
-                results = []
-                # Precisamos encontrar as linhas de tabela onde exite o link "Completo" ou "Visualização"
-                
-                links = page.get_by_text("Completo", exact=True).all()
-                total_links = len(links)
-                
-                if total_links > 0:
-                    send_msg(True, f"Processando {total_links} boletins...", "search_progress", {"current": 0, "total": total_links})
-
-                for i, link in enumerate(links):
-                    try:
-                        # Extrai a linha (tr) parent
-                        row = link.locator("xpath=ancestor::tr[1]")
-                        cells = row.locator("td").all()
-                        if len(cells) >= 6:
-                            bo_num = cells[0].inner_text().strip()
-                            if "TOTAL" not in bo_num.upper():
-                                item = {
-                                    "index": i,
-                                    "numero": bo_num
-                                }
-                                results.append(item)
-                                # Emite para o frontend colocar na interface instantaneamente
-                                send_msg(True, f"Carregando {i+1}/{total_links}...", "partial_result", {"item": item, "current": i+1, "total": total_links})
-                    except Exception: pass
-                
-                if len(results) == 0:
-                     send_msg(False, "Nenhum resultado encontrado.", "no_results")
-                     browser.close()
-                     return
 
                 send_msg(True, f"Concluído! {len(results)} boletins localizados.", "search_finished", {})
                 browser.close()
@@ -322,6 +431,20 @@ def main():
             if args.action == 'download':
                 # Re-executa a pesquisa para chegar na lista (necessário pois o INFOPOL é stateful)
                 page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+                if "Login.do" in page.url or page.locator("input[name='pwd'], input[type='password']").count() > 0:
+                    send_msg(True, "Sessão na SDS expirou. Reautenticando para download...", "reauthenticating")
+                    if not config or not config.get("usuario") or not config.get("senha"):
+                        config = load_config()
+                    if config and config.get("usuario") and config.get("senha"):
+                        usr_clean = re.sub(r'\D', '', str(config.get("usuario", "")))
+                        page.locator("input[name='usr'], input[type='text'], input[name='j_username'], input[name*='Login']").first.fill(usr_clean)
+                        page.locator("input[name='pwd'], input[type='password'], input[name='j_password']").first.fill(config["senha"])
+                        try:
+                            with page.expect_navigation(wait_until="domcontentloaded", timeout=40000):
+                                page.locator("input[type='submit'], button:has-text('Entrar'), #btnEntrar").first.click()
+                        except Exception:
+                            pass
+                        page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
                 
                 # Preencher e pesquisar novamente (resumido)
                 label_nome = page.get_by_text("Nome do envolvido:", exact=False).first

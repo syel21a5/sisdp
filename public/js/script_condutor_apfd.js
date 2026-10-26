@@ -191,7 +191,7 @@ $(document).ready(function () {
     // === GRID DE PESQUISA DE CONDUTOR ===
     function carregarGridCondutor(filtro, termo) {
         if (!termo) {
-            $('#tabelaResultadosCondutor tbody').html('<tr><td colspan="5" class="text-center">Digite um termo para pesquisa</td></tr>');
+            $('#tabelaResultadosCondutor tbody').html('<tr><td colspan="6" class="py-4 text-center text-muted"><i class="bi bi-search text-primary fs-5 d-block mb-1"></i><span style="font-size: 0.85rem;">Digite um termo acima e clique em <strong>Pesquisar</strong> para consultar a base de cadastros.</span></td></tr>');
             return;
         }
 
@@ -206,24 +206,32 @@ $(document).ready(function () {
                 const tbody = $('#tabelaResultadosCondutor tbody').empty();
                 if (response.data && response.data.length > 0) {
                     response.data.forEach(function (item) {
+                        const maeHtml = item.Mae ? `<span class="text-secondary" style="font-size: 0.83rem;">${item.Mae}</span>` : '<span class="text-muted small">-</span>';
+                        const rgHtml = item.RG ? `<span class="badge-rg">${item.RG}</span>` : '<span class="text-muted small">-</span>';
+                        const cpfHtml = item.CPF ? `<span class="badge-cpf">${item.CPF}</span>` : '<span class="text-muted small">-</span>';
                         const row = `
                             <tr>
-                                <td>${item.Nome || ''}</td>
-                                <td>${item.Alcunha || ''}</td>
-                                <td>${item.RG || ''}</td>
-                                <td>${item.CPF || ''}</td>
-                                <td><button type="button" class="btn btn-sm btn-success btn-selecionar-condutor" data-id="${item.IdCad}">Selecionar</button></td>
+                                <td><div class="fw-bold text-dark" style="font-size: 0.85rem;">${item.Nome || ''}</div></td>
+                                <td>${maeHtml}</td>
+                                <td><span class="text-secondary" style="font-size: 0.83rem;">${item.Alcunha || '<span class="text-muted small">-</span>'}</span></td>
+                                <td>${rgHtml}</td>
+                                <td>${cpfHtml}</td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-primary btn-selecionar-condutor px-2 py-1 shadow-xs fw-semibold" data-id="${item.IdCad}" title="Selecionar e preencher este cadastro">
+                                        <i class="bi bi-check2-circle me-1"></i> Selecionar
+                                    </button>
+                                </td>
                             </tr>
                         `;
                         tbody.append(row);
                     });
                 } else {
-                    tbody.append('<tr><td colspan="5" class="text-center">Nenhum condutor encontrado.</td></tr>');
+                    tbody.append('<tr><td colspan="6" class="py-4 text-center text-muted"><i class="bi bi-exclamation-circle text-warning fs-5 d-block mb-1"></i><span style="font-size: 0.85rem;">Nenhum condutor localizado com o termo informado.</span></td></tr>');
                 }
             },
             error: function (xhr) {
                 const erro = xhr.responseJSON?.message || 'Erro na pesquisa';
-                $('#tabelaResultadosCondutor tbody').html('<tr><td colspan="5" class="text-center">' + erro + '</td></tr>');
+                $('#tabelaResultadosCondutor tbody').html('<tr><td colspan="6" class="py-4 text-center text-danger"><i class="bi bi-x-circle fs-5 d-block mb-1"></i><span style="font-size: 0.85rem;">' + erro + '</span></td></tr>');
                 console.error('Erro na pesquisa:', xhr);
             }
         });
@@ -493,6 +501,30 @@ $(document).ready(function () {
         console.log('✏️ EDITANDO CONDUTOR ID:', condutorId);
         currentCondutorId = condutorId;
         enviarFormularioCondutor(rotas.condutor.atualizar + '/' + condutorId, 'PUT');
+    });
+
+    // === ATALHO DIRETO: INTIMAR ESTE CONDUTOR ===
+    $('#btnIntimarCondutor').click(function () {
+        const nome = $('#inputNomeCondutor').val()?.trim();
+        if (!nome) {
+            mostrarErro('Preencha ou selecione um condutor antes de intimar!');
+            return;
+        }
+
+        const telefone = $('#inputTelefoneCondutor').val()?.trim() || '';
+        const endereco = $('#inputEnderecoCondutor').val()?.trim() || '';
+        const boe = $('#inputBOE').val()?.trim() || '';
+        const condicao = 'CONDUTOR';
+
+        const params = new URLSearchParams({
+            nome: nome,
+            telefone: telefone,
+            endereco: endereco,
+            boe: boe,
+            condicao: condicao
+        });
+
+        window.open('/intimacao?' + params.toString(), '_blank');
     });
 
     // === CRUD: EXCLUIR ===
