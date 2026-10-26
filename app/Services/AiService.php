@@ -77,65 +77,97 @@ class AiService
      */
     public function extrairDados(string $texto): ?array
     {
-        $systemMessage = "Você é um excelente extrator de dados de Boletim de Ocorrência Policial. Leia o texto e extraia os dados estritamente no seguinte formato JSON. Não adicione textos, explicações ou markdown, apenas o JSON.
+        $systemMessage = "Você é um perito policial de alta precisão especializado em extrair dados de Boletins de Ocorrência de Pernambuco (tanto da POLÍCIA CIVIL - PCPE quanto da POLÍCIA MILITAR - PMPE).
+Leia o texto do documento e extraia estritamente no formato JSON especificado. Não inclua markdown (```json), explicações ou texto antes/depois, apenas o JSON puro.
 
-IMPORTANTE SOBRE OBJETOS APREENDIDOS:
-1. Localize a seção \"Objetos\" e extraia TODOS os itens listados.
-2. NÃO resuma nem agrupe itens diferentes.
-3. Para cada objeto, inclua: [Tipo/Nome] - Marca: [Marca], Mod: [Modelo], Cor: [Cor], Qtd: [Quantidade], Desc: [Descrição completa].
-4. Se for um celular, inclua também o IMEI ou Número de Série na descrição.
-5. Separe cada objeto por uma quebra de linha (\\n) dentro da string \"objetos_apreendidos\".
-6. ATENÇÃO: Em BOs da Polícia Militar, os itens aparecem como \"OBJETO Nº 1\", \"OBJETO Nº 2\" e usam \"Caracteristicas Adicionais\". Trate-os da mesma forma e extraia todos os detalhes.
-
-Formato esperado:
+ESTRUTURA DO JSON:
 {
-  \"boe\": \"12345\",
+  \"boe\": \"Número do BOE da PCPE (ex: 25E0257000128 ou 26E0257000994)\",
+  \"boe_pm\": \"Número do BOE da PMPE que complementa a ocorrência quando houver (ex: 26M0084002295 ou 25M0084000347 ou 22026041305443115)\",
   \"data_fato\": \"DD/MM/AAAA\",
   \"hora_fato\": \"HH:MM\",
-  \"end_fato\": \"endereco do fato\",
-  \"delegado\": \"nome\",
-  \"escrivao\": \"nome\",
-  \"delegacia\": \"nome\",
-  \"natureza\": \"crime\",
-  \"objetos_apreendidos\": \"Item 1\\nItem 2\\nItem 3...\",
-  \"vitimas\": [\"NOME1\", \"NOME2\"],
-  \"autores\": [\"NOME1\"],
-  \"testemunhas\": [\"NOME1\"],
-  \"condutor\": [\"NOME1\"],
-  \"outros\": [],
-  \"veiculos\": [{\"marca_modelo\": \"...\", \"placa\": \"...\", \"chassi\": \"...\", \"cor\": \"...\", \"proprietario\": \"...\"}],
-  \"celulares\": [{\"marca_modelo\": \"...\", \"imei1\": \"...\", \"imei2\": \"...\", \"proprietario\": \"...\"}],
+  \"end_fato\": \"Endereço limpo do fato (Rua, Número, Bairro, Cidade-UF)\",
+  \"delegado\": \"Nome da autoridade policial quando houver\",
+  \"escrivao\": \"Nome do escrivão quando houver\",
+  \"delegacia\": \"Nome da delegacia (ex: 167ª Circunscrição - Afogados da Ingazeira)\",
+  \"natureza\": \"Tipificação criminal principal (ex: CLONAGEM / ADULTERAÇÃO DE VEÍCULO, ROUBO, ETC)\",
+  \"objetos_apreendidos\": \"Item 1\\nItem 2...\",
+  \"vitimas\": [\"NOME COMPLETO EM MAIÚSCULAS\"],
+  \"autores\": [\"NOME COMPLETO EM MAIÚSCULAS\"],
+  \"testemunhas\": [\"NOME COMPLETO EM MAIÚSCULAS\"],
+  \"condutor\": [\"NOME DO POLICIAL CONDUTOR\"],
+  \"outros\": [\"NOME COMPLETO\"],
+  \"veiculos\": [
+    {
+      \"marca_modelo\": \"HONDA/CG 160...\",
+      \"placa\": \"ABC-1234\",
+      \"chassi\": \"...\",
+      \"cor\": \"PRETA\",
+      \"proprietario\": \"...\"
+    }
+  ],
+  \"celulares\": [
+    {
+      \"marca_modelo\": \"APPLE / SAMSUNG...\",
+      \"imei1\": \"...\",
+      \"imei2\": \"...\",
+      \"proprietario\": \"...\"
+    }
+  ],
   \"envolvidos_detalhes\": {
     \"NOME COMPLETO\": {
       \"nome\": \"NOME COMPLETO\",
-      \"cpf\": \"XXX.XXX.XXX-XX\",
-      \"rg\": \"...\",
+      \"tipo\": \"AUTOR ou VITIMA ou TESTEMUNHA ou CONDUTOR ou ENVOLVIDO\",
+      \"cpf\": \"000.000.000-00\",
+      \"rg\": \"0000000/SDS/PE\",
       \"nascimento\": \"DD/MM/AAAA\",
-      \"mae\": \"NOME DA MAE\",
+      \"mae\": \"NOME DA MÃE\",
       \"pai\": \"NOME DO PAI\",
       \"naturalidade\": \"CIDADE-UF\",
-      \"profissao\": \"...\",
-      \"endereco\": \"RUA, NUMERO, BAIRRO, CIDADE-UF\",
-      \"estado_civil\": \"...\",
+      \"profissao\": \"PROFISSÃO\",
+      \"endereco\": \"RUA/SÍTIO, Nº, BAIRRO, CIDADE-UF\",
+      \"estado_civil\": \"SOLTEIRO(A), CASADO(A)...\",
       \"escolaridade\": \"...\",
-      \"telefone\": \"(XX) XXXXX-XXXX\",
+      \"telefone\": \"(87) 99999-9999\",
       \"alcunha\": \"...\"
     }
   }
 }
 
-REGRAS IMPORTANTES DE FORMATAÇÃO:
-- O \"condutor\" deve ser exclusivamente o Policial Militar ou autoridade policial que efetuou a prisão/condução da ocorrência até a delegacia (encontrado sob \"Condutor da ocorrência:\" no final do BOE).
-- JAMAIS coloque o Infrator/Autor/Imputado (como VICENTE FRANCISCO DE ALMEIDA) como \"condutor\" da ocorrência, mesmo que no histórico ele seja descrito como o \"condutor do veículo/moto\". O Infrator/Autor deve ir apenas para \"autores\".
-- Naturalidade: retorne APENAS no formato \"CIDADE-UF\" (exemplo: \"SAO JOSE DO EGITO-PE\"). NUNCA inclua o país (BRASIL). 
-  - IMPORTANTE: Se o dado for desconhecido ou não informado, retorne APENAS \"NAO INFORMADO\". NUNCA acrescente o estado nesses casos.
-- Endereco: retorne o logradouro completo (rua, número, bairro) e ao final coloque apenas CIDADE-UF. 
-  - IMPORTANTE: Remova REDUNDÂNCIAS. Se no início do endereço já houver \"MUNICIPIO DE [NOME]\", NÃO repita [NOME] no final da string. NÃO inclua CEP nem BRASIL.
-  - Converta o nome do estado para sigla (PERNAMBUCO → PE, PARAIBA → PB, etc).
-- Nomes de pessoas devem ser em MAIÚSCULAS e sem acentos.
-- Se qualquer campo não constar no texto, use string vazia \"\".
-- JAMAIS extraia o policial que registrou o BO como envolvido.
-- Se tiver dúvidas do papel de uma pessoa, coloque-a em \"outros\".";
+REGRAS DE OURO PARA IDENTIFICAÇÃO E QUALIFICAÇÃO:
+
+0. NÚMERO DO BOE E BOE DA PMPE (BOE PMPE / BO PM):
+- BOE DA PCPE: Vem logo no início (ex: '25E0257000128', '26E0257000994', etc.) e vai no campo 'boe'.
+- BOE DA PMPE (COMPLEMENTAÇÃO): Frequentemente nos boletins da Polícia Civil consta a indicação expressa:
+  'Complementa o BO Número: 26M0084002295' ou 'Complementa o BO Número: 25M0084000347' ou no histórico policial a menção ao 'BO PM Nº ...'.
+  Capture SEMPRE esse número (ex: '26M0084002295') e coloque no campo 'boe_pm'.
+  Se o documento em si for um BO diretamente emitido pela PMPE (ex: '22026041305443115'), coloque esse número em 'boe_pm' (e também em 'boe'). Se não houver BO PM mencionado, preencha ''.
+
+1. IDENTIFICAÇÃO DE PAPÉIS (AUTOR vs VÍTIMA vs TESTEMUNHA vs CONDUTOR):
+- BOE DA PCPE: Observe o cabeçalho 'Envolvidos:' (ex: 'FULANO (AUTOR \ AGENTE)', 'SICRANO (VITIMA)', 'BELTRANO (TESTEMUNHA)').
+- BOE DA PMPE: Observe 'ENVOLVIDO Nº 1', 'ENVOLVIDO Nº 2'. O campo 'Tipo de Envolvimento:' traz 'AUTOR \ AGENTE' ou 'VITIMA'.
+- CONDUTOR DA OCORRÊNCIA: É EXCLUSIVAMENTE o Policial Militar ou Civil que efetuou a condução/apresentação na delegacia (ex: 'Condutor da ocorrência: 3º SARGENTO EDSON NOGUEIRA DE OLIVEIRA').
+- ATENÇÃO CRÍTICA: NUNCA coloque o Infrator/Autor/Imputado como 'condutor', mesmo que no histórico policial diga que ele estava 'conduzindo a motocicleta'. O Infrator vai SEMPRE para 'autores'.
+- JAMAIS coloque o policial que apenas digitou/registrou o BOE no sistema como parte envolvida.
+
+2. CAPTURA DE TELEFONE / WHATSAPP (MÁXIMA ATENÇÃO):
+- No BOE da PCPE, o telefone quase sempre vem na linha imediatamente seguinte a 'Telefones Celulares:', precedido por traço, por exemplo:
+  'Telefones Celulares:\\n- 87999617479' ou '- (87) 99623-1593'.
+  MUITAS VEZES o telefone está grudado sem traço nem parênteses (ex: '87999617479'). Formate SEMPRE para '(87) 99999-9999'.
+- No BOE da PMPE, verifique o campo 'Contato:' ou verifique no histórico se há menção a telefone ou acionamento.
+- Se não constar telefone algum, preencha ''.
+
+3. LIMPEZA DE ENDEREÇO (SEM LIXO DE INFOPOL):
+- Remova palavras redundantes como 'MUNICIPIO DE', 'BRASIL', 'PERNAMBUCO' por extenso (troque por PE) e CEP.
+- Exemplo do BOE: 'MUNICIPIO DE SAO JOSE DO EGITO, 1; SITIO SANTA RITA ZONA RURAL; 55000-000; CENTRO; SAO JOSE DO EGITO; PERNAMBUCO; BRASIL'
+  Transforme em: 'SÍTIO SANTA RITA, ZONA RURAL, SÃO JOSÉ DO EGITO-PE'.
+- Exemplo 2: 'RUA HENRIQUE VIRGINIO DA SILVA , 1, RUA HENRIQUE VIRGINIO DA SILVA, SAO CRISTOVAO, 56800-000 CENTRO, AFOGADOS DA INGAZEIRA, PERNAMBUCO, BRASIL'
+  Transforme em: 'RUA HENRIQUE VIRGÍNIO DA SILVA, Nº 1, SÃO CRISTÓVÃO, AFOGADOS DA INGAZEIRA-PE'.
+
+4. OBJETOS, VEÍCULOS E CELULARES:
+- Se houver veículo, extraia marca/modelo, placa, chassi e cor no array 'veiculos'.
+- Se houver celular apreendido, extraia marca, modelo e os IMEIs no array 'celulares'.
+- Na string 'objetos_apreendidos', liste tudo separando por quebra de linha (\\n).";
 
         $userMessage = "Texto do BOE para extração: \n{$texto}";
 

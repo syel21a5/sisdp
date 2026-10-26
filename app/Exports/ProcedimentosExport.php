@@ -33,7 +33,16 @@ class ProcedimentosExport implements FromView, ShouldAutoSize, WithTitle, WithCo
         }
 
         if (!empty($this->filtros['status'])) {
-            $query->where('status', $this->filtros['status']);
+            if ($this->filtros['status'] === 'sem_status' || $this->filtros['status'] === 'Sem Status' || $this->filtros['status'] === 'Não Definido') {
+                $query->where(function ($q) {
+                    $q->whereNull('status')
+                      ->orWhere('status', '')
+                      ->orWhere('status', 'Não Informado')
+                      ->orWhere('status', 'Nao Informado');
+                });
+            } else {
+                $query->where('status', $this->filtros['status']);
+            }
         }
 
         $registros = $query->orderBy('data', 'desc')->get();

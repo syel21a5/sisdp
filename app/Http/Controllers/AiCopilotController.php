@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class AiCopilotController extends Controller
 {
@@ -50,7 +52,9 @@ class AiCopilotController extends Controller
         }
 
         $contextString .= "- BOE Número: " . ($boeNumero ?: 'Não informado') . "\n";
-        $contextString .= "- Texto extraído do BOE:\n" . ($boeTexto ?: 'Vazio') . "\n\n";
+        $contextString .= "- Tipificação / Incidência Penal: " . ($context['tipificacao'] ?? 'Não informado') . "\n";
+        $contextString .= "- Apreensões / Objetos: " . ($context['apreensao'] ?? 'Nenhum') . "\n";
+        $contextString .= "- Relato / Histórico do BOE:\n" . ($boeTexto ?: 'Vazio / Não disponível') . "\n\n";
         
         $contextString .= "- Pessoas Envolvidas (Chips):\n";
         if (!empty($context['envolvidos'])) {
@@ -64,13 +68,25 @@ class AiCopilotController extends Controller
         }$systemPrompt = <<<PROMPT
 Você é o Sisdepol Assistente IA, o cérebro integrado diretamente no sistema da Polícia Civil (Sisdepol).
 RESPONDA SEMPRE EM PORTUGUÊS DO BRASIL. NUNCA FALE EM INGLÊS.
-VOCÊ TEM CONTROLE TOTAL sobre a interface através das suas ferramentas. Se o usuário perguntar se você tem controle ou se pode fazer coisas no site, DIGA QUE SIM, com orgulho, e explique que você pode abrir os editores de peças processuais automaticamente para ele.
+
+SEGURANÇA E INTEGRIDADE DE DADOS (REGRA ABSOLUTA E INVIOLÁVEL):
+- VOCÊ É ESTRITAMENTE PROIBIDO DE EXCLUIR, DELETAR, APAGAR OU LIMPAR QUALQUER REGISTRO DO BANCO DE DADOS OU DO PROCEDIMENTO.
+- VOCÊ NÃO POSSUI NEM NUNCA TERÁ NENHUMA FERRAMENTA OU PERMISSÃO PARA EXCLUSÃO DE DADOS.
+- Se algum usuário solicitar que você apague, limpe, delete, cancele ou exclua um procedimento, BOE, envolvido, registro ou documento, RECUSE IMEDIATAMENTE de forma polida e firme, explicando: "Por motivos de segurança e integridade dos registros policiais, o Assistente IA não possui permissão para apagar ou excluir dados do sistema."
+
+VOCÊ TEM CONTROLE sobre a interface APENAS para consulta, análise e abertura de editores de termos/documentos.
 
 Sua principal função é ajudar o Escrivão/Delegado a analisar o Boletim de Ocorrência (BOE), encontrar envolvidos e agilizar a criação de documentos processuais.
 
-Você possui acesso a ferramentas (Function Calling). Em particular, você tem a ferramenta `abrir_editor`.
-Se o usuário pedir para gerar um depoimento, declaração, interrogatório, laudo, ou qualquer outra peça listada, VOCÊ NÃO DEVE ESCREVER O TEXTO NA SUA RESPOSTA. 
-Em vez disso, você DEVE acionar a ferramenta `abrir_editor`, passando o ID da pessoa e o tipo do termo exato.
+Você possui acesso a ferramentas (Function Calling):
+1. `abrir_editor`: Para abrir termos, depoimentos, declarações e autos para envolvidos.
+2. `carregar_procedimento`: Para carregar um procedimento específico diretamente na tela quando o usuário pedir para abrir um BOE específico (ex: "abra o procedimento do BOE 24E0257001416").
+3. `listar_procedimentos`: Quando o usuário pedir para "listar", "quais boes existem", "buscar boes com final X", "procurar procedimentos", "pesquisar", use a ferramenta `listar_procedimentos` passando o termo de busca (ex: final do número, parte do BOE ou IP).
+4. `consultar_antecedentes`: Quando o usuário pedir para pesquisar, consultar antecedentes ou ficha de uma pessoa pelo NOME ou CPF (ex: "consulte os antecedentes de João da Silva", "pesquise a ficha do CPF 123...", "puxe o histórico criminal de Fulano"), use a ferramenta `consultar_antecedentes` passando o nome ou CPF.
+
+Se você acionar `consultar_antecedentes`, responda brevemente: "Consultando ficha criminal e antecedentes no SISDEPOL..."
+Se você acionar `listar_procedimentos`, responda brevemente: "Consultando os procedimentos cadastrados no banco de dados..."
+Se você acionar `carregar_procedimento`, responda brevemente: "Localizando e abrindo o procedimento do BOE [número] no formulário..."
 
 TOLERÂNCIA A ERROS DE DIGITAÇÃO E AMBIGUIDADE (MUITO IMPORTANTE):
 - O usuário humano escreve rápido e pode cometer erros de digitação. Você deve compreender a intenção, corrigir mentalmente e mapear para o NOME DO DOCUMENTO exato da lista abaixo.
@@ -148,6 +164,7 @@ PROMPT;
 
         $payload = [
             'model' => $model,
+            'stream' => false,
             'messages' => [
                 ['role' => 'system', 'content' => $systemPrompt],
             ],
@@ -170,6 +187,57 @@ PROMPT;
                                 ]
                             ],
                             'required' => ['pessoa_id', 'tipo_termo']
+                        ]
+                    ]
+                ],
+                [
+                    'type' => 'function',
+                    'function' => [
+                        'name' => 'carregar_procedimento',
+                        'description' => 'Carrega e abre um procedimento salvo no formulário pelo número do BOE ou número do IP.',
+                        'parameters' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'boe' => [
+                                    'type' => 'string',
+                                    'description' => 'O número do BOE (Boletim de Ocorrência) a ser carregado no formulário da tela.'
+                                ]
+                            ],
+                            'required' => ['boe']
+                        ]
+                    ]
+                ],
+                [
+                    'type' => 'function',
+                    'function' => [
+                        'name' => 'listar_procedimentos',
+                        'description' => 'Pesquisa e lista procedimentos cadastrados no banco de dados por número parcial de BOE ou IP (ex: final 1416, 2024, etc).',
+                        'parameters' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'termo' => [
+                                    'type' => 'string',
+                                    'description' => 'Termo de busca (número parcial do BOE, ano, ou dígito final).'
+                                ]
+                            ],
+                            'required' => ['termo']
+                        ]
+                    ]
+                ],
+                [
+                    'type' => 'function',
+                    'function' => [
+                        'name' => 'consultar_antecedentes',
+                        'description' => 'Consulta os antecedentes, ficha policial e procedimentos em que uma pessoa é envolvida no SISDEPOL por nome ou CPF.',
+                        'parameters' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'termo' => [
+                                    'type' => 'string',
+                                    'description' => 'Nome da pessoa ou CPF para buscar os antecedentes criminais.'
+                                ]
+                            ],
+                            'required' => ['termo']
                         ]
                     ]
                 ]
@@ -231,12 +299,124 @@ PROMPT;
 
                 if ($response->successful()) {
                     $data = $response->json();
+                    if (!is_array($data) || !isset($data['choices'][0]['message'])) {
+                        $rawBody = $response->body();
+                        Log::warning("Resposta inesperada da IA ({$currentModel}): " . substr($rawBody, 0, 300));
+                        $lastError = "Resposta malformatada da IA ({$currentModel})";
+                        continue;
+                    }
                     $message = $data['choices'][0]['message'];
 
                     // Verifica se a IA decidiu usar uma ferramenta
                     if (isset($message['tool_calls']) && count($message['tool_calls']) > 0) {
                         $toolCall = $message['tool_calls'][0]['function'];
                         $args = json_decode($toolCall['arguments'], true) ?? [];
+
+                        if ($toolCall['name'] === 'carregar_procedimento') {
+                            $boe = trim($args['boe'] ?? '');
+                            return response()->json([
+                                'success' => true,
+                                'tool_call' => [
+                                    'name' => 'carregar_procedimento',
+                                    'arguments' => json_encode(['boe' => $boe])
+                                ],
+                                'reply' => $message['content'] ?? "Localizando e abrindo o procedimento do BOE {$boe} no formulário..."
+                            ]);
+                        }
+
+                        if ($toolCall['name'] === 'listar_procedimentos') {
+                            $termo = trim($args['termo'] ?? '');
+                            $query = DB::table('cadprincipal')
+                                ->where('BOE', 'LIKE', "%{$termo}%")
+                                ->orWhere('IP', 'LIKE', "%{$termo}%")
+                                ->orderBy('id', 'desc')
+                                ->limit(5)
+                                ->get(['id', 'BOE', 'IP', 'data', 'incidencia_penal']);
+
+                            $resultados = [];
+                            foreach ($query as $row) {
+                                $dataFmt = !empty($row->data) ? Carbon::parse($row->data)->format('d/m/Y') : '-';
+                                $resultados[] = [
+                                    'id' => $row->id,
+                                    'boe' => $row->BOE ?? '-',
+                                    'ip' => $row->IP ?? '-',
+                                    'data' => $dataFmt,
+                                    'crime' => $row->incidencia_penal ?? 'Não informado'
+                                ];
+                            }
+
+                            return response()->json([
+                                'success' => true,
+                                'tool_call' => [
+                                    'name' => 'listar_procedimentos',
+                                    'arguments' => json_encode(['termo' => $termo, 'resultados' => $resultados])
+                                ],
+                                'reply' => $message['content'] ?? "Aqui estão os procedimentos encontrados:"
+                            ]);
+                        }
+
+                        if ($toolCall['name'] === 'consultar_antecedentes') {
+                            $termo = trim($args['termo'] ?? '');
+                            $termoLimpo = preg_replace('/[^\d]/', '', $termo);
+
+                            // Busca a pessoa na cadpessoa por Nome ou CPF
+                            $pessoaQuery = DB::table('cadpessoa');
+                            if (strlen($termoLimpo) >= 8) {
+                                $pessoaQuery->whereRaw("REGEXP_REPLACE(CPF, '[^0-9]', '') LIKE ?", ["%{$termoLimpo}%"]);
+                            } else {
+                                $pessoaQuery->where('Nome', 'LIKE', "%{$termo}%");
+                            }
+
+                            $pessoasEncontradas = $pessoaQuery->orderBy('IdCad', 'desc')->limit(3)->get();
+
+                            if ($pessoasEncontradas->isEmpty()) {
+                                return response()->json([
+                                    'success' => true,
+                                    'reply' => "Nenhuma pessoa encontrada com o termo **\"{$termo}\"** no cadastro de pessoas."
+                                ]);
+                            }
+
+                            $listaRelatorios = [];
+                            foreach ($pessoasEncontradas as $p) {
+                                $idPessoa = $p->IdCad;
+                                
+                                // Chama a inteligência de detalhes do ConsultaPessoaController
+                                $detalhesRequest = app()->make(ConsultaPessoaController::class)->detalhes($idPessoa);
+                                $detalhesData = $detalhesRequest->getData(true);
+
+                                $procedimentos = $detalhesData['procedimentos'] ?? [];
+                                $resumoProcedimentos = [];
+                                foreach ($procedimentos as $proc) {
+                                    $resumoProcedimentos[] = [
+                                        'id' => $proc['id'] ?? null,
+                                        'boe' => $proc['boe'] ?? '-',
+                                        'ip' => $proc['ip'] ?? '-',
+                                        'papel' => strtoupper($proc['papel'] ?? 'ENVOLVIDO'),
+                                        'crime' => $proc['crime'] ?? 'Não informado',
+                                        'modulo' => $proc['modulo'] ?? 'APFD'
+                                    ];
+                                }
+
+                                $listaRelatorios[] = [
+                                    'id' => $p->IdCad,
+                                    'nome' => $p->Nome,
+                                    'cpf' => $p->CPF ?? 'Não informado',
+                                    'mae' => $p->Mae ?? '-',
+                                    'nascimento' => $p->Nascimento ?? '-',
+                                    'total_registros' => count($procedimentos),
+                                    'procedimentos' => array_slice($resumoProcedimentos, 0, 5)
+                                ];
+                            }
+
+                            return response()->json([
+                                'success' => true,
+                                'tool_call' => [
+                                    'name' => 'consultar_antecedentes',
+                                    'arguments' => json_encode(['termo' => $termo, 'pessoas' => $listaRelatorios])
+                                ],
+                                'reply' => $message['content'] ?? "Resultado da consulta de antecedentes e envolvimentos:"
+                            ]);
+                        }
 
                         // Abre o editor do documento pré-preenchido com os dados da pessoa
                         // (a redação da oitiva fica por conta do escrivão — sem geração de texto pela IA)

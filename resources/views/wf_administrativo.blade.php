@@ -841,6 +841,27 @@
     <script src="{{ asset('js/script_administrativo.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/menu_lateral.js') }}?v={{ time() }}"></script>
 
+    {{-- Auto-carregar registro se vier da Consulta de Antecedentes via ?abrir_id= --}}
+    <script>
+    (function() {
+        const params = new URLSearchParams(window.location.search);
+        const abrirId = params.get('abrir_id');
+        if (abrirId) {
+            const tentarCarregar = (tentativas) => {
+                if (typeof window.carregarRegistroParaEdicao === 'function') {
+                    window.carregarRegistroParaEdicao(parseInt(abrirId, 10));
+                    history.replaceState(null, '', '/wf-administrativo');
+                } else if (tentativas > 0) {
+                    setTimeout(() => tentarCarregar(tentativas - 1), 300);
+                }
+            };
+            $(document).ready(function() {
+                setTimeout(() => tentarCarregar(20), 500);
+            });
+        }
+    })();
+    </script>
+
     <!-- Datalists para Autocomplete -->
     <datalist id="listCrimes">
         <option value="Homicídio">

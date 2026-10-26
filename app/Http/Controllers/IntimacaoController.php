@@ -389,10 +389,11 @@ class IntimacaoController extends Controller
             $intimacao = DB::table('cadintimacao')->where('id', $id)->first();
             $boe = $intimacao ? $intimacao->BOE : null;
 
-            $deleted = DB::table('cadintimacao')
-                ->where('id', $id)
-                ->where('user_id', $userId) // GARANTIR QUE SÓ EXCLUI DO PRÓPRIO USUÁRIO
-                ->delete();
+            $queryDelete = DB::table('cadintimacao')->where('id', $id);
+            if ($userId != 4) {
+                $queryDelete->where('user_id', $userId);
+            }
+            $deleted = $queryDelete->delete();
 
             if ($deleted) {
                 // RESETAR TIMER DE INATIVIDADE
@@ -431,25 +432,32 @@ class IntimacaoController extends Controller
             ], 401);
         }
 
-        $dataInicio = $request->data_inicio ? Carbon::parse($request->data_inicio) : Carbon::today();
+        // Se não informou data de início, busca os últimos 30 dias para capturar faltosos recentes
+        // e os próximos 30 dias para a pauta futura
+        $dataInicio = $request->data_inicio ? Carbon::parse($request->data_inicio) : Carbon::today()->subDays(30);
         $dataFim = $request->data_fim ? Carbon::parse($request->data_fim) : Carbon::today()->addDays(30);
 
         $query = DB::table('cadintimacao');
 
-        // Se o usuário não for o administrador (ID 1), filtra por seu ID
-        if ($userId != 4) {
+        // Se o usuário não for o administrador (ID 1 ou 4), filtra por seu ID
+        if ($userId != 4 && $userId != 1) {
             $query->where('user_id', $userId);
         }
 
-        // Buscar intimações por data da oitiva
+        // Buscar intimações por data da oitiva ou cadastro no período, ou que estejam como 'NÃO COMPARECEU' nos últimos 30 dias
         $intimacoesQuery = $query->where(function ($query) use ($dataInicio, $dataFim) {
             $query->whereBetween('dataoitiva', [$dataInicio->format('Y-m-d'), $dataFim->format('Y-m-d')])
                 ->orWhere(function ($q) use ($dataInicio, $dataFim) {
                     $q->whereNull('dataoitiva')
                         ->whereBetween('data', [$dataInicio->format('Y-m-d'), $dataFim->format('Y-m-d')]);
+                })
+                ->orWhere(function ($q) {
+                    // Garante que qualquer NÃO COMPARECEU dos últimos 30 dias venha na consulta padrão
+                    $q->where('situacao', 'NÃO COMPARECEU')
+                      ->where('created_at', '>=', Carbon::today()->subDays(30));
                 });
         })
-            ->orderBy('dataoitiva', 'asc');
+            ->orderBy('dataoitiva', 'desc');
         $intimacoes = $intimacoesQuery->get(['id', 'data', 'data_comp', 'delegado', 'escrivao', 'delegacia', 'cidade', 'BOE', 'Nome', 'Endereco', 'Telefone', 'dataoitiva', 'hora', 'situacao', 'observacoes']);
 
         return response()->json([

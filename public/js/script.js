@@ -627,8 +627,8 @@ window.OcorrenciasApp = {
                     <style id="premium-chip-styles">
                         .chip-premium {
                             border-radius: 6px;
-                            padding: 0.4rem 0.65rem !important;
-                            font-size: 0.82rem !important;
+                            padding: 0.35rem 0.5rem !important;
+                            font-size: 0.78rem !important;
                             font-weight: 600;
                             letter-spacing: 0.2px;
                             border: 1px solid rgba(0,0,0,0.05);
@@ -637,6 +637,8 @@ window.OcorrenciasApp = {
                             align-items: center;
                             box-shadow: 0 1px 3px rgba(0,0,0,0.08);
                             color: white !important;
+                            max-width: 100%;
+                            box-sizing: border-box;
                         }
                         .chip-premium:hover {
                             transform: translateY(-1px);
@@ -649,9 +651,9 @@ window.OcorrenciasApp = {
                         .chip-com-oitiva { outline: 2px solid #198754; outline-offset: 1px; box-shadow: 0 0 0 3px rgba(25,135,84,0.25); }
                         
                         .chip-premium .btn-link {
-                            color: rgba(255,255,255,0.6) !important;
+                            color: rgba(255,255,255,0.75) !important;
                             transition: all 0.2s;
-                            padding: 2px 4px !important;
+                            padding: 1px 2px !important;
                         }
                         .chip-premium .btn-link:hover {
                             color: #ffffff !important;
@@ -661,7 +663,7 @@ window.OcorrenciasApp = {
                             filter: invert(1) grayscale(100%) brightness(200%);
                             opacity: 0.6;
                             transition: all 0.2s;
-                            margin-left: 0.5rem !important;
+                            margin-left: 0.25rem !important;
                         }
                         .chip-premium .btn-close-white:hover {
                             opacity: 1;
@@ -746,17 +748,24 @@ window.OcorrenciasApp = {
                 `;
             }
 
+            const isAutor = (tipo === 'autores' || tipo === 'autor');
+            const wrapperColStart = isAutor ? '<div class="col-6 mb-1">' : '';
+            const wrapperColEnd = isAutor ? '</div>' : '';
+            const widthClass = isAutor ? 'w-100 justify-content-between' : 'd-inline-flex me-1 mb-1';
+
             const chip = $(`
-                <div class="chip-envolvido ${classeBadge}${classeOitiva} mb-1 me-1 d-inline-flex align-items-center" title="${nome}"${styleOitiva}>
-                    <div class="ms-1 d-flex flex-column justify-content-center h-100">
+                ${wrapperColStart}
+                <div class="chip-envolvido ${classeBadge}${classeOitiva} ${widthClass} align-items-center" title="${nome}"${styleOitiva}>
+                    <div class="ms-1 d-flex flex-column justify-content-center h-100 text-truncate" style="min-width:0;">
                         ${nomeArea}
                     </div>
-                    <div class="d-flex align-items-center ms-2 h-100" style="gap:2px;">
+                    <div class="d-flex align-items-center ms-2 h-100 flex-shrink-0" style="gap:2px;">
                         ${extraBtn}
                         ${btnAprovar}${btnRejeitar}
                         ${btnClose}
                     </div>
                 </div>
+                ${wrapperColEnd}
             `);
             container.append(chip);
         });
@@ -1772,7 +1781,10 @@ window.OcorrenciasApp = {
             "AAFAI - TESTEMUNHA": "/aafai-testemunha1",
             "APFD - TESTEMUNHA": "/apfd-testemunha1",
             "AAFAI - VITIMA": "/aafai-vitima1",
-            "APFD - VITIMA": "/apfd-vitima1"
+            "APFD - VITIMA": "/apfd-vitima1",
+            "ALIENACAO ANTECIPADA": "/alienacao-antecipada",
+            "AUTO DE CONSTATACAO PRELIMINAR DE VEICULO": "/auto-constatacao-veicular",
+            "PARTE DE SERVICO - ADULTERACAO VEICULAR": "/parte-servico-adulteracao"
         };
         
         // Se a rota tiver query param (?tipo=ciencia), precisamos separar a base para concatenar o /--DADOS--
@@ -2107,7 +2119,10 @@ window.OcorrenciasApp = {
             'CAPA DE BOC (FLAGRANTE / PORTARIA)',
             'CAPA DE TCO (FLAGRANTE / PORTARIA)',
             'ORDEM DE SERVICO - INTIMACAO',
-            'OFICIO DE REMESSA DE PROCEDIMENTO'
+            'OFICIO DE REMESSA DE PROCEDIMENTO',
+            'ALIENACAO ANTECIPADA',
+            'AUTO DE CONSTATACAO PRELIMINAR DE VEICULO',
+            'PARTE DE SERVICO - ADULTERACAO VEICULAR'
         ];
 
         // ✅ PROTEÇÃO: garante que o array nunca tenha duplicatas (evita itens repetidos no dropdown)
@@ -2441,6 +2456,14 @@ window.OcorrenciasApp = {
         // ✅ NOVA LÓGICA: Interceptar OFÍCIO DE REMESSA DE PROCEDIMENTO
         if (documentoSelecionado === 'OFICIO DE REMESSA DE PROCEDIMENTO') {
             this._abrirModalOficioRemessa(dados, documentoSelecionado);
+            return;
+        }
+
+        // ✅ NOVA LÓGICA: Interceptar REPRESENTAÇÃO PELA ALIENAÇÃO ANTECIPADA, AUTO DE CONSTATAÇÃO E PARTE DE SERVIÇO
+        if (documentoSelecionado === 'ALIENACAO ANTECIPADA' || 
+            documentoSelecionado === 'AUTO DE CONSTATACAO PRELIMINAR DE VEICULO' ||
+            documentoSelecionado === 'PARTE DE SERVICO - ADULTERACAO VEICULAR') {
+            this._abrirModalAlienacaoAntecipada(dados, documentoSelecionado);
             return;
         }
 
@@ -4357,8 +4380,569 @@ window.OcorrenciasApp = {
         $('#modalOficioRemessa').modal('show');
     },
 
+    // ✅ MODAL PARA REPRESENTAÇÃO PELA ALIENAÇÃO ANTECIPADA, AUTO DE CONSTATAÇÃO E PARTE DE SERVIÇO
+    _abrirModalAlienacaoAntecipada: function(dados, documentoSelecionado) {
+        const isAutoConstatacao = (documentoSelecionado === 'AUTO DE CONSTATACAO PRELIMINAR DE VEICULO');
+        const isParteServico = (documentoSelecionado === 'PARTE DE SERVICO - ADULTERACAO VEICULAR');
+
+        // Atualizar título do modal e visibilidade dos cards
+        if (isAutoConstatacao) {
+            $('#cardPeritosAdHoc').removeClass('d-none');
+            $('#cardFotosAdHoc').removeClass('d-none');
+            $('#cardQuesitosAdHoc').removeClass('d-none');
+            $('#tituloModalAlienacaoAntecipada').html('<i class="fas fa-car-crash me-2"></i>Auto de Constatação Preliminar de Veículo');
+        } else if (isParteServico) {
+            $('#cardPeritosAdHoc').addClass('d-none'); // Na Parte de Serviço são os Policiais Civis da Equipe
+            $('#cardFotosAdHoc').removeClass('d-none'); // Tem instrução fotográfica
+            $('#cardQuesitosAdHoc').addClass('d-none'); // Não tem quesitos periciais formais
+            $('#tituloModalAlienacaoAntecipada').html('<i class="fas fa-clipboard-list me-2"></i>Parte de Serviço - Adulteração Veicular');
+        } else {
+            $('#cardPeritosAdHoc').addClass('d-none');
+            $('#cardFotosAdHoc').addClass('d-none');
+            $('#cardQuesitosAdHoc').addClass('d-none');
+            $('#tituloModalAlienacaoAntecipada').html('<i class="fas fa-car-crash me-2"></i>Dados para Representação de Alienação Antecipada');
+        }
+
+        // Botão para exibir/ocultar fotos extras (05 a 08)
+        $('#btnToggleFotosExtras').off('click').on('click', function() {
+            const $container = $('#containerFotosExtras');
+            if ($container.hasClass('d-none')) {
+                $container.removeClass('d-none');
+                $(this).html('<i class="fas fa-minus-circle me-1"></i> Ocultar Fotos Extras');
+            } else {
+                $container.addClass('d-none');
+                $(this).html('<i class="fas fa-plus-circle me-1"></i> Mais Fotos (05 a 08)');
+            }
+        });
+
+        // Handler para carregar fotos via FileReader e converter em Base64 (01 a 08)
+        const fotosBase64 = { 
+            foto1: '', foto2: '', foto3: '', foto4: '',
+            foto5: '', foto6: '', foto7: '', foto8: '',
+            legenda5: '', legenda6: '', legenda7: '', legenda8: ''
+        };
+
+        for (let i = 1; i <= 8; i++) {
+            $(`#inputFoto${i}`).val('');
+            $(`#previewFoto${i}`).addClass('d-none').find('img').attr('src', '');
+
+            $(`#inputFoto${i}`).off('change').on('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(evt) {
+                        // Comprimir/redimensionar imagem via Canvas para envio leve
+                        const img = new Image();
+                        img.onload = function() {
+                            const canvas = document.createElement('canvas');
+                            const MAX_WIDTH = 800;
+                            const MAX_HEIGHT = 600;
+                            let width = img.width;
+                            let height = img.height;
+
+                            if (width > height) {
+                                if (width > MAX_WIDTH) {
+                                    height *= MAX_WIDTH / width;
+                                    width = MAX_WIDTH;
+                                }
+                            } else {
+                                if (height > MAX_HEIGHT) {
+                                    width *= MAX_HEIGHT / height;
+                                    height = MAX_HEIGHT;
+                                }
+                            }
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, width, height);
+                            const compressedData = canvas.toDataURL('image/jpeg', 0.8);
+                            fotosBase64[`foto${i}`] = compressedData;
+                            $(`#previewFoto${i}`).removeClass('d-none').find('img').attr('src', compressedData);
+                        };
+                        img.src = evt.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    fotosBase64[`foto${i}`] = '';
+                    $(`#previewFoto${i}`).addClass('d-none').find('img').attr('src', '');
+                }
+            });
+        }
+
+        // Sugestão e extração de Peritos Ad Hoc baseada no Policial 1 e Policial 2 da tela
+        const extrairNomeMatricula = (textoPolicial) => {
+            if (!textoPolicial) return { nome: '', mat: '' };
+            let nome = textoPolicial.trim();
+            let mat = '';
+
+            // Tenta achar matrícula entre parênteses, após hífen, "Mat." ou "Matrícula"
+            const matchMat = nome.match(/(?:Mat\.?|Matr[íi]cula:?|Nº|\bmat\b|\b)\s*([0-9]{5,7}(?:-[0-9Xx])?)/i) ||
+                             nome.match(/\(([0-9]{5,7}(?:-[0-9Xx])?)\)/);
+            if (matchMat) {
+                mat = matchMat[1];
+                // Remove a matrícula do nome para não duplicar
+                nome = nome.replace(matchMat[0], '').replace(/[\(\)\-\,\;]+$/, '').trim();
+            }
+
+            return { nome: nome, mat: mat };
+        };
+
+        const p1Raw = ($('#inputPolicial1').val() || '').trim();
+        const p2Raw = ($('#inputPolicial2').val() || '').trim();
+
+        const p1Data = extrairNomeMatricula(p1Raw);
+        const p2Data = extrairNomeMatricula(p2Raw);
+
+        $('#inputAlienacaoPerito1Nome').val(p1Data.nome || p1Raw);
+        if (p1Data.mat) $('#inputAlienacaoPerito1Mat').val(p1Data.mat);
+
+        $('#inputAlienacaoPerito2Nome').val(p2Data.nome || p2Raw);
+        if (p2Data.mat) $('#inputAlienacaoPerito2Mat').val(p2Data.mat);
+        // Obter delegacia e cidade atuais da tela
+        const delegaciaAtual = ($('#inputDelegacia').val() || '').trim();
+        const cidadeAtual = ($('#inputCidade').val() || '').trim();
+
+        // Extrair número da circunscrição se houver (ex: 167)
+        let numCirc = '167';
+        const matchCirc = delegaciaAtual.match(/(\d+)/);
+        if (matchCirc) {
+            numCirc = matchCirc[1];
+        }
+
+        const emailSugerido = `dp${numCirc}circ.${cidadeAtual.toLowerCase().replace(/\s+/g, '')}@policiacivil.pe.gov.br`;
+
+        $('#inputAlienacaoComarca').val(cidadeAtual ? `AFOGADOS DA INGAZEIRA` : 'AFOGADOS DA INGAZEIRA');
+        $('#inputAlienacaoDelegacia').val(delegaciaAtual || `${numCirc}ª Circunscrição`);
+        $('#inputAlienacaoEmail').val(emailSugerido || 'dp167circ.afogados@policiacivil.pe.gov.br');
+
+        // Pré-preenchimento do veículo:
+        // 1. Tentar ler do campo Apreensão (#inputApreensao) extraído do BOE
+        const textoApreensao = ($('#inputApreensao').val() || '').trim();
+        let veiculoExtraido = '';
+        let placaExtraida = '';
+        let chassiExtraido = '';
+
+        if (textoApreensao) {
+            const linhas = textoApreensao.split('\n');
+            for (let l of linhas) {
+                const linhaTrim = l.trim();
+                if (/VE[ÍI]CULO|MOTO|CARRO|HONDA|YAMAHA|FIAT|VW|VOLKSWAGEN|CHEVROLET|FORD|SUZUKI|RENAULT|TOYOTA|HYUNDAI/i.test(linhaTrim)) {
+                    // Extrair placa se houver
+                    const matchPlaca = linhaTrim.match(/([A-Z]{3}[0-9][0-9A-Z][0-9]{2}|[A-Z]{3}[-\s]?[0-9]{4})/i);
+                    if (matchPlaca && !placaExtraida) {
+                        placaExtraida = matchPlaca[1].toUpperCase().replace(/\s+/, '-');
+                    }
+
+                    // Extrair chassi se houver (sequência de 17 alfanuméricos válidos)
+                    const matchChassi = linhaTrim.match(/\b([A-HJ-NPR-Z0-9]{17})\b/i) || linhaTrim.match(/Chassi:?\s*([A-Z0-9]+)/i);
+                    if (matchChassi && !chassiExtraido) {
+                        const candChassi = matchChassi[1].toUpperCase();
+                        const ehFicticio = /^0+$/.test(candChassi) || 
+                                           /^1+$/.test(candChassi) || 
+                                           /^9+$/.test(candChassi) || 
+                                           /^X+$/i.test(candChassi) ||
+                                           /^(NAO|NÃO|SEM|INEXISTENTE|IGNORADO)/i.test(candChassi) ||
+                                           candChassi.length < 5;
+                        if (!ehFicticio) {
+                            chassiExtraido = candChassi;
+                        }
+                    }
+
+                    // 🧠 INTERPRETAÇÃO INTELIGENTE DO VEÍCULO (Transforma a bagunça do BOE em texto natural)
+                    // Extrai ano se houver (ex: 2008/2009, 2015)
+                    let anoDetectado = '';
+                    const matchAno = linhaTrim.match(/\b(19\d{2}|20\d{2})(\/(19\d{2}|20\d{2}))?\b/);
+                    if (matchAno) {
+                        anoDetectado = matchAno[0];
+                    }
+
+                    // Extrai cor
+                    let corDetectada = '';
+                    const matchCor = linhaTrim.match(/(?:Cor|COR):\s*([A-ZÀ-Úa-zà-ú]+)/i) || 
+                                     linhaTrim.match(/\b(preta|preto|vermelha|vermelho|branca|branco|prata|cinza|azul|amarela|amarelo|verde)\b/i);
+                    if (matchCor) {
+                        corDetectada = matchCor[1].toLowerCase();
+                    }
+
+                    // Extrai tipo/categoria
+                    let tipoVeiculo = 'Veículo';
+                    if (/MOTO|MOTOCICLETA|HONDA|YAMAHA|SUZUKI/i.test(linhaTrim)) {
+                        tipoVeiculo = 'Motocicleta';
+                    } else if (/CAMINHONETE|CAMIONETE|HILUX|S10|RANGER/i.test(linhaTrim)) {
+                        tipoVeiculo = 'Caminhonete';
+                    } else if (/CAMINH[ÃA]O/i.test(linhaTrim)) {
+                        tipoVeiculo = 'Caminhão';
+                    } else if (/AUTOM[ÓO]VEL|CARRO|GOL|COROLLA|CIVIC|ONIX|PALIO|UNO/i.test(linhaTrim)) {
+                        tipoVeiculo = 'Automóvel';
+                    }
+
+                    // Extrai modelo/marca específicos (ex: Honda CG 150 Fan, Fiat Palio)
+                    let marcaModelo = '';
+                    const matchMarca = linhaTrim.match(/(?:Marca\/Modelo|Mod|Modelo):\s*([^,;\/\n]+)/i);
+                    if (matchMarca) {
+                        marcaModelo = matchMarca[1].trim();
+                        // Se o modelo for apenas genérico como "MOTOCICLETA", limpa
+                        if (/^(MOTOCICLETA|MOTO|VEICULO|AUTOMOVEL)$/i.test(marcaModelo)) {
+                            marcaModelo = '';
+                        }
+                    }
+
+                    // Se não achou na tag Marca/Modelo, busca marcas famosas no texto bruto
+                    if (!marcaModelo) {
+                        const matchMarcaFamosa = linhaTrim.match(/\b(HONDA\s+[A-Z0-9\s]+|YAMAHA\s+[A-Z0-9\s]+|FIAT\s+[A-Z0-9\s]+|VW\s+[A-Z0-9\s]+|VOLKSWAGEN\s+[A-Z0-9\s]+|CHEVROLET\s+[A-Z0-9\s]+)\b/i);
+                        if (matchMarcaFamosa) {
+                            marcaModelo = matchMarcaFamosa[1].trim();
+                        }
+                    }
+
+                    // Montagem harmoniosa: "Motocicleta Honda CG 160, cor preta, ano 2020"
+                    let fraseMontada = tipoVeiculo;
+                    if (marcaModelo) {
+                        // Evita duplicar "Motocicleta Motocicleta"
+                        const mmLimpo = marcaModelo.replace(new RegExp('^' + tipoVeiculo + '\\s*', 'i'), '').trim();
+                        if (mmLimpo) fraseMontada += ` ${mmLimpo}`;
+                    }
+                    if (corDetectada) {
+                        fraseMontada += `, cor ${corDetectada}`;
+                    }
+                    if (anoDetectado) {
+                        fraseMontada += `, ano ${anoDetectado}`;
+                    }
+
+                    if (!veiculoExtraido) {
+                        veiculoExtraido = fraseMontada;
+                    }
+                }
+            }
+        }
+
+        // 2. Fallbacks de inputs específicos se houver
+        const veiculoDesc = veiculoExtraido || $('#inputVeiculoVeiculo').val() || $('#inputVeiculo').val() || '';
+        const placaDesc = placaExtraida || $('#inputPlacaVeiculo').val() || $('#inputPlaca').val() || '';
+        const chassiDesc = chassiExtraido || $('#inputChassiVeiculo').val() || $('#inputChassi').val() || '';
+
+        // 🧠 DETECÇÃO INTELIGENTE MULTI-FATOR DO TIPO DE ADULTERAÇÃO
+        const textoCompletoParaAnalise = (
+            textoApreensao + ' ' + 
+            (window.OcorrenciasApp && window.OcorrenciasApp.textoBoeImportado ? window.OcorrenciasApp.textoBoeImportado : '') + ' ' +
+            ($('#inputIncidenciaPenal').val() || '')
+        ).toLowerCase();
+
+        // Reseta todos os checkboxes
+        $('.check-adulteracao, #checkSemAdulteracao').prop('checked', false);
+        $('#divAlienacaoAdulteracaoOutro').addClass('d-none');
+
+        let detectouAlguma = false;
+
+        // Fator 1: Chassi raspado / motor suprimido
+        if (/raspado|lixado|suprimi|desgastad|lixamento|esmeril/i.test(textoCompletoParaAnalise) && /chassi|motor/i.test(textoCompletoParaAnalise)) {
+            $('#checkAdulChassi').prop('checked', true);
+            detectouAlguma = true;
+        }
+
+        // Fator 2: Placa artesanal / clonada / dublê
+        if (/placa\s*(artesanal|falsa|clonad|adulterad|dubl[eê]|trocad)/i.test(textoCompletoParaAnalise)) {
+            $('#checkAdulPlaca').prop('checked', true);
+            detectouAlguma = true;
+        }
+
+        // Fator 3: Adulteração mecânica / remarcação / solda / pinado
+        if (/pinado|solda|remarca|adulter/i.test(textoCompletoParaAnalise)) {
+            $('#checkAdulMecanica').prop('checked', true);
+            detectouAlguma = true;
+        }
+
+        // Fator 4: Motor de outro veículo com queixa de roubo/furto
+        if (/motor\s*(pertencente|produto|roubo|furto|queixa)/i.test(textoCompletoParaAnalise) || /queixa\s*de\s*roubo.*motor/i.test(textoCompletoParaAnalise)) {
+            $('#checkAdulMotorRoubo').prop('checked', true);
+            detectouAlguma = true;
+        }
+
+        // Se não detectou nada e não for Art. 311
+        if (!detectouAlguma) {
+            if (!/311/i.test($('#inputIncidenciaPenal').val() || '')) {
+                $('#checkSemAdulteracao').prop('checked', true);
+            } else {
+                $('#checkAdulMecanica').prop('checked', true);
+            }
+        }
+
+        $('#inputAlienacaoVeiculo').val(veiculoDesc);
+        $('#inputAlienacaoPlaca').val(placaDesc);
+        $('#inputAlienacaoChassi').val(chassiDesc);
+
+        // Atualizar preview da descrição do bem quando mudar os campos
+        const atualizarDescricaoBem = () => {
+            let veiculo = ($('#inputAlienacaoVeiculo').val() || '').trim();
+            const placa = $('#inputAlienacaoPlaca').val().trim();
+            const chassiRaw = $('#inputAlienacaoChassi').val().trim();
+
+            // Limpeza gramatical e remoção de resquícios de indexação ("0 (VEICULO)", "1.", "Marca/Modelo:", etc.)
+            veiculo = veiculo.replace(/^[0-9oO]\s*\([^\)]*\)\s*[-:]?\s*/i, '')
+                             .replace(/^[-*•\d\.\s]+/, '')
+                             .replace(/Marca\/Modelo:\s*/gi, '')
+                             .replace(/Cor:\s*/gi, 'cor ')
+                             .replace(/\s+/g, ' ')
+                             .trim();
+
+            // Formatação gramatical elegante
+            let textoVeiculo = veiculo;
+            if (!textoVeiculo) {
+                textoVeiculo = 'Veículo automotor';
+            } else if (!/^(O\s+|A\s+|Um\s+|Uma\s+|Ve[íi]culo|Motocicleta|Autom[óo]vel|Caminh[ãa]o)/i.test(textoVeiculo)) {
+                if (/^Moto/i.test(textoVeiculo)) {
+                    textoVeiculo = 'Motocicleta ' + textoVeiculo.replace(/^Moto(cicleta)?\s*/i, '');
+                } else {
+                    textoVeiculo = 'Veículo ' + textoVeiculo;
+                }
+            }
+
+            // Validação de chassi inválido / repetitivo / não identificado
+            const chassiEhInvalido = !chassiRaw || 
+                                     /^0+$/.test(chassiRaw) || 
+                                     /^1+$/.test(chassiRaw) || 
+                                     /^9+$/.test(chassiRaw) || 
+                                     /^X+$/i.test(chassiRaw) ||
+                                     /^(NAO|NÃO|SEM|INEXISTENTE|IGNORADO)/i.test(chassiRaw);
+
+            // Coleta e harmonização das adulterações selecionadas (sem redundâncias)
+            const temPlacaArtesanal = $('#checkAdulPlaca').is(':checked');
+            const temChassiRaspado = $('#checkAdulChassi').is(':checked');
+            const temMecanica = $('#checkAdulMecanica').is(':checked');
+            const temMotorRoubo = $('#checkAdulMotorRoubo').is(':checked');
+            const temOutro = $('#checkAdulOutro').is(':checked');
+            const outroTexto = $('#inputAlienacaoAdulteracaoOutro').val().trim();
+            const semAdul = $('#checkSemAdulteracao').is(':checked');
+
+            let textoFinal = textoVeiculo;
+            if (placa && !/^(SEM|NAO|NÃO)/i.test(placa)) {
+                if (temPlacaArtesanal) {
+                    textoFinal += `, ostentando placa artesanal/irregular ${placa}`;
+                } else {
+                    textoFinal += `, ostentando placa oficial ${placa}`;
+                }
+            } else {
+                textoFinal += `, sem placa de identificação aparente`;
+            }
+
+            // Descrição do Chassi
+            if (temChassiRaspado) {
+                textoFinal += `, com numeração de chassi suprimida por desbaste/raspagem mecânica`;
+            } else if (temMecanica) {
+                textoFinal += `, chassi aparente ${chassiRaw || 'não identificado'} apresentando sinais de remarcação clandestina`;
+            } else if (chassiEhInvalido) {
+                textoFinal += `, com numeração de chassi não identificada`;
+            } else {
+                textoFinal += `, com numeração de chassi original e íntegra ${chassiRaw}`;
+            }
+
+            // Anomalias adicionais (sem repetir chassi e sem repetir placa)
+            const anomaliasExtras = [];
+            if (temMotorRoubo) {
+                anomaliasExtras.push('bloco do motor com numeração vinculada a queixa de roubo/furto ou divergente');
+            }
+            if (temOutro && outroTexto) {
+                anomaliasExtras.push(outroTexto);
+            }
+
+            if (anomaliasExtras.length > 0) {
+                textoFinal += `, e ${anomaliasExtras.join(' e ')}`;
+            }
+
+            if (!textoFinal.endsWith('.')) {
+                textoFinal += '.';
+            }
+
+            $('#textareaAlienacaoBemCompleto').val(textoFinal);
+
+            // 🧠 CÁLCULO PREDITIVO DAS RESPOSTAS AOS QUESITOS
+            if (isAutoConstatacao) {
+                const temPlacaArtesanal = $('#checkAdulPlaca').is(':checked');
+                const temChassiRaspado = $('#checkAdulChassi').is(':checked');
+                const temMecanica = $('#checkAdulMecanica').is(':checked');
+                const temMotorRoubo = $('#checkAdulMotorRoubo').is(':checked');
+
+                let r1 = '';
+                let r2 = '';
+                let r3 = '';
+
+                if (semAdul) {
+                    r1 = 'NÃO. Não foram constatados sinais aparentes de adulteração nos elementos identificadores analisados.';
+                    r2 = 'SIM. A placa ostentada confere com os padrões oficiais e com o chassi cadastrado no sistema.';
+                    r3 = 'NÃO. Prejudicado em face da integridade e legitimidade dos caracteres identificadores de fábrica.';
+                } else {
+                    // 1º Quesito (Adulteração)
+                    if (temChassiRaspado && temPlacaArtesanal) {
+                        r1 = 'SIM. Foram constatados sinais de adulteração na placa (artesanal) e supressão mecânica violenta por lixamento/desbaste no chassi.';
+                    } else if (temChassiRaspado) {
+                        r1 = 'SIM. Constatou-se supressão por desbaste/raspagem no tubo da coluna de direção (chassi).';
+                    } else if (temPlacaArtesanal) {
+                        r1 = 'SIM. Constatou-se confecção irregular e artesanal na placa de identificação veicular ostentada.';
+                    } else if (temMecanica) {
+                        r1 = 'SIM. Constataram-se sinais de remarcação e intervenção mecânica nos caracteres originais.';
+                    } else if (temMotorRoubo) {
+                        r1 = 'SIM. Constatou-se irregularidade e/ou queixa incidente sobre a numeração do bloco do motor.';
+                    } else {
+                        r1 = 'SIM. Foram constatados indícios materiais de intervenção sobre os sinais identificadores do veículo.';
+                    }
+
+                    // 2º Quesito (Correspondência Placa/Chassi)
+                    if (temPlacaArtesanal) {
+                        r2 = 'NÃO. A placa ostentada não atende aos padrões do CONTRAN/SENATRAN e diverge dos dados originais de fábrica.';
+                    } else if (temChassiRaspado) {
+                        r2 = 'PREJUDICADO / NÃO. Impossível estabelecer correspondência técnica em razão da supressão integral do chassi de fábrica.';
+                    } else if (temMecanica || temMotorRoubo) {
+                        r2 = 'NÃO. Há divergências manifestas entre a numeração ostentada e os dados cadastrais da montadora.';
+                    } else {
+                        r2 = 'NÃO. Constatam-se desconformidades entre a placa ostentada e os elementos identificadores do bem.';
+                    }
+
+                    // 3º Quesito (Perícia Metalográfica IC/SDS)
+                    if (temChassiRaspado || temMecanica) {
+                        r3 = 'SIM. Indispensável a realização de perícia técnica definitiva metalográfica pelo Instituto de Criminalística (IC/SDS-PE), com aplicação de reagentes químicos, para revelação dos caracteres originais de fábrica.';
+                    } else if (temPlacaArtesanal && !temChassiRaspado) {
+                        r3 = 'NÃO QUANTO AO CHASSI. A numeração de fábrica do chassi encontra-se íntegra e legível, sendo necessária perícia oficial documentoscópica/veicular quanto à placa e aos demais agregados.';
+                    } else {
+                        r3 = 'SIM. Faz-se necessária a realização de perícia oficial definitiva junto ao Instituto de Criminalística (IC/SDS-PE) para confronto e confirmação dos elementos identificadores.';
+                    }
+                }
+
+                $('#inputQuesito1').val(r1);
+                $('#inputQuesito2').val(r2);
+                $('#inputQuesito3').val(r3);
+            }
+        };
+
+        // Eventos dos checkboxes
+        $('.check-adulteracao').off('change').on('change', function() {
+            if ($(this).is(':checked')) {
+                $('#checkSemAdulteracao').prop('checked', false);
+            }
+            if ($('#checkAdulOutro').is(':checked')) {
+                $('#divAlienacaoAdulteracaoOutro').removeClass('d-none');
+            } else {
+                $('#divAlienacaoAdulteracaoOutro').addClass('d-none');
+            }
+            atualizarDescricaoBem();
+        });
+
+        $('#checkSemAdulteracao').off('change').on('change', function() {
+            if ($(this).is(':checked')) {
+                $('.check-adulteracao').prop('checked', false);
+                $('#divAlienacaoAdulteracaoOutro').addClass('d-none');
+            }
+            atualizarDescricaoBem();
+        });
+
+        $('#inputAlienacaoVeiculo, #inputAlienacaoPlaca, #inputAlienacaoChassi, #inputAlienacaoAdulteracaoOutro').off('input').on('input', atualizarDescricaoBem);
+
+        // Dispara uma vez para montar o texto
+        atualizarDescricaoBem();
+
+        $('#btnConfirmarAlienacaoAntecipada').off('click').on('click', () => {
+            const bemCompleto = $('#textareaAlienacaoBemCompleto').val().trim();
+            const comarca = $('#inputAlienacaoComarca').val().trim();
+            const delegacia = $('#inputAlienacaoDelegacia').val().trim();
+            const email = $('#inputAlienacaoEmail').val().trim();
+
+            if (!bemCompleto) {
+                this.mostrarErro('Por favor, descreva as especificações do bem/veículo apreendido.');
+                return;
+            }
+
+            dados.alienacao_bem = bemCompleto;
+            dados.alienacao_comarca = comarca;
+            dados.alienacao_delegacia = delegacia;
+            dados.alienacao_email = email;
+
+            // Dados específicos para o Auto de Constatação Veicular e Parte de Serviço
+            if (isAutoConstatacao || isParteServico) {
+                dados.perito1_nome = ($('#inputAlienacaoPerito1Nome').val() || '').trim() || dados.policial_1 || 'NÃO INFORMADO';
+                dados.perito2_nome = ($('#inputAlienacaoPerito2Nome').val() || '').trim() || dados.policial_2 || 'NÃO INFORMADO';
+                dados.veiculo_descricao = bemCompleto;
+
+                // 🧠 GERAR TEXTO ESPECÍFICO E ADEQUADO PARA AS CONSTATAÇÕES TÉCNICAS
+                const temPlacaArtesanal = $('#checkAdulPlaca').is(':checked');
+                const temChassiRaspado = $('#checkAdulChassi').is(':checked');
+                const temMecanica = $('#checkAdulMecanica').is(':checked');
+                const temMotorRoubo = $('#checkAdulMotorRoubo').is(':checked');
+                const temOutro = $('#checkAdulOutro').is(':checked');
+                const outroTexto = $('#inputAlienacaoAdulteracaoOutro').val().trim();
+                const semAdul = $('#checkSemAdulteracao').is(':checked');
+
+                const placaVal = ($('#inputAlienacaoPlaca').val() || '').trim();
+                const chassiVal = ($('#inputAlienacaoChassi').val() || '').trim();
+
+                // 1. Constatação da Placa:
+                let textoConstatacaoPlaca = '';
+                if (temPlacaArtesanal) {
+                    textoConstatacaoPlaca = `O veículo ostentava placa ${placaVal || 'irregular'} confeccionada de forma totalmente artesanal e rudimentar, sem película retrorrefletiva, selo ou padrão regulamentar exigido pelos órgãos de trânsito (CONTRAN/SENATRAN), configurando falsificação material aparente.`;
+                } else if (placaVal && !/^(SEM|NAO|NÃO)/i.test(placaVal)) {
+                    textoConstatacaoPlaca = `O veículo ostentava a placa ${placaVal}. Em consulta aos sistemas policiais, verificou-se necessidade de confronto com os demais elementos identificadores.`;
+                } else {
+                    textoConstatacaoPlaca = `O veículo encontrava-se desprovido de placa de identificação veicular no momento da apreensão.`;
+                }
+
+                // 2. Constatação do Chassi / Motor:
+                let textoConstatacaoChassi = '';
+                if (temChassiRaspado) {
+                    textoConstatacaoChassi = `No tubo da coluna de direção / quadro do veículo, constatou-se intervenção mecânica violenta consistente em desbaste, lixamento e raspagem da superfície metálica original, com supressão total da numeração de chassi original.`;
+                } else if (temMecanica) {
+                    textoConstatacaoChassi = `Constataram-se sinais de intervenção mecânica e regravação com caracteres desalinhados e profundidade incompatível com o padrão original da montadora, indicando remarcação clandestina.`;
+                } else if (temMotorRoubo) {
+                    textoConstatacaoChassi = `A numeração do motor instalado no veículo aponta produto de crime ou divergência de registro em relação ao cadastro originário da montadora.`;
+                } else if (temOutro && outroTexto) {
+                    textoConstatacaoChassi = `Constatou-se a seguinte situação específica no veículo examinado: ${outroTexto}.`;
+                } else if (semAdul) {
+                    textoConstatacaoChassi = `Não foram detectados sinais evidentes de adulteração mecânica visíveis a olho nu, encontrando-se o bem preservado em seus sinais aparentes.`;
+                } else {
+                    textoConstatacaoChassi = `Foram observados indícios materiais de intervenção sobre os sinais identificadores originais do veículo.`;
+                }
+
+                if (temMotorRoubo && !temChassiRaspado) {
+                    textoConstatacaoChassi += ` Ademais, restou identificada irregularidade vinculada à numeração do bloco do motor.`;
+                } else if (temMotorRoubo && temChassiRaspado) {
+                    textoConstatacaoChassi += ` Além disso, restou identificada irregularidade/queixa incidente sobre a numeração do motor.`;
+                }
+
+                dados.constatacao_placa = textoConstatacaoPlaca;
+                dados.constatacao_chassi = textoConstatacaoChassi;
+
+                // Anexar fotos periciais base64 (01 a 08)
+                dados.foto1 = fotosBase64.foto1 || '';
+                dados.foto2 = fotosBase64.foto2 || '';
+                dados.foto3 = fotosBase64.foto3 || '';
+                dados.foto4 = fotosBase64.foto4 || '';
+                dados.foto5 = fotosBase64.foto5 || '';
+                dados.foto6 = fotosBase64.foto6 || '';
+                dados.foto7 = fotosBase64.foto7 || '';
+                dados.foto8 = fotosBase64.foto8 || '';
+                dados.legenda5 = ($('#legendaFoto5').val() || '').trim() || 'DETALHE ESPECÍFICO';
+                dados.legenda6 = ($('#legendaFoto6').val() || '').trim() || 'DETALHE ESPECÍFICO';
+                dados.legenda7 = ($('#legendaFoto7').val() || '').trim() || 'DETALHE ESPECÍFICO';
+                dados.legenda8 = ($('#legendaFoto8').val() || '').trim() || 'DETALHE ESPECÍFICO';
+
+                // Respostas aos Quesitos Periciais (podem ter sido personalizadas ou calculadas)
+                dados.resposta_quesito1 = ($('#inputQuesito1').val() || '').trim();
+                dados.resposta_quesito2 = ($('#inputQuesito2').val() || '').trim();
+                dados.resposta_quesito3 = ($('#inputQuesito3').val() || '').trim();
+            }
+
+            $('#modalAlienacaoAntecipada').modal('hide');
+            this._continuarImpressaoDocumentoInicio(dados, documentoSelecionado);
+        });
+
+        $('#modalAlienacaoAntecipada').modal('show');
+    },
+
     _continuarImpressaoDocumentoInicio: function(dados, documentoSelecionado) {
         const rota = rotasImpressaoInicio[documentoSelecionado];
+        console.log('🚀 [_continuarImpressaoDocumentoInicio]', documentoSelecionado, '=>', rota);
+
+        if (!rota) {
+            this.mostrarErro('Rota não encontrada para o documento: ' + documentoSelecionado);
+            return;
+        }
 
         // ✅ LÓGICA HÍBRIDA: SE NÃO TIVER '--DADOS--', USA POST (EVITA ERRO 403 URI TOO LONG)
         if (!rota.includes('--DADOS--')) {
@@ -4381,7 +4965,9 @@ window.OcorrenciasApp = {
 
             document.body.appendChild(form);
             form.submit();
-            document.body.removeChild(form);
+            setTimeout(() => {
+                try { document.body.removeChild(form); } catch(e){}
+            }, 500);
             return;
         }
 
@@ -4625,24 +5211,42 @@ window.OcorrenciasApp = {
                             : 'Sistema';
                         tbody.append(`
                             <tr>
-                                <td>${item.BOE || ''}</td>
-                                <td>${item.boe_pm || '-'}</td>
-                                <td>${item.IP || ''}</td>
-                                <td class="text-center">${item.status || '-'}</td>
+                                <td class="ps-3">
+                                    <span class="fw-bold font-monospace text-dark d-inline-block px-2 py-1 rounded border bg-white shadow-sm" style="font-size: 0.95rem; letter-spacing: 0.5px;">
+                                        <i class="bi bi-file-earmark-text text-primary me-1"></i>${item.BOE || '-'}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="font-monospace text-secondary fw-semibold" style="font-size: 0.9rem;">
+                                        ${item.boe_pm || '-'}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-primary font-monospace" style="font-size: 0.95rem;">
+                                        ${item.IP || '-'}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-secondary-subtle text-dark border px-2 py-1" style="font-size: 0.8rem;">
+                                        ${item.status || '-'}
+                                    </span>
+                                </td>
                                 <td class="text-center">
                                     ${item.prioridade ?
                                 `<span class="badge ${item.prioridade.includes('ALTA') ? 'bg-danger' :
                                     item.prioridade.includes('MEDIA') ? 'bg-warning text-dark' :
-                                        item.prioridade.includes('BAIXA') ? 'bg-success' : 'bg-secondary'}">
+                                        item.prioridade.includes('BAIXA') ? 'bg-success' : 'bg-secondary'} px-2 py-1" style="font-size: 0.8rem;">
                                       ${item.prioridade}</span>`
                                 : '-'}
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge bg-secondary"><i class="bi bi-person-fill"></i> ${dono}</span>
+                                    <span class="badge bg-light text-dark border px-2 py-1" style="font-size: 0.8rem;">
+                                        <i class="bi bi-person-fill text-primary me-1"></i>${dono}
+                                    </span>
                                 </td>
-                                <td class="text-center">
-                                    <button type="button" class="btn btn-sm btn-success btn-selecionar" data-id="${item.id}">
-                                        Selecionar
+                                <td class="text-center pe-3">
+                                    <button type="button" class="btn btn-sm btn-primary btn-selecionar py-1 px-3 fw-bold shadow-sm" data-id="${item.id}" style="font-size: 0.82rem;">
+                                        <i class="bi bi-folder2-open me-1"></i> Abrir
                                     </button>
                                 </td>
                             </tr>
@@ -5584,14 +6188,16 @@ $(document).ready(function () {
             return;
         }
 
-        // 1. Mostrar estado de carregamento
+        // 1. Mostrar estado de carregamento e atualizar cabeçalho do modal
+        $('#promptModalNomePessoa').text(nome);
+        $('#promptModalPapelPessoa').text(papel);
         $('#selectTipoPrompt').html('<option value="">Carregando prompts...</option>').prop('disabled', true);
-        $('#textareaPromptGerado').val('Aguarde, gerando prompt com a Inteligência do SisDP...');
+        $('#textareaPromptGerado').val('Aguarde, analisando acervo e gerando prompt...');
         $('#badgeTipoCrimePrompt').text('Analisando...');
         $('#avisoHistoricoFaltando').hide();
         $('#btnCopiarPrompt').prop('disabled', true);
 
-        // Armazena dados atuais pra requisições de change
+        // Armazena dados atuais pra requisições de change/regeneration
         $('#modalPromptGenerator').data('current-boe', numeroBo)
                                  .data('current-nome', nome)
                                  .data('current-papel', papel);
@@ -5602,23 +6208,77 @@ $(document).ready(function () {
         gerarPromptApi(numeroBo, nome, papel, null);
     });
 
-    // Quando o usuário muda o tipo de prompt no seletor
-    $(document).on('change', '#selectTipoPrompt', function() {
-        let tipoSelecionado = $(this).val();
-        if(!tipoSelecionado) return;
+    // Quando o usuário alterna fontes de informação ou tipo de prompt
+    $(document).on('change', '#selectTipoPrompt, #chkPromptIncluirBoe, .chk-oitiva-fonte', function() {
+        dispararRegeracaoPrompt();
+    });
 
+    // Marcar / Desmarcar todas as oitivas
+    $(document).on('click', '#btnPromptMarcarTodasOitivas', function() {
+        const checkboxes = $('.chk-oitiva-fonte');
+        if (checkboxes.length === 0) return;
+        const algumDesmarcado = checkboxes.filter(':not(:checked)').length > 0;
+        checkboxes.prop('checked', algumDesmarcado);
+        dispararRegeracaoPrompt();
+    });
+
+    // Botão de Regerar Manual
+    $(document).on('click', '#btnAtualizarPromptManual', function() {
+        dispararRegeracaoPrompt();
+    });
+
+    function dispararRegeracaoPrompt() {
         let boe = $('#modalPromptGenerator').data('current-boe');
         let nome = $('#modalPromptGenerator').data('current-nome');
         let papel = $('#modalPromptGenerator').data('current-papel');
+        let tipoSelecionado = $('#selectTipoPrompt').val();
 
-        $('#textareaPromptGerado').val('Atualizando prompt...');
+        $('#textareaPromptGerado').val('Atualizando prompt com as fontes selecionadas...');
         $('#btnCopiarPrompt').prop('disabled', true);
-        
+
         gerarPromptApi(boe, nome, papel, tipoSelecionado);
-    });
+    }
 
     // Função para chamar o endpoint
     function gerarPromptApi(boe, nome, papel, tipoPrompt) {
+        const incluirBoe = $('#chkPromptIncluirBoe').is(':checked');
+        const oitivasSelecionadas = [];
+        $('.chk-oitiva-fonte:checked').each(function() {
+            oitivasSelecionadas.push($(this).val());
+        });
+
+        // 🎯 Coletar oitivas já preenchidas localmente no formulário (caso ainda não salvas no BD)
+        const oitivasLocais = [];
+        if (typeof OcorrenciasApp !== 'undefined' && OcorrenciasApp.envolvidos && OcorrenciasApp.vinculos) {
+            ['condutores', 'vitimas', 'autores', 'testemunhas', 'outros'].forEach(tipoArr => {
+                const nomes = OcorrenciasApp.envolvidos[tipoArr] || [];
+                const vincs = OcorrenciasApp.vinculos[tipoArr] || [];
+                nomes.forEach((nomeEnv, idx) => {
+                    const v = vincs[idx];
+                    const pId = v ? (v.pessoa_id || 0) : 0;
+                    const pPapelMap = { 'condutores': 'CONDUTOR', 'vitimas': 'VITIMA', 'autores': 'AUTOR', 'testemunhas': 'TESTEMUNHA', 'outros': 'OUTRO' };
+                    const pPapel = pPapelMap[tipoArr] || 'ENVOLVIDO';
+                    const chave = `${pId}_${pPapel}`;
+
+                    // Verificar se tem texto no editor/cache local
+                    let textoOitivaLocal = '';
+                    if (v && v.detalhes && v.detalhes.interrogatorio) {
+                        textoOitivaLocal = v.detalhes.interrogatorio;
+                    }
+                    
+                    if (v && (v.tem_oitiva || textoOitivaLocal)) {
+                        oitivasLocais.push({
+                            chave: chave,
+                            pessoa_id: pId,
+                            nome: nomeEnv,
+                            papel: pPapel,
+                            texto: textoOitivaLocal
+                        });
+                    }
+                });
+            });
+        }
+
         $.ajax({
             url: '/prompt/gerar',
             method: 'POST',
@@ -5627,7 +6287,10 @@ $(document).ready(function () {
                 boe: boe,
                 nome: nome,
                 papel: papel,
-                tipo_prompt: tipoPrompt
+                tipo_prompt: tipoPrompt,
+                incluir_boe: incluirBoe ? 1 : 0,
+                oitivas_ids: oitivasSelecionadas,
+                oitivas_locais: JSON.stringify(oitivasLocais)
             },
             success: function(resp) {
                 if(resp.success) {
@@ -5645,15 +6308,36 @@ $(document).ready(function () {
                     if(resp.is_pm) badges += '<span class="badge bg-primary me-1">POLICIAL MILITAR</span>';
                     $('#badgeTipoCrimePrompt').html(badges);
 
-                    // Povoar o seletor apenas se for a primeira carga ou não tinha sido preenchido
-                    if(!tipoPrompt || $('#selectTipoPrompt option').length <= 1) {
-                        let options = '';
-                        resp.templates_disponiveis.forEach(t => {
-                            let selected = (t.id === resp.tipo_usado) ? 'selected' : '';
-                            options += `<option value="${t.id}" ${selected}>${t.titulo} - ${t.descricao}</option>`;
-                        });
-                        $('#selectTipoPrompt').html(options).prop('disabled', false);
+                    // Atualizar lista visual de oitivas disponíveis (se retornada pelo servidor)
+                    if (resp.oitivas_disponiveis && Array.isArray(resp.oitivas_disponiveis)) {
+                        let htmlOitivas = '';
+                        if (resp.oitivas_disponiveis.length === 0) {
+                            htmlOitivas = '<small class="text-muted"><i class="bi bi-info-circle me-1"></i>Nenhuma oitiva gravada neste procedimento ainda.</small>';
+                        } else {
+                            resp.oitivas_disponiveis.forEach(o => {
+                                const chave = o.chave;
+                                const jáEstavaMarcado = !$('#containerOitivasDisponiveis').find('.chk-oitiva-fonte').length || $(`#chk_oitiva_${chave}`).is(':checked');
+                                const checkedAttr = (jáEstavaMarcado !== false) ? 'checked' : '';
+                                htmlOitivas += `
+                                    <div class="form-check form-check-inline mb-1 me-3">
+                                        <input class="form-check-input chk-oitiva-fonte" type="checkbox" id="chk_oitiva_${chave}" value="${chave}" ${checkedAttr}>
+                                        <label class="form-check-label small fw-semibold" for="chk_oitiva_${chave}">
+                                            🟢 <strong>${o.nome}</strong> (${o.papel})
+                                        </label>
+                                    </div>
+                                `;
+                            });
+                        }
+                        $('#containerOitivasDisponiveis').html(htmlOitivas);
                     }
+
+                    // Povoar o seletor apenas se for a primeira carga ou se mudou o tipo
+                    let options = '';
+                    resp.templates_disponiveis.forEach(t => {
+                        let selected = (t.id === resp.tipo_usado) ? 'selected' : '';
+                        options += `<option value="${t.id}" ${selected}>${t.titulo}</option>`;
+                    });
+                    $('#selectTipoPrompt').html(options).prop('disabled', false);
                 } else {
                     $('#textareaPromptGerado').val("Erro retornado: " + resp.message);
                 }

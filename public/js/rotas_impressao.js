@@ -50,7 +50,10 @@ var rotasImpressaoInicio = {
     'CAPA DE BOC (FLAGRANTE / PORTARIA)': '/capa-boc',
     'CAPA DE TCO (FLAGRANTE / PORTARIA)': '/capa-tco',
     'ORDEM DE SERVICO - INTIMACAO': '/ordem-servico-intimacao',
-    'OFICIO DE REMESSA DE PROCEDIMENTO': '/oficio-remessa'
+    'OFICIO DE REMESSA DE PROCEDIMENTO': '/oficio-remessa',
+    'ALIENACAO ANTECIPADA': '/alienacao-antecipada',
+    'AUTO DE CONSTATACAO PRELIMINAR DE VEICULO': '/auto-constatacao-veicular',
+    'PARTE DE SERVICO - ADULTERACAO VEICULAR': '/parte-servico-adulteracao'
 };
 
 // ROTAS PARA A ABA CONDUTOR (APFD)
@@ -139,7 +142,7 @@ var rotasImpressaoOutro = {
 // ROTAS PARA A ABA AUTOR1 (APFD)
 var rotasImpressaoAutor1 = {
     'TERMO DE INTERROGATORIO': "/interrogatorio/--DADOS--",
-    'INTERROGATORIO - APFD': "/interrogatorio-autor1apfd/--DADOS--",
+    'INTERROGATORIO - APFD': "/interrogatorio/--DADOS--",
     'AAFAI - AUTOR': "/aafai-autor1/--DADOS--",
     'APFD - AUTOR': "/apfd-autor1/--DADOS--",
     'APFD - AUTOR COM FIANÇA': "/apfd-autor1-com-fianca/--DADOS--",

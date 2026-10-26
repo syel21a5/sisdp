@@ -26,6 +26,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/pessoas/store', [PessoaController::class, 'store']); // Rota para salvar nova pessoa
 
     Route::post('/apfd/importar-boe-texto', 'App\Http\Controllers\InicioController@importarBoeTexto'); // Rota para importar texto do BOE
+    Route::post('/infopol/buscar-numero', [App\Http\Controllers\InfopolController::class, 'buscarPorNumero'])->name('infopol.buscarPorNumero');
 
     // ✅ GERADOR DE PROMPTS PARA DEPOIMENTOS
     Route::post('/prompt/gerar', [PromptGeneratorController::class, 'gerarPrompt'])->name('prompt.gerar');
@@ -78,6 +79,7 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('inicio')->group(function () {
         Route::get('/pesquisar', [InicioController::class, 'pesquisar'])->name('inicio.pesquisar');
         Route::get('/buscar-pendencias', [InicioController::class, 'buscarPendencias'])->name('inicio.buscarPendencias');
+        Route::get('/buscar-por-boe/{boe}', [InicioController::class, 'buscarPorBoe'])->name('inicio.buscarPorBoe')->where('boe', '.*');
         Route::get('/buscar/{id}', [InicioController::class, 'buscar'])->name('inicio.buscar');
         Route::post('/salvar', [InicioController::class, 'salvar'])->name('inicio.salvar');
         Route::put('/atualizar/{id}', [InicioController::class, 'atualizar'])->name('inicio.atualizar');

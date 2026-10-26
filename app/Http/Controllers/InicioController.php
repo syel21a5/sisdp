@@ -106,6 +106,25 @@ class InicioController extends Controller
         ]);
     }
 
+    public function buscarPorBoe($boe)
+    {
+        $boeLimpo = trim($boe);
+        $registro = DB::table('cadprincipal')
+            ->where('BOE', $boeLimpo)
+            ->orWhere('BOE', 'LIKE', "%{$boeLimpo}%")
+            ->orderBy('id', 'desc')
+            ->first();
+
+        if (!$registro) {
+            return response()->json([
+                'success' => false,
+                'message' => "Nenhum procedimento encontrado com o BOE: {$boeLimpo}"
+            ], 404);
+        }
+
+        return $this->buscar($registro->id);
+    }
+
     public function buscar($id)
     {
         $registro = DB::table('cadprincipal')->where('id', $id)->first();
@@ -179,7 +198,7 @@ class InicioController extends Controller
             'escr_resp' => 'nullable|string|max:100',
             'data_fato' => 'nullable|date',
             'data_instauracao' => 'nullable|date',
-            'hora_fato' => 'nullable|date_format:H:i',
+            'hora_fato' => 'nullable|date_format:H:i,H:i:s',
             'end_fato' => 'nullable|string|max:200',
             'meios_empregados' => 'nullable|string',
             'motivacao' => 'nullable|string',
@@ -300,7 +319,7 @@ class InicioController extends Controller
             'escr_resp' => 'nullable|string|max:100',
             'data_fato' => 'nullable|date',
             'data_instauracao' => 'nullable|date',
-            'hora_fato' => 'nullable|date_format:H:i',
+            'hora_fato' => 'nullable|date_format:H:i,H:i:s',
             'end_fato' => 'nullable|string|max:200',
             'meios_empregados' => 'nullable|string',
             'motivacao' => 'nullable|string',

@@ -44,6 +44,11 @@ return [
         'default' => env('AI_PROVIDER', 'deepseek'),
         
         'providers' => [
+            '9router' => [
+                'api_key' => env('ROUTER_API_KEY'),
+                'base_url' => env('ROUTER_BASE_URL', 'http://127.0.0.1:20128/v1/chat/completions'),
+                'model' => env('ROUTER_MODEL', 'vps1-combo-001'),
+            ],
             'deepseek' => [
                 'api_key' => env('DEEPSEEK_API_KEY'),
                 'base_url' => 'https://api.deepseek.com/chat/completions',

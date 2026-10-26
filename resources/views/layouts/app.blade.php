@@ -26,39 +26,65 @@
     @stack('styles')
 
     <style>
-        .navbar-brand {
-            font-weight: 600;
+        .navbar-custom {
+            background-color: #0f172a !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.65rem 0;
         }
-        .nav-link {
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #ffffff !important;
+            letter-spacing: -0.3px;
+        }
+        .navbar-brand i {
+            color: #3b82f6;
+        }
+        .nav-link-custom {
+            font-weight: 500;
+            color: #94a3b8 !important;
+            padding: 0.45rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.15s ease-in-out;
+            font-size: 0.95rem;
+        }
+        .nav-link-custom:hover {
+            color: #ffffff !important;
+            background-color: rgba(255, 255, 255, 0.06);
+        }
+        .nav-user-badge {
+            color: #94a3b8;
+            font-size: 0.85rem;
             font-weight: 500;
         }
-        .btn-link.nav-link {
-            padding: 0.5rem 0;
-            margin: 0;
-            border: none;
-            background: none;
-            color: rgba(255, 255, 255, 0.75) !important;
+        .btn-logout {
+            border: 1px solid #ef4444;
+            color: #f87171 !important;
+            background: transparent;
+            padding: 0.35rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.15s ease-in-out;
         }
-        .btn-link.nav-link:hover {
-            color: white !important;
-            text-decoration: none;
+        .btn-logout:hover {
+            background: #ef4444;
+            color: #ffffff !important;
         }
     </style>
 </head>
 
 <body>
 
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-4 shadow-sm">
 
-        <div class="container-fluid">
+        <div class="container" style="max-width: 1260px;">
 
-            <a class="navbar-brand" href="{{ url('/wf-geral') }}">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url('/wf-geral') }}">
 
-                <i class="bi bi-shield-lock"></i> SisDP
+                <i class="bi bi-shield-lock-fill"></i> SisDP
 
             </a>
-
-
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
 
@@ -66,97 +92,66 @@
 
             </button>
 
-
-
             <div class="collapse navbar-collapse" id="navbarNav">
 
-                <ul class="navbar-nav ms-auto">
+                <!-- Menu ao lado do SisDP -->
+                <ul class="navbar-nav me-auto align-items-center gap-1 ms-3">
 
                     <li class="nav-item">
 
-                        <a class="nav-link" href="{{ url('/wf-geral') }}">
+                        <a class="nav-link nav-link-custom" href="{{ url('/wf-geral') }}">
 
-                            <i class="bi bi-house"></i> Início
+                            <i class="bi bi-house me-1"></i> Início
 
                         </a>
 
                     </li>
 
-
-
-                    <!-- Mostrar link de Usuários apenas para administradores -->
-
+                    <!-- Mostrar links apenas para administradores -->
                     @auth
 
                         @if(Auth::user()->nivel_acesso === 'administrador')
 
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ route('usuarios.index') }}">
-                                    <i class="bi bi-people"></i> Usuários
+                                <a class="nav-link nav-link-custom" href="{{ route('usuarios.index') }}">
+                                    <i class="bi bi-people me-1"></i> Usuários
                                 </a>
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ route('administrativo.auditoria') }}">
-                                    <i class="bi bi-list-ul"></i> Auditoria
+                                <a class="nav-link nav-link-custom" href="{{ route('administrativo.auditoria') }}">
+                                    <i class="bi bi-list-ul me-1"></i> Auditoria
                                 </a>
                             </li>
 
-                        @endif
-
-                        @php
-                            $appPerms = Auth::user()->permissions ?? [];
-                            $canAuditoriaChipsApp = isset($appPerms['auditoria_chips']) ? $appPerms['auditoria_chips'] : false;
-                            $canInfopol = isset($appPerms['infopol']) ? $appPerms['infopol'] : true;
-                        @endphp
-                        @if($canAuditoriaChipsApp || (Auth::user()->nivel_acesso === 'administrador'))
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ route('administrativo.auditoria_chips') }}" style="color: #f59e0b !important;" title="Relatório de Procedimentos Antigos sem Chips de Envolvidos">
-                                    <i class="bi bi-diagram-3"></i> Sem Chips
-                                </a>
-                            </li>
                         @endif
 
                     @endauth
 
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('consulta.pessoa.index') }}">
-                            <i class="bi bi-person-bounding-box"></i> Antecedentes
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('album-suspeitos.index') }}">
-                            <i class="bi bi-camera"></i> Álbum Suspeitos
-                        </a>
-                    </li>
-
-
-
-                    @if($canInfopol)
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('infopol.index') }}" target="_blank">
-                            <i class="bi bi-cloud-arrow-down"></i> Sincronização SDS
-                        </a>
-                    </li>
-                    @endif
-
-                    <li class="nav-item">
-
-                        <form action="{{ route('logout') }}" method="POST" class="d-inline">
-
-                            @csrf
-
-                            <button type="submit" class="btn btn-link nav-link">
-
-                                <i class="bi bi-box-arrow-right"></i> Sair
-
-                            </button>
-
-                        </form>
-
-                    </li>
-
                 </ul>
+
+                <!-- Ações Direita (Usuário + Sair) -->
+                <div class="d-flex align-items-center gap-3">
+
+                    @auth
+                        <span class="nav-user-badge d-none d-md-inline">
+                            <i class="bi bi-person-circle me-1 text-primary"></i> {{ Auth::user()->nome ?? Auth::user()->username }}
+                        </span>
+                    @endauth
+
+                    <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
+
+                        @csrf
+
+                        <button type="submit" class="btn btn-logout d-inline-flex align-items-center gap-1">
+
+                            <i class="bi bi-box-arrow-right"></i> Sair
+
+                        </button>
+
+                    </form>
+
+                </div>
 
             </div>
 

@@ -11,6 +11,8 @@ use App\Http\Controllers\Documentos\CertidaoAssinaturas\GerarPdf_AssinaturasComp
 use App\Http\Controllers\Documentos\CertidaoAssinaturas\GerarPdf_AssinaturasIndividual;
 use App\Http\Controllers\Documentos\PecasController\GerarPdf_DespachoDinamico_Controller;
 use App\Http\Controllers\NumOficioController;
+use App\Http\Controllers\Documentos\PecasController\GerarPdfAlienacaoAntecipadaController;
+use App\Http\Controllers\Documentos\PecasController\GerarPdfAutoConstatacaoVeicularController;
 
 Route::middleware(['auth', 'permission:pecas'])->group(function () {
 
@@ -55,6 +57,10 @@ Route::middleware(['auth', 'permission:pecas'])->group(function () {
     Route::post('/termo-de-apreensao', [GerarPdfApreensaoController::class, 'gerarPdfApreensao'])->name('termo.apreensao.pdf');
     Route::post('/termo-de-liberacao-infrator', [GerarPdf_LiberacaoInfratorController::class, 'gerarPdfLiberacaoInfrator'])->name('termo.liberacao.infrator.pdf');
     Route::post('/despacho-de-conclusao-', [GerarPdf_DespachoDinamico_Controller::class, 'gerarPdfDespachoConclusao'])->name('despacho.conclusao.pdf');
+    Route::post('/alienacao-antecipada-pdf', [GerarPdfAlienacaoAntecipadaController::class, 'gerarPdfAlienacaoAntecipada'])->name('alienacao.antecipada.pdf');
+    Route::post('/auto-constatacao-veicular-pdf', [GerarPdfAutoConstatacaoVeicularController::class, 'gerarPdfAutoConstatacao'])->name('auto.constatacao.veicular.pdf');
+    Route::post('/parte-servico-adulteracao-pdf', [App\Http\Controllers\Documentos\PecasController\GerarPdfParteServicoAdulteracaoController::class, 'gerarPdfParteServicoAdulteracao'])->name('parte.servico.adulteracao.pdf');
+    Route::post('/parte-servico-adulteracao-docx', [App\Http\Controllers\Documentos\PecasController\GerarPdfParteServicoAdulteracaoController::class, 'gerarDocxParteServicoAdulteracao'])->name('parte.servico.adulteracao.docx');
 
     // 🔽 ROTA POST DO PDF (CERTIDÃO DE ASSINATURAS)
     Route::post('/certidao-assinaturas-compartilhadas', [GerarPdf_AssinaturasCompartilhadas::class, 'gerarPdfAssinaturasCompartilhadas'])->name('certidao.assinaturas.compartilhadas.pdf');
@@ -100,6 +106,36 @@ Route::middleware(['auth', 'permission:pecas'])->group(function () {
         return $processarPeca($dados, 'pecas.termo_liberacao_infrator');
     })->name('liberacao.infrator');
 
+    Route::match(['get', 'post'], '/alienacao-antecipada/{dados?}', function (\Illuminate\Http\Request $request, $dados = null) use ($processarPeca) {
+        if ($request->isMethod('post')) {
+            $dadosPost = $request->input('dados');
+            if (is_string($dadosPost)) {
+                $dadosArray = json_decode($dadosPost, true) ?: [];
+            } elseif (is_array($dadosPost)) {
+                $dadosArray = $dadosPost;
+            } else {
+                $dadosArray = [];
+            }
+            return view('pecas.alienacao_antecipada', compact('dadosArray'));
+        }
+        return $processarPeca($dados, 'pecas.alienacao_antecipada');
+    })->name('alienacao.antecipada');
+
+    Route::match(['get', 'post'], '/auto-constatacao-veicular/{dados?}', function (\Illuminate\Http\Request $request, $dados = null) use ($processarPeca) {
+        if ($request->isMethod('post')) {
+            $dadosPost = $request->input('dados');
+            if (is_string($dadosPost)) {
+                $dadosArray = json_decode($dadosPost, true) ?: [];
+            } elseif (is_array($dadosPost)) {
+                $dadosArray = $dadosPost;
+            } else {
+                $dadosArray = [];
+            }
+            return view('pecas.auto_constatacao_veicular', compact('dadosArray'));
+        }
+        return $processarPeca($dados, 'pecas.auto_constatacao_veicular');
+    })->name('auto.constatacao.veicular');
+
     Route::get('/despacho-conclusao/{dados?}', function ($dados = null) use ($processarPeca) {
         return $processarPeca($dados, 'pecas.despachoconclusao');
     })->where('dados', '.*')->name('despacho.conclusao');
@@ -133,6 +169,24 @@ Route::middleware(['auth', 'permission:pecas'])->group(function () {
         \Illuminate\Support\Facades\Cache::put($key, $dadosArray, 3600);
         return redirect()->to('/despacho-conclusao/' . $key);
     })->name('despacho.conclusao.view.post');
+
+    // ✅ ROTA PARA PARTE DE SERVIÇO - ADULTERAÇÃO VEICULAR
+    Route::match(['get', 'post'], '/parte-servico-adulteracao/{dados?}', function (Illuminate\Http\Request $request, $dados = null) {
+        $dadosArray = [];
+
+        if ($request->isMethod('post') && $request->has('dados')) {
+            $raw = $request->input('dados');
+            $dadosArray = is_array($raw) ? $raw : json_decode($raw, true);
+        } elseif ($dados) {
+            $dadosArray = json_decode(base64_decode($dados), true);
+        }
+
+        if (!$dadosArray) {
+            $dadosArray = [];
+        }
+
+        return view('pecas.parte_servico_adulteracao', compact('dadosArray'));
+    })->name('parte-servico-adulteracao');
 
 });
 

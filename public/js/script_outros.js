@@ -118,7 +118,7 @@ $(document).ready(function () {
     // === GRID DE PESQUISA DE OUTRO ===
     function carregarGridOutro(filtro, termo) {
         if (!termo) {
-            $('#tabelaResultadosOutro tbody').html('<tr><td colspan="5" class="text-center">Digite um termo para pesquisa</td></tr>');
+            $('#tabelaResultadosOutro tbody').html('<tr><td colspan="5" class="py-4 text-center text-muted"><i class="bi bi-search text-primary fs-5 d-block mb-1"></i><span style="font-size: 0.85rem;">Digite um termo acima e clique em <strong>Pesquisar</strong> para consultar a base de cadastros.</span></td></tr>');
             return;
         }
 
@@ -133,25 +133,30 @@ $(document).ready(function () {
                 const tbody = $('#tabelaResultadosOutro tbody').empty();
                 if (response.data && response.data.length > 0) {
                     response.data.forEach(function (item) {
-                        const nasc = item.Nascimento ? item.Nascimento.split('-').reverse().join('/') : '';
+                        const nasc = item.Nascimento ? item.Nascimento.split('-').reverse().join('/') : '<span class="text-muted small">-</span>';
+                        const cpfHtml = item.CPF ? `<span class="badge-cpf">${item.CPF}</span>` : '<span class="text-muted small">-</span>';
                         const row = `
                             <tr>
-                                <td>${item.Nome || ''}</td>
-                                <td>${item.Mae || ''}</td>
-                                <td>${nasc}</td>
-                                <td>${item.CPF || ''}</td>
-                                <td><button type="button" class="btn btn-sm btn-success btn-selecionar-outro" data-id="${item.IdCad}">Selecionar</button></td>
+                                <td><div class="fw-bold text-dark" style="font-size: 0.85rem;">${item.Nome || ''}</div></td>
+                                <td><span class="text-secondary" style="font-size: 0.82rem;">${item.Mae || '<span class="text-muted small">-</span>'}</span></td>
+                                <td><span class="font-monospace text-secondary" style="font-size: 0.82rem;">${nasc}</span></td>
+                                <td>${cpfHtml}</td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-primary btn-selecionar-outro px-2 py-1 shadow-xs fw-semibold" data-id="${item.IdCad}" title="Selecionar e preencher este cadastro">
+                                        <i class="bi bi-check2-circle me-1"></i> Selecionar
+                                    </button>
+                                </td>
                             </tr>
                         `;
                         tbody.append(row);
                     });
                 } else {
-                    tbody.append('<tr><td colspan="5" class="text-center">Nenhum "outro" encontrado.</td></tr>');
+                    tbody.append('<tr><td colspan="5" class="py-4 text-center text-muted"><i class="bi bi-exclamation-circle text-warning fs-5 d-block mb-1"></i><span style="font-size: 0.85rem;">Nenhum cadastro localizado com o termo informado.</span></td></tr>');
                 }
             },
             error: function (xhr) {
                 const erro = xhr.responseJSON?.message || 'Erro na pesquisa';
-                $('#tabelaResultadosOutro tbody').html('<tr><td colspan="5" class="text-center">' + erro + '</td></tr>');
+                $('#tabelaResultadosOutro tbody').html('<tr><td colspan="5" class="py-4 text-center text-danger"><i class="bi bi-x-circle fs-5 d-block mb-1"></i><span style="font-size: 0.85rem;">' + erro + '</span></td></tr>');
                 console.error('Erro na pesquisa:', xhr);
             }
         });
@@ -311,8 +316,8 @@ $(document).ready(function () {
 
                     // Atualizar grid
                     const nome = ($('#inputNomeOutro').val() || 'N/A').trim();
-                    const alcunha = ($('#inputAlcunhaOutro').val() || 'N/A').trim();
-                    const rg = ($('#inputRGOutro').val() || 'N/A').trim();
+                    const mae = ($('#inputMaeOutro').val() || '').trim();
+                    const nasc = ($('#inputDataNascimentoOutro').val() || '').trim();
                     const cpfFormatado = ($('#inputCPFOutro').val() || 'N/A').trim();
                     const id = currentOutroId;
                     const $tbody = $('#tabelaResultadosOutro tbody');
@@ -326,10 +331,10 @@ $(document).ready(function () {
                         const $novaLinha = $(`
                             <tr class="table-success">
                                 <td>${nome}</td>
-                                <td>${alcunha}</td>
-                                <td>${rg}</td>
+                                <td>${mae}</td>
+                                <td>${nasc}</td>
                                 <td>${cpfFormatado}</td>
-                                <td><button type="button" class="btn btn-sm btn-success btn-selecionar-outro" data-id="${id}">Selecionar</button></td>
+                                <td class="text-center"><button type="button" class="btn btn-sm btn-success btn-selecionar-outro" data-id="${id}">Selecionar</button></td>
                             </tr>
                         `);
 
@@ -341,8 +346,8 @@ $(document).ready(function () {
                         if ($btn.length) {
                             const $tr = $btn.closest('tr');
                             $tr.find('td').eq(0).text(nome);
-                            $tr.find('td').eq(1).text(alcunha);
-                            $tr.find('td').eq(2).text(rg);
+                            $tr.find('td').eq(1).text(mae);
+                            $tr.find('td').eq(2).text(nasc);
                             $tr.find('td').eq(3).text(cpfFormatado);
                             $tr.addClass('table-success');
                             setTimeout(() => $tr.removeClass('table-success'), 2000);
@@ -354,10 +359,10 @@ $(document).ready(function () {
                             const $novaLinha = $(`
                                 <tr class="table-success">
                                     <td>${nome}</td>
-                                    <td>${alcunha}</td>
-                                    <td>${rg}</td>
+                                    <td>${mae}</td>
+                                    <td>${nasc}</td>
                                     <td>${cpfFormatado}</td>
-                                    <td><button type="button" class="btn btn-sm btn-success btn-selecionar-outro" data-id="${id}">Selecionar</button></td>
+                                    <td class="text-center"><button type="button" class="btn btn-sm btn-success btn-selecionar-outro" data-id="${id}">Selecionar</button></td>
                                 </tr>
                             `);
                             $tbody.prepend($novaLinha);
@@ -421,6 +426,30 @@ $(document).ready(function () {
         console.log('✏️ EDITANDO OUTRO ID:', outroId);
         currentOutroId = outroId;
         enviarFormularioOutro(rotas.outro.atualizar + '/' + outroId, 'PUT');
+    });
+
+    // === ATALHO DIRETO: INTIMAR ESTE ENVOLVIDO ===
+    $('#btnIntimarOutro').click(function () {
+        const nome = $('#inputNomeOutro').val()?.trim();
+        if (!nome) {
+            mostrarErro('Preencha ou selecione um envolvido antes de intimar!');
+            return;
+        }
+
+        const telefone = $('#inputTelefoneOutro').val()?.trim() || '';
+        const endereco = $('#inputEnderecoOutro').val()?.trim() || '';
+        const boe = $('#inputBOE').val()?.trim() || '';
+        const condicao = 'DECLARANTE';
+
+        const params = new URLSearchParams({
+            nome: nome,
+            telefone: telefone,
+            endereco: endereco,
+            boe: boe,
+            condicao: condicao
+        });
+
+        window.open('/intimacao?' + params.toString(), '_blank');
     });
 
     // === CRUD: EXCLUIR ===

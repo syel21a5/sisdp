@@ -18,8 +18,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <!-- Seu CSS personalizado -->
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/dark_mode.css') }}?v={{ time() }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ time() }}_typographyRefinedV3Soft">
 
     <!-- Flatpickr para seletores de data/hora -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -55,137 +54,7 @@
 
 <body>
     <!-- Menu Lateral -->
-    <div class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <h5><i class="bi bi-menu-button-wide"></i> Menu do Sistema</h5>
-            @php
-                // Verifica permissões do usuário
-                $userPermissions = Auth::user()->permissions ?? [];
-                $hasMenuAccess = isset($userPermissions['menu_lateral']) ? $userPermissions['menu_lateral'] : true;
-                $canApreensao = isset($userPermissions['apreensao']) ? $userPermissions['apreensao'] : true;
-                $canAdministrativo = isset($userPermissions['administrativo']) ? $userPermissions['administrativo'] : true;
-                $canCelular = isset($userPermissions['celular']) ? $userPermissions['celular'] : true;
-                $canVeiculo = isset($userPermissions['veiculo']) ? $userPermissions['veiculo'] : true;
-                $canIntimacao = isset($userPermissions['intimacao']) ? $userPermissions['intimacao'] : true;
-                $canApreensaoOutros = isset($userPermissions['apreensao_outros']) ? $userPermissions['apreensao_outros'] : true;
-                $canApfd = isset($userPermissions['apfd']) ? $userPermissions['apfd'] : true;
-                $canAuditoriaChips = isset($userPermissions['auditoria_chips']) ? $userPermissions['auditoria_chips'] : false;
-                $canInfopol = isset($userPermissions['infopol']) ? $userPermissions['infopol'] : true;
-                $canRelatorios = isset($userPermissions['relatorios']) ? $userPermissions['relatorios'] : true;
-            @endphp
-            @if(!$hasMenuAccess)
-                <!-- <span class="access-indicator">Acesso Restrito</span> -->
-            @endif
-        </div>
-
-        <ul class="sidebar-menu">
-            <li>
-                <a href="{{ route('geral') }}">
-                    <i class="bi bi-house-door-fill"></i> Home
-                </a>
-            </li>
-
-            <!-- NOVO ITEM: Módulo APFD -->
-            @if($hasMenuAccess && $canApfd)
-                <li class="{{ !$hasMenuAccess ? 'menu-disabled' : '' }}">
-                    <a href="{{ route('inicio') }}"
-                        class="{{ !$hasMenuAccess ? 'permission-tooltip' : '' }}">
-                        <i class="bi bi-file-earmark-text"></i> Módulo APFD | IP
-                    </a>
-                </li>
-            @endif
-
-            @if($hasMenuAccess && $canAdministrativo)
-                <li>
-                    <a href="{{ route('administrativo.index') }}" target="_blank">
-                        <i class="bi bi-archive"></i> Administrativo
-                    </a>
-                </li>
-            @endif
-
-            @if($hasMenuAccess && $canApreensao && ($canCelular || $canVeiculo))
-                <li>
-                    <div class="sidebar-group-card">
-                        <button class="menu-toggle" type="button" onclick="toggleSubmenu('apreensao-submenu')">
-                            <span><i class="bi bi-bag-check"></i>Apreensão</span>
-                            <i class="bi bi-chevron-down"></i>
-                        </button>
-                        <ul class="sidebar-submenu" id="apreensao-submenu">
-                            @if($canCelular)
-                                <li><a href="{{ route('celular') }}" target="_blank"><i class="bi bi-phone"></i>Celulares</a>
-                                </li>
-                            @endif
-                            @if($canVeiculo)
-                                <li><a href="{{ route('veiculo') }}" target="_blank"><i
-                                            class="bi bi-car-front"></i>Veículos</a></li>
-                            @endif
-                            @if($canApreensaoOutros)
-                                <li><a href="#"><i class="bi bi-box-seam"></i>Outros Itens</a></li>
-                            @endif
-                        </ul>
-                    </div>
-                </li>
-            @endif
-            @if($hasMenuAccess && $canIntimacao)
-                <li>
-                    <a href="{{ route('intimacao.index') }}" target="_blank">
-                        <i class="bi bi-envelope-paper"></i>Intimação
-                    </a>
-                </li>
-            @endif
-            <!-- NOVO MENU RELATÓRIOS (Dropdown) -->
-            @if($hasMenuAccess && $canRelatorios)
-            <li class="nav-item">
-                <a class="nav-link collapsed" href="#submenuRelatorios" data-bs-toggle="collapse" 
-                   aria-expanded="false" role="button">
-                    <i class="bi bi-file-earmark-bar-graph-fill"></i>Relatórios
-                    <i class="bi bi-chevron-down ms-auto" style="font-size: 0.8rem;"></i>
-                </a>
-                <div class="collapse" id="submenuRelatorios">
-                    <ul class="nav flex-column ms-3">
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ url('/relatorios/procedimentos') }}">
-                                <i class="bi bi-list-check"></i>Procedimentos
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('consulta.pessoa.index') }}">
-                                <i class="bi bi-person-bounding-box"></i>Antecedentes
-                            </a>
-                        </li>
-                        
-                        @if($canAuditoriaChips || (Auth::check() && Auth::user()->nivel_acesso === 'administrador'))
-                        <li class="nav-item">
-                            <a class="nav-link" href="{{ route('administrativo.auditoria_chips') }}" style="color: #f59e0b !important;">
-                                <i class="bi bi-diagram-3"></i>Auditoria Chips
-                            </a>
-                        </li>
-                        @endif
-                    </ul>
-                </div>
-            </li>
-
-            <!-- NOVO MENU SINCRONIZAÇÃO SDS -->
-            @if($canInfopol)
-            <li>
-                <a href="{{ route('infopol.index') }}" target="_blank" style="color: #0dcaf0;">
-                    <i class="bi bi-cloud-arrow-down"></i>Sincronização SDS
-                </a>
-            </li>
-            @endif
-            @endif
-
-            <!-- BOTÃO ASSISTENTE IA -->
-            <li class="mt-3 mb-2" style="padding: 0 15px;">
-                <button type="button" class="btn w-100" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCopilot" aria-controls="offcanvasCopilot" style="background-color: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); text-align: left; display: flex; align-items: center; padding: 12px 15px; border-radius: 8px; transition: all 0.3s ease;">
-                    <i class="bi bi-robot me-2" style="font-size: 1.2rem; color: #0dcaf0;"></i> 
-                    <span style="font-weight: 500;">Assistente IA</span>
-                </button>
-            </li>
-
-
-        </ul>
-    </div>
+    @include('components.sidebar')
 
     <!-- Botão para recolher/expandir menu em dispositivos móveis -->
     <button class="menu-collapse-btn" id="menuCollapseBtn">
@@ -242,17 +111,22 @@
 
             <div class="tab-content mt-3">
                 <div class="tab-pane fade show active" id="aba-inicio" role="tabpanel">
-                    <!-- SUB-ABAS -->
-                    <ul class="nav nav-tabs mt-3" id="subAbasInicio" role="tablist">
+                    <!-- SUB-ABAS MODERNAS COM ÍCONES -->
+                    <ul class="nav nav-tabs mt-3 fw-bold" id="subAbasInicio" role="tablist">
                         <li class="nav-item">
-                            <a class="nav-link active" data-bs-toggle="tab" href="#dados" role="tab">APFD | IP</a>
+                            <a class="nav-link active" data-bs-toggle="tab" href="#dados" role="tab">
+                                <i class="bi bi-folder2-open text-primary me-1"></i> APFD | IP
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" data-bs-toggle="tab" href="#aba-apreensao" role="tab">Apreensão</a>
+                            <a class="nav-link" data-bs-toggle="tab" href="#aba-apreensao" role="tab">
+                                <i class="bi bi-box-seam text-warning me-1"></i> Apreensão
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" data-bs-toggle="tab" href="#documentos" role="tab">Dados
-                                Complementares</a>
+                            <a class="nav-link" data-bs-toggle="tab" href="#documentos" role="tab">
+                                <i class="bi bi-card-checklist text-success me-1"></i> Dados Complementares
+                            </a>
                         </li>
                     </ul>
 
@@ -261,214 +135,300 @@
                         <div class="tab-pane fade show active" id="dados" role="tabpanel">
                             <form id="formInicio">
                                 @csrf
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-2 pe-1">
-                                        <input type="text" class="form-control" placeholder="DD/MM/AAAA" name="data"
-                                            id="inputData" maxlength="10">
-                                    </div>
-                                    <div class="col-md-4 ps-0 pe-1">
-                                        <input type="text" class="form-control" placeholder="Data Completa"
-                                            name="data_comp" id="inputDataComp">
-                                    </div>
-                                    <div class="col-md-6 ps-0">
-                                        <input type="text" class="form-control" placeholder="Data por Extenso"
-                                            name="data_ext" id="inputDataExt">
-                                    </div>
-                                </div>
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-4"><input type="text" class="form-control" placeholder="IP"
-                                            name="ip" id="inputIP"></div>
-                                    <div class="col-md-4">
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" placeholder="BOE" name="boe"
-                                                id="inputBOE">
-                                            <button class="btn btn-info" type="button" id="btnImportarBoe"
-                                                title="Importar dados do BOE"><i class="bi bi-upload"></i></button>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" placeholder="BOE PM"
-                                                name="boe_pm" id="inputBOEPM">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-6"><input type="text" class="form-control" placeholder="Delegado"
-                                            name="delegado" id="inputDelegado"></div>
-                                    <div class="col-md-6"><input type="text" class="form-control" placeholder="Escrivão"
-                                            name="escrivao" id="inputEscrivao"></div>
-                                </div>
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-6"><input type="text" class="form-control"
-                                            placeholder="Delegacia" name="delegacia" id="inputDelegacia"></div>
-                                    <div class="col-md-6"><input type="text" class="form-control" placeholder="Cidade"
-                                            name="cidade" id="inputCidade"></div>
-                                </div>
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-6"><input type="text" class="form-control"
-                                            placeholder="Policial 1" name="policial_1" id="inputPolicial1"></div>
-                                    <div class="col-md-6"><input type="text" class="form-control"
-                                            placeholder="Policial 2" name="policial_2" id="inputPolicial2"></div>
-                                </div>
 
-                                <!-- Botões e Pesquisa Rápida de Documentos -->
-                                <div class="button-group d-flex flex-wrap gap-2 mt-3 mb-3">
-                                    <button type="button" class="btn btn-sm btn-outline-primary btn-action" id="btnNovo"><i
-                                            class="bi bi-file-earmark-plus"></i> Novo</button>
-                                    <button type="button" class="btn btn-sm btn-success btn-action" id="btnSalvar"><i
-                                            class="bi bi-save"></i> Salvar</button>
-                                    <button type="button" class="btn btn-sm btn-warning btn-action" id="btnEditar" disabled><i
-                                            class="bi bi-pencil-square"></i> Editar</button>
-                                    <button type="button" class="btn btn-sm btn-danger btn-action" id="btnExcluir" disabled><i
-                                            class="bi bi-trash"></i> Excluir</button>
-                                    <button type="button" class="btn btn-sm btn-secondary btn-action" id="btnLimpar"><i
-                                            class="bi bi-x-circle"></i> Limpar</button>
-
-                                    <!-- Campo de autocomplete para documentos - MESMO ESTILO DO CONDUTOR -->
-                                    <div class="position-relative flex-grow-1"
-                                        style="min-width: 200px; max-width: 500px;">
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" id="termoDocumentoInicio"
-                                                placeholder="Digite o documento (ex: DECLARAÇÃO)...">
-                                            <button type="button" class="btn btn-info" id="btnImprimirDocumentoInicio">
-                                                <i class="bi bi-printer"></i> Imprimir
+                                <!-- 1. BARRA DE AÇÕES SUPERIOR (ESTILO DASHBOARD POLICIAL) -->
+                                <div class="card border-0 shadow-sm mb-3">
+                                    <div class="card-body p-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                        <div class="d-flex flex-wrap gap-1 align-items-center">
+                                            <button type="button" class="btn btn-sm btn-outline-primary btn-action fw-semibold" id="btnNovo">
+                                                <i class="bi bi-file-earmark-plus me-1"></i> Novo
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-primary btn-action fw-bold px-3 shadow-sm" id="btnSalvar">
+                                                <i class="bi bi-save me-1"></i> Salvar
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-warning btn-action fw-semibold" id="btnEditar" disabled>
+                                                <i class="bi bi-pencil-square me-1"></i> Editar
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-danger btn-action fw-semibold" id="btnExcluir" disabled>
+                                                <i class="bi bi-trash me-1"></i> Excluir
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-secondary btn-action fw-semibold" id="btnLimpar">
+                                                <i class="bi bi-x-circle me-1"></i> Limpar
                                             </button>
                                         </div>
-                                        <div class="list-group mt-1 position-absolute w-100"
-                                            id="sugestoesDocumentosInicio" style="display: none; z-index: 1000;">
-                                            <!-- Sugestões aparecerão aqui dinamicamente -->
+
+                                        <!-- Busca e Impressão Rápida de Peças -->
+                                        <div class="position-relative flex-grow-1" style="min-width: 260px; max-width: 480px;">
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-file-text"></i></span>
+                                                <input type="text" class="form-control border-start-0" id="termoDocumentoInicio" placeholder="Buscar peça policial (ex: DECLARAÇÃO)...">
+                                                <button type="button" class="btn btn-dark fw-bold px-3" id="btnImprimirDocumentoInicio">
+                                                    <i class="bi bi-printer me-1"></i> Gerar Peça
+                                                </button>
+                                            </div>
+                                            <div class="list-group mt-1 position-absolute w-100 shadow-lg" id="sugestoesDocumentosInicio" style="display: none; z-index: 1050; max-height: 280px; overflow-y: auto;"></div>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- Seção de Envolvidos -->
-                                <div class="card mt-4">
-                                    <div class="card-header">
-                                        <h5 class="mb-0">Envolvidos</h5>
+                                <!-- 2. CARD: DADOS DO PROCEDIMENTO & IDENTIFICAÇÃO -->
+                                <div class="card border-0 shadow-sm mb-3">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-dark fs-6">
+                                            <i class="bi bi-folder2-open text-primary me-2"></i>Procedimento Policial & Registro
+                                        </span>
+                                        <span class="badge bg-light text-secondary border">Identificação Oficial</span>
                                     </div>
-                                    <div class="card-body">
-                                        <div class="row g-3 mb-2">
-                                            <!-- Condutor -->
-                                            <div class="col-12">
-                                                <label class="form-label fw-bold">Condutor:</label>
-                                                <div class="input-group">
-                                                    <input type="text" class="form-control" id="inputCondutor"
-                                                        placeholder="Adicionar condutor..." readonly>
-                                                    <button class="btn btn-outline-secondary" type="button"
-                                                        id="btnAddCondutor">
-                                                        <i class="bi bi-plus-circle"></i> Adicionar
-                                                    </button>
+                                    <div class="card-body p-3">
+                                        <div class="row g-2 align-items-center">
+                                            <div class="col-md-2">
+                                                <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">DATA DO REGISTRO</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light"><i class="bi bi-calendar3"></i></span>
+                                                    <input type="text" class="form-control fw-bold" placeholder="DD/MM/AAAA" name="data" id="inputData" maxlength="10">
                                                 </div>
-                                                <div id="chipsCondutores" class="d-flex flex-wrap gap-2 mt-2"></div>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">DATA COMPLETA</label>
+                                                <input type="text" class="form-control form-control-sm bg-light" placeholder="Data Completa" name="data_comp" id="inputDataComp">
+                                            </div>
+                                            <div class="col-md-7">
+                                                <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">DATA POR EXTENSO (PARA AS PEÇAS)</label>
+                                                <input type="text" class="form-control form-control-sm bg-light" placeholder="Data por Extenso" name="data_ext" id="inputDataExt">
                                             </div>
                                         </div>
 
-                                        <div class="row g-3 mb-2">
-                                            <!-- Vítimas -->
-                                            <div class="col-12">
-                                                <label class="form-label fw-bold">Vítimas:</label>
-                                                <div class="input-group">
-                                                    <input type="text" class="form-control" id="inputVitima"
-                                                        placeholder="Adicionar vítima..." readonly>
-                                                    <button class="btn btn-outline-secondary" type="button"
-                                                        id="btnAddVitima">
-                                                        <i class="bi bi-plus-circle"></i> Adicionar
+                                        <div class="row g-2 mt-1">
+                                            <div class="col-md-3">
+                                                <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">Nº INQUÉRITO / PROCEDIMENTO (IP)</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light text-primary fw-bold"><i class="bi bi-hash"></i></span>
+                                                    <input type="text" class="form-control fw-bold text-primary" placeholder="Ex: 001/2026" name="ip" id="inputIP">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">BOLETIM DE OCORRÊNCIA (BOE - PCPE)</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light"><i class="bi bi-file-earmark-text"></i></span>
+                                                    <input type="text" class="form-control fw-bold" placeholder="Ex: 26E0257000994" name="boe" id="inputBOE" style="font-family: monospace; letter-spacing: 0.5px;">
+                                                    <button class="btn btn-primary fw-semibold px-3" type="button" id="btnImportarBoe" title="Importar dados do BOE via IA ou Nativo">
+                                                        <i class="bi bi-cloud-arrow-up-fill me-1"></i> Extrair BOE
                                                     </button>
                                                 </div>
-                                                <div id="chipsVitimas" class="d-flex flex-wrap gap-2 mt-2"></div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">BOLETIM PMPE (QUANDO HOUVER)</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light"><i class="bi bi-shield"></i></span>
+                                                    <input type="text" class="form-control" placeholder="BOE PMPE" name="boe_pm" id="inputBOEPM" style="font-family: monospace;">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 3. CARD: CARTÓRIO & AUTORIDADES POLICIAIS -->
+                                <div class="card border-0 shadow-sm mb-3">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-dark fs-6">
+                                            <i class="bi bi-building text-primary me-2"></i>Unidade Policial & Efetivo Responsável
+                                        </span>
+                                        <small class="text-muted" style="font-size: 0.78rem;">Preenchimento padrão via Configurações Pessoais</small>
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <div class="row g-2">
+                                            <div class="col-md-6">
+                                                <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">AUTORIDADE POLICIAL (DELEGADO TITULAR)</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light"><i class="bi bi-person-badge"></i></span>
+                                                    <input type="text" class="form-control fw-semibold" placeholder="Delegado(a) de Polícia" name="delegado" id="inputDelegado">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">ESCRIVÃO(Ã) DE POLÍCIA</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                                                    <input type="text" class="form-control fw-semibold" placeholder="Escrivão(ã) de Polícia" name="escrivao" id="inputEscrivao">
+                                                </div>
                                             </div>
                                         </div>
 
-                                        <div class="row g-3 mb-2">
-                                            <!-- Autores -->
-                                            <div class="col-12">
-                                                <label class="form-label fw-bold">Autores:</label>
-                                                <div class="input-group">
-                                                    <input type="text" class="form-control" id="inputAutor"
-                                                        placeholder="Adicionar autor..." readonly>
-                                                    <button class="btn btn-outline-secondary" type="button"
-                                                        id="btnAddAutor">
-                                                        <i class="bi bi-plus-circle"></i> Adicionar
-                                                    </button>
-                                                </div>
-                                                <div id="chipsAutores" class="d-flex flex-wrap gap-2 mt-2"></div>
+                                        <div class="row g-2 mt-1">
+                                            <div class="col-md-6">
+                                                <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">DELEGACIA / CIRCUNSCRIÇÃO</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Delegacia" name="delegacia" id="inputDelegacia">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">COMARCA / MUNICÍPIO</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Cidade" name="cidade" id="inputCidade">
                                             </div>
                                         </div>
 
-                                        <div class="row g-3 mb-2">
-                                            <!-- Testemunhas -->
-                                            <div class="col-12">
-                                                <label class="form-label fw-bold">Testemunhas:</label>
-                                                <div class="input-group">
-                                                    <input type="text" class="form-control" id="inputTestemunha"
-                                                        placeholder="Adicionar testemunha..." readonly>
-                                                    <button class="btn btn-outline-secondary" type="button"
-                                                        id="btnAddTestemunha">
-                                                        <i class="bi bi-plus-circle"></i> Adicionar
-                                                    </button>
-                                                </div>
-                                                <div id="chipsTestemunhas" class="d-flex flex-wrap gap-2 mt-2"></div>
+                                        <div class="row g-2 mt-1">
+                                            <div class="col-md-6">
+                                                <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">AGENTE / POLICIAL CIVIL (1)</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Policial 1" name="policial_1" id="inputPolicial1">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">AGENTE / POLICIAL CIVIL (2)</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Policial 2" name="policial_2" id="inputPolicial2">
                                             </div>
                                         </div>
+                                    </div>
+                                </div>
 
-                                        <div class="row g-3 mb-2">
-                                            <!-- Outros -->
-                                            <div class="col-12">
-                                                <label class="form-label fw-bold">Outros:</label>
-                                                <div class="input-group">
-                                                    <input type="text" class="form-control" id="inputOutro"
-                                                        placeholder="Adicionar outro..." readonly>
-                                                    <button class="btn btn-outline-secondary" type="button"
-                                                        id="btnAddOutro">
-                                                        <i class="bi bi-plus-circle"></i> Adicionar
-                                                    </button>
+                                <!-- 4. CARD: ENVOLVIDOS NO PROCEDIMENTO (PAINEL POLICIAL MODERNO & COMPACTO) -->
+                                <div class="card border-0 shadow-sm mb-3">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-dark fs-6">
+                                            <i class="bi bi-people-fill text-primary me-2"></i>Partes e Envolvidos na Ocorrência
+                                        </span>
+                                        <small class="text-muted" style="font-size: 0.78rem;">Clique no botão correspondente para qualificar ou nos chips para editar</small>
+                                    </div>
+                                    <div class="card-body p-2">
+                                        <div class="row g-2">
+                                            <!-- Linha Superior: Condutor (Compacto na esquerda) + Autores (Destaque na direita) -->
+                                            <div class="col-md-5 col-12">
+                                                <div class="p-2 border border-primary border-opacity-25 rounded bg-white h-100 shadow-sm">
+                                                    <div class="d-flex justify-content-between align-items-center mb-1 pb-1 border-bottom">
+                                                        <span class="fw-bold text-primary" style="font-size: 0.82rem;">
+                                                            <i class="bi bi-shield-shaded me-1"></i> CONDUTOR DA OCORRÊNCIA
+                                                        </span>
+                                                        <button class="btn btn-sm btn-outline-primary py-1 px-2 fw-semibold" type="button" id="btnAddCondutor" style="font-size: 0.78rem;">
+                                                            <i class="bi bi-plus-circle me-1"></i> Adicionar
+                                                        </button>
+                                                    </div>
+                                                    <input type="hidden" id="inputCondutor">
+                                                    <div id="chipsCondutores" class="d-flex flex-wrap gap-1 pt-1" style="min-height: 38px;"></div>
                                                 </div>
-                                                <div id="chipsOutros" class="d-flex flex-wrap gap-2 mt-2"></div>
+                                            </div>
+
+                                            <div class="col-md-7 col-12">
+                                                <div class="p-2 border border-danger border-opacity-25 rounded bg-white h-100 shadow-sm">
+                                                    <div class="d-flex justify-content-between align-items-center mb-1 pb-1 border-bottom">
+                                                        <span class="fw-bold text-danger" style="font-size: 0.82rem;">
+                                                            <i class="bi bi-person-x-fill me-1"></i> AUTORES / INVESTIGADOS / IMPUTADOS
+                                                        </span>
+                                                        <button class="btn btn-sm btn-outline-danger py-1 px-2 fw-semibold" type="button" id="btnAddAutor" style="font-size: 0.78rem;">
+                                                            <i class="bi bi-plus-circle me-1"></i> Adicionar
+                                                        </button>
+                                                    </div>
+                                                    <input type="hidden" id="inputAutor">
+                                                    <div id="chipsAutores" class="row g-1 pt-1" style="min-height: 38px;"></div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Linha Inferior: Vítimas + Testemunhas + Outros (3 Colunas equilibradas) -->
+                                            <div class="col-md-4 col-12">
+                                                <div class="p-2 border border-warning border-opacity-50 rounded bg-white h-100 shadow-sm">
+                                                    <div class="d-flex justify-content-between align-items-center mb-1 pb-1 border-bottom">
+                                                        <span class="fw-bold text-dark" style="font-size: 0.82rem;">
+                                                            <i class="bi bi-person-heart text-warning me-1"></i> VÍTIMAS
+                                                        </span>
+                                                        <button class="btn btn-sm btn-outline-warning text-dark py-1 px-2 fw-semibold" type="button" id="btnAddVitima" style="font-size: 0.78rem;">
+                                                            <i class="bi bi-plus-circle me-1"></i> Adicionar
+                                                        </button>
+                                                    </div>
+                                                    <input type="hidden" id="inputVitima">
+                                                    <div id="chipsVitimas" class="d-flex flex-wrap gap-1 pt-1" style="min-height: 38px;"></div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4 col-12">
+                                                <div class="p-2 border border-success border-opacity-25 rounded bg-white h-100 shadow-sm" style="overflow: hidden;">
+                                                    <div class="d-flex justify-content-between align-items-center mb-1 pb-1 border-bottom">
+                                                        <span class="fw-bold text-success" style="font-size: 0.82rem;">
+                                                            <i class="bi bi-eye-fill me-1"></i> TESTEMUNHAS
+                                                        </span>
+                                                        <button class="btn btn-sm btn-outline-success py-1 px-2 fw-semibold" type="button" id="btnAddTestemunha" style="font-size: 0.78rem;">
+                                                            <i class="bi bi-plus-circle me-1"></i> Adicionar
+                                                        </button>
+                                                    </div>
+                                                    <input type="hidden" id="inputTestemunha">
+                                                    <div id="chipsTestemunhas" class="d-flex flex-column gap-1 pt-1" style="min-height: 38px;"></div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-4 col-12">
+                                                <div class="p-2 border rounded bg-white h-100 shadow-sm">
+                                                    <div class="d-flex justify-content-between align-items-center mb-1 pb-1 border-bottom">
+                                                        <span class="fw-bold text-secondary" style="font-size: 0.82rem;">
+                                                            <i class="bi bi-people me-1"></i> OUTROS (DEFENSOR/PERITO)
+                                                        </span>
+                                                        <button class="btn btn-sm btn-outline-secondary py-1 px-2 fw-semibold" type="button" id="btnAddOutro" style="font-size: 0.78rem;">
+                                                            <i class="bi bi-plus-circle me-1"></i> Adicionar
+                                                        </button>
+                                                    </div>
+                                                    <input type="hidden" id="inputOutro">
+                                                    <div id="chipsOutros" class="d-flex flex-wrap gap-1 pt-1" style="min-height: 38px;"></div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                                 <!-- Fim da Seção de Envolvidos -->
 
-                                <!-- Card de Pesquisa Profissional -->
-                                <div class="card shadow-sm border-0 mb-4 mt-3 bg-light w-50">
+                                <!-- 5. CARD: PESQUISA RÁPIDA DE PROCEDIMENTOS NO SISTEMA -->
+                                <div class="card shadow-sm border-0 mb-3 mt-4 bg-white">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-dark fs-6">
+                                            <i class="bi bi-search text-primary me-2"></i>Pesquisar Procedimento Cadastrado
+                                        </span>
+                                        <span class="badge bg-light text-primary border">Consulta de Inquéritos e Boletins</span>
+                                    </div>
                                     <div class="card-body p-3">
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-filter"></i></span>
-                                            <select class="form-select flex-grow-0 border-start-0" id="ddlFiltro" style="min-width: 90px; max-width: 150px;">
-                                                <option value="BOE" selected>BOE</option>
-                                                <option value="IP">IP</option>
-                                            </select>
-                                            <input type="text" class="form-control" id="txtPesquisa" placeholder="Digite o termo para pesquisa...">
-                                            <button class="btn btn-primary px-4" type="button" id="btnPesquisar">
-                                                <i class="bi bi-search"></i> Pesquisar
-                                            </button>
+                                        <div class="row g-2 align-items-center">
+                                            <div class="col-md-2 col-4">
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light text-muted fw-bold"><i class="bi bi-filter"></i></span>
+                                                    <select class="form-select form-select-sm fw-bold" id="ddlFiltro">
+                                                        <option value="BOE" selected>BOE</option>
+                                                        <option value="IP">IP</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-8 col-8">
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                                                    <input type="text" class="form-control form-control-sm" id="txtPesquisa" placeholder="Digite o número do BOE (ex: 25E0257000128) ou IP para localizar no banco...">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 col-12">
+                                                <button class="btn btn-sm btn-primary w-100 fw-bold shadow-sm" type="button" id="btnPesquisar">
+                                                    <i class="bi bi-arrow-clockwise me-1"></i> Buscar
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
 
-                                <!-- Card de Resultados -->
-                                <div class="card shadow-sm border-0">
+                                <!-- Card de Resultados Moderno -->
+                                <div class="card shadow-sm border-0 mb-4 bg-white overflow-hidden">
+                                    <div class="card-header bg-light py-2 border-bottom d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-secondary" style="font-size: 0.85rem;">
+                                            <i class="bi bi-table me-1 text-primary"></i> RESULTADOS DA CONSULTA
+                                        </span>
+                                        <small class="text-muted" style="font-size: 0.80rem;">Clique em <b>Selecionar</b> para carregar no formulário</small>
+                                    </div>
                                     <div class="card-body p-0">
                                         <div class="table-responsive">
                                             <table class="table table-hover align-middle mb-0" id="gridResultados">
-                                                <thead class="bg-primary text-white">
-                                                    <tr>
-                                                        <th class="py-2 text-white" style="width: 14%;">BOE PC</th>
-                                                        <th class="py-2 text-white" style="width: 14%;">BO PM</th>
-                                                        <th class="py-2 text-white" style="width: 15%;">IP</th>
-                                                        <th class="py-2 text-center text-white" style="width: 14%;">STATUS</th>
-                                                        <th class="py-2 text-center text-white" style="width: 15%;">PRIORIDADE</th>
-                                                        <th class="py-2 text-center text-white" style="width: 14%;">RESPONSÁVEL</th>
-                                                        <th class="py-2 text-center text-white" style="width: 14%;">AÇÕES</th>
+                                                <thead style="background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1;">
+                                                    <tr style="font-size: 0.80rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                                                        <th class="py-3 ps-3 text-dark fw-bold" style="width: 20%;">BOE PCPE</th>
+                                                        <th class="py-3 text-dark fw-bold" style="width: 16%;">BO PMPE</th>
+                                                        <th class="py-3 text-dark fw-bold" style="width: 16%;">Nº DO IP</th>
+                                                        <th class="py-3 text-center text-dark fw-bold" style="width: 12%;">STATUS</th>
+                                                        <th class="py-3 text-center text-dark fw-bold" style="width: 12%;">PRIORIDADE</th>
+                                                        <th class="py-3 text-center text-dark fw-bold" style="width: 12%;">RESPONSÁVEL</th>
+                                                        <th class="py-3 text-center text-dark fw-bold pe-3" style="width: 12%;">AÇÃO</th>
                                                     </tr>
                                                 </thead>
-                                                <tbody>
+                                                <tbody style="font-size: 0.88rem;">
                                                     <tr>
-                                                        <td colspan="7" class="text-center py-3 text-muted">
-                                                            <i class="bi bi-search display-6 d-block mb-2 opacity-25" style="font-size: 2rem;"></i>
-                                                            Nenhum registro encontrado. Realize uma pesquisa.
+                                                        <td colspan="7" class="text-center py-4 text-muted">
+                                                            <i class="bi bi-search display-6 d-block mb-2 text-muted opacity-25" style="font-size: 2rem;"></i>
+                                                            Nenhum registro pesquisado no momento. Digite o BOE ou IP acima.
                                                         </td>
                                                     </tr>
                                                 </tbody>
@@ -479,130 +439,192 @@
                             </form>
                         </div>
 
-                        <!-- Dados Complementares -->
+                        <!-- Dados Complementares (Design Estruturado em Cards Profissionais) -->
                         <div class="tab-pane fade" id="documentos" role="tabpanel">
                             <form id="formDocumentos">
-                                <!-- Primeira linha -->
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-3">
-                                        <label for="inputDataFato" class="form-label">Data do Fato</label>
-                                        <input type="date" class="form-control" name="data_fato" id="inputDataFato">
+                                
+                                <!-- CARD 1: CRONOLOGIA & STATUS DO INQUÉRITO -->
+                                <div class="card border-0 shadow-sm mb-3 bg-white">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-dark fs-6">
+                                            <i class="bi bi-clock-history text-primary me-2"></i>Cronologia & Situação do Procedimento
+                                        </span>
+                                        <small class="text-muted" style="font-size: 0.78rem;">Controle de prazos e tramitação cartorária</small>
                                     </div>
-                                    <div class="col-md-3">
-                                        <label for="inputDataInstauracao" class="form-label">Data de Instauração</label>
-                                        <input type="date" class="form-control" name="data_instauracao"
-                                            id="inputDataInstauracao">
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label for="inputHoraFato" class="form-label">Hora do Fato</label>
-                                        <input type="time" class="form-control" name="hora_fato" id="inputHoraFato">
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label for="inputStatus" class="form-label">Status</label>
-                                        <select class="form-select" name="status" id="inputStatus">
-                                            <option value="">Selecione o status</option>
-                                            <option value="Em andamento">Em andamento</option>
-                                            <option value="Concluído">Concluído</option>
-                                            <option value="Arquivado">Arquivado</option>
-                                            <option value="Remetido a Justiça">Remetido a Justiça</option>
-                                            <option value="Parado">Parado</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-2" id="divDataStatus" style="display: none;">
-                                        <label for="inputDataStatus" class="form-label text-primary fw-bold" title="Deixe em branco para usar a data de hoje.">Data do Status</label>
-                                        <input type="date" class="form-control border-primary" name="data_status" id="inputDataStatus" title="Mude essa data apenas se o status ocorreu em um dia diferente de hoje, para contabilizar corretamente nos relatórios.">
-                                    </div>
-                                </div>
-
-                                <!-- Segunda linha -->
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-4">
-                                        <input type="text" class="form-control" placeholder="Meios Empregados"
-                                            name="meios_empregados" id="inputMeiosEmpregados">
-                                    </div>
-                                    <div class="col-md-4">
-                                        <input type="text" class="form-control" placeholder="Motivação" name="motivacao"
-                                            id="inputMotivacao">
-                                    </div>
-                                    <div class="col-md-4">
-                                        <select class="form-select" name="prioridade" id="inputPrioridade">
-                                            <option value="">Selecione a Prioridade</option>
-                                            <option value="ALTA PRIORIDADE" class="text-danger fw-bold">ALTA PRIORIDADE</option>
-                                            <option value="MEDIA PRIORIDADE" class="fw-bold" style="color: #cf8a02;">MEDIA PRIORIDADE</option>
-                                            <option value="BAIXA PRIORIDADE" class="text-success fw-bold">BAIXA PRIORIDADE</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <!-- Aqui vai Incidência Penal e Comarca -->
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-6">
-                                        <input type="text" class="form-control" placeholder="Incidência Penal"
-                                            name="incidencia_penal" id="inputIncidenciaPenal" required>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <input type="text" class="form-control" placeholder="Comarca" name="comarca"
-                                            id="inputComarca">
+                                    <div class="card-body p-3">
+                                        <div class="row g-2 align-items-center">
+                                            <div class="col-md-3 col-sm-6">
+                                                <label for="inputDataFato" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">DATA DO FATO</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light"><i class="bi bi-calendar-event"></i></span>
+                                                    <input type="date" class="form-control form-control-sm" name="data_fato" id="inputDataFato">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 col-sm-6">
+                                                <label for="inputHoraFato" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">HORA DO FATO</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light"><i class="bi bi-clock"></i></span>
+                                                    <input type="time" class="form-control form-control-sm" name="hora_fato" id="inputHoraFato">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-3 col-sm-6">
+                                                <label for="inputDataInstauracao" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">DATA DE INSTAURAÇÃO</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light"><i class="bi bi-calendar-check"></i></span>
+                                                    <input type="date" class="form-control form-control-sm" name="data_instauracao" id="inputDataInstauracao">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2 col-sm-6">
+                                                <label for="inputStatus" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">STATUS DO PROCEDIMENTO</label>
+                                                <select class="form-select form-select-sm fw-semibold" name="status" id="inputStatus">
+                                                    <option value="">Selecione o status</option>
+                                                    <option value="Em andamento">Em andamento</option>
+                                                    <option value="Concluído">Concluído</option>
+                                                    <option value="Arquivado">Arquivado</option>
+                                                    <option value="Remetido a Justiça">Remetido a Justiça</option>
+                                                    <option value="Parado">Parado</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-2 col-sm-6">
+                                                <label for="inputPrioridade" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">PRIORIDADE</label>
+                                                <select class="form-select form-select-sm fw-semibold" name="prioridade" id="inputPrioridade">
+                                                    <option value="">Selecione a Prioridade</option>
+                                                    <option value="ALTA PRIORIDADE" class="text-danger fw-bold">ALTA PRIORIDADE</option>
+                                                    <option value="MEDIA PRIORIDADE" class="fw-bold" style="color: #cf8a02;">MEDIA PRIORIDADE</option>
+                                                    <option value="BAIXA PRIORIDADE" class="text-success fw-bold">BAIXA PRIORIDADE</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3 col-sm-6 mt-2" id="divDataStatus" style="display: none;">
+                                                <label for="inputDataStatus" class="form-label text-primary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;" title="Deixe em branco para usar a data de hoje.">DATA DO STATUS (OPCIONAL)</label>
+                                                <input type="date" class="form-control form-control-sm border-primary" name="data_status" id="inputDataStatus" title="Mude essa data apenas se o status ocorreu em um dia diferente de hoje.">
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <!-- Endereço do Fato -->
-                                <div class="row g-3 mb-3">
-                                    <div class="col-12">
-                                        <input type="text" class="form-control" placeholder="Endereço do Fato"
-                                            name="end_fato" id="inputEndFato">
+                                <!-- CARD 2: TIPIFICAÇÃO PENAL & CIRCUNSTÂNCIAS DO CRIME -->
+                                <div class="card border-0 shadow-sm mb-3 bg-white">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-dark fs-6">
+                                            <i class="bi bi-file-earmark-ruled text-danger me-2"></i>Tipificação Penal & Circunstâncias
+                                        </span>
+                                        <small class="text-muted" style="font-size: 0.78rem;">Definição jurídica do delito investigado</small>
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-8 col-12">
+                                                <label for="inputIncidenciaPenal" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">INCIDÊNCIA PENAL (CRIME IMPUTADO)</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light text-danger fw-bold"><i class="bi bi-shield-exclamation"></i></span>
+                                                    <input type="text" class="form-control form-control-sm fw-bold" placeholder="Ex: Art. 155 do CP (Furto Qualificado)..." name="incidencia_penal" id="inputIncidenciaPenal" required>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 col-12">
+                                                <label for="inputComarca" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">COMARCA</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light"><i class="bi bi-bank"></i></span>
+                                                    <input type="text" class="form-control form-control-sm" placeholder="Ex: Afogados da Ingazeira/PE" name="comarca" id="inputComarca">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-12">
+                                                <label for="inputEndFato" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">ENDEREÇO DO FATO</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-light"><i class="bi bi-geo-alt"></i></span>
+                                                    <input type="text" class="form-control form-control-sm" placeholder="Rua, Número, Bairro, Ponto de Referência..." name="end_fato" id="inputEndFato">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-2">
+                                            <div class="col-md-6 col-12">
+                                                <label for="inputMeiosEmpregados" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">MEIOS EMPREGADOS</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Ex: Arma de fogo, Arrombamento, Chave falsa..." name="meios_empregados" id="inputMeiosEmpregados">
+                                            </div>
+                                            <div class="col-md-6 col-12">
+                                                <label for="inputMotivacao" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">MOTIVAÇÃO</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Ex: Fútil, Desavença anterior, Patrimonial..." name="motivacao" id="inputMotivacao">
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <!-- DP e CID -->
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-6">
-                                        <input type="text" class="form-control" placeholder="DP Resp." name="dp_resp"
-                                            id="inputDPResp">
+                                <!-- CARD 3: REPARTIÇÃO POLICIAL & AUTORIDADES RESPONSÁVEIS -->
+                                <div class="card border-0 shadow-sm mb-3 bg-white">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                                        <span class="fw-bold text-dark fs-6">
+                                            <i class="bi bi-building text-success me-2"></i>Unidade Policial & Autoridades Titulares
+                                        </span>
+                                        <small class="text-muted" style="font-size: 0.78rem;">Dados da circunscrição e responsáveis pelo procedimento</small>
                                     </div>
-                                    <div class="col-md-6">
-                                        <input type="text" class="form-control" placeholder="CID Resp." name="cid_resp"
-                                            id="inputCidResp">
+                                    <div class="card-body p-3">
+                                        <div class="row g-2">
+                                            <div class="col-md-6 col-12">
+                                                <label for="inputDPResp" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">DELEGACIA RESPONSÁVEL (DP)</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Ex: 167ª Circunscrição Policial" name="dp_resp" id="inputDPResp">
+                                            </div>
+                                            <div class="col-md-6 col-12">
+                                                <label for="inputCidResp" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">CIDADE DA CIRCUNSCRIÇÃO</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Ex: Afogados da Ingazeira" name="cid_resp" id="inputCidResp">
+                                            </div>
+                                            <div class="col-md-6 col-12">
+                                                <label for="inputBelResp" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">DELEGADO DE POLÍCIA RESPONSÁVEL (BEL)</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Nome do Delegado de Polícia Titular" name="bel_resp" id="inputBelResp">
+                                            </div>
+                                            <div class="col-md-6 col-12">
+                                                <label for="inputEscrResp" class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">ESCRIVÃO DE POLÍCIA RESPONSÁVEL (ESCR)</label>
+                                                <input type="text" class="form-control form-control-sm" placeholder="Nome do Escrivão de Polícia Titular" name="escr_resp" id="inputEscrResp">
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <!-- BEL e ESCR -->
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-6">
-                                        <input type="text" class="form-control" placeholder="BEL Resp." name="bel_resp"
-                                            id="inputBelResp">
-                                    </div>
-                                    <div class="col-md-6">
-                                        <input type="text" class="form-control" placeholder="ESCR Resp."
-                                            name="escr_resp" id="inputEscrResp">
-                                    </div>
-                                </div>
                             </form>
                         </div>
 
-                        <!-- Apreensão (Nova Aba) -->
+                        <!-- Apreensão (Aba Profissional e Elegante) -->
                         <div class="tab-pane fade" id="aba-apreensao" role="tabpanel">
                             <form id="formApreensao">
-                                <div class="card border-0 shadow-sm mt-2">
-                                    <div class="card-header bg-light d-flex justify-content-between align-items-center py-2">
-                                        <h6 class="mb-0 fw-bold"><i class="bi bi-box-seam me-2"></i>Itens Apreendidos</h6>
-                                        <span class="badge bg-primary px-2 py-1" id="badgeContadorItens">0 itens detectados</span>
-                                    </div>
-                                    <div class="card-body p-3">
-                                        <div class="row g-3">
-                                            <div class="col-12">
-                                                <textarea class="form-control" name="Apreensao" id="inputApreensao" rows="15"
-                                                    placeholder="Aguardando processamento do BOE..."
-                                                    style="border: 2px solid #adb5bd; border-radius: 12px; font-size: 1.15rem; padding: 15px; min-height: 400px; line-height: 1.5;"></textarea>
+                                <div class="card border-0 shadow-sm mt-2 bg-white">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi bi-box-seam-fill text-warning fs-5"></i>
+                                            <div>
+                                                <h6 class="mb-0 fw-bold text-dark">Relação de Objetos e Bens Apreendidos</h6>
+                                                <small class="text-muted" style="font-size: 7.5pt;">Itens extraídos automaticamente do BOE ou catalogados para o auto de apreensão</small>
                                             </div>
                                         </div>
-                                        <div class="mt-2 d-flex gap-2">
-                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="const ta = document.getElementById('inputApreensao'); ta.select(); document.execCommand('copy');">
-                                                <i class="bi bi-clipboard"></i> Copiar Lista
-                                            </button>
-                                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="document.getElementById('inputApreensao').value = ''; document.getElementById('badgeContadorItens').innerText = '0 itens detectados';">
-                                                <i class="bi bi-trash"></i> Limpar
-                                            </button>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fw-bold" id="badgeContadorItens" style="font-size: 0.8rem;">
+                                                0 itens detectados
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-3">
+                                        <div class="mb-2 d-flex justify-content-between align-items-center">
+                                            <span class="text-secondary fw-semibold" style="font-size: 8pt;">
+                                                <i class="bi bi-card-text me-1"></i> DESCRIÇÃO DETALHADA DA APREENSÃO
+                                            </span>
+                                            <div class="d-flex gap-2">
+                                                <button type="button" class="btn btn-sm btn-outline-success py-0 px-2 fw-bold" style="font-size: 8pt;" id="btnFormatarApreensaoLimpa">
+                                                    <i class="bi bi-magic me-1"></i> Formatar & Limpar Sujeiras
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 fw-semibold" style="font-size: 8pt;" onclick="const ta = document.getElementById('inputApreensao'); ta.select(); document.execCommand('copy');">
+                                                    <i class="bi bi-clipboard me-1"></i> Copiar Lista
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 fw-semibold" style="font-size: 8pt;" onclick="document.getElementById('inputApreensao').value = ''; document.getElementById('badgeContadorItens').innerText = '0 itens detectados';">
+                                                    <i class="bi bi-trash me-1"></i> Limpar
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="row g-3">
+                                            <div class="col-12">
+                                                <textarea class="form-control font-monospace" name="Apreensao" id="inputApreensao" rows="14"
+                                                    placeholder="Nenhum item apreendido no momento. Ao importar o BOE, as apreensões (armas, celulares, drogas, veículos) serão listadas aqui de forma organizada..."
+                                                    style="border: 1px solid #ced4da; border-radius: 8px; font-size: 0.95rem; padding: 14px; min-height: 380px; line-height: 1.6; background-color: #fafbfc;"></textarea>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -2144,6 +2166,246 @@
                 </div>
             </div>
 
+            <!-- ✅ MODAL PARA REPRESENTAÇÃO PELA ALIENAÇÃO ANTECIPADA -->
+            <div class="modal fade" id="modalAlienacaoAntecipada" tabindex="-1" aria-labelledby="modalAlienacaoAntecipadaLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header text-white" style="background-color: #2c3e50;">
+                            <h5 class="modal-title" id="modalAlienacaoAntecipadaLabel">
+                                <i class="fas fa-gavel me-2"></i> Representação pela Alienação Antecipada (Art. 144-A CPP)
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body bg-light">
+                            <!-- Card Dados do Veículo e Adulteração -->
+                            <div class="card border-0 shadow-sm mb-3">
+                                <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                                    <h6 class="mb-0 fw-bold text-dark"><i class="fas fa-motorcycle me-2 text-primary"></i>Dados do Bem Apreendido e Adulteração:</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-2">
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label fw-bold small">Marca / Modelo / Cor / Ano:</label>
+                                            <input type="text" class="form-control" id="inputAlienacaoVeiculo" placeholder="Ex: Motocicleta Honda CG 160 Fan, cor vermelha, ano 2022">
+                                        </div>
+                                        <div class="col-md-3 mb-2">
+                                            <label class="form-label fw-bold small">Placa Aparente:</label>
+                                            <input type="text" class="form-control text-uppercase" id="inputAlienacaoPlaca" placeholder="Ex: QYQ-1234">
+                                        </div>
+                                        <div class="col-md-3 mb-2">
+                                            <label class="form-label fw-bold small">Chassi Aparente:</label>
+                                            <input type="text" class="form-control text-uppercase" id="inputAlienacaoChassi" placeholder="Ex: 9C2KC...">
+                                        </div>
+                                        <div class="col-md-12 mb-2">
+                                            <label class="form-label fw-bold small">Situação / Adulterações Detectadas (pode marcar mais de uma):</label>
+                                            <div class="row g-2 p-2 border rounded bg-white" id="containerCheckboxesAdulteracao">
+                                                <div class="col-md-6">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input check-adulteracao" type="checkbox" value="chassi raspado e/ou numeração de motor suprimida" id="checkAdulChassi">
+                                                        <label class="form-check-label small" for="checkAdulChassi">Chassi raspado / motor suprimido</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input check-adulteracao" type="checkbox" value="placa artesanal / clonada" id="checkAdulPlaca">
+                                                        <label class="form-check-label small" for="checkAdulPlaca">Placa artesanal / clonada</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input check-adulteracao" type="checkbox" value="sinais de adulteração mecânica no chassi e/ou motor" id="checkAdulMecanica">
+                                                        <label class="form-check-label small" for="checkAdulMecanica">Adulteração mecânica / remarcação</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input check-adulteracao" type="checkbox" value="motor com numeração pertencente a outro veículo (queixa de roubo/furto)" id="checkAdulMotorRoubo">
+                                                        <label class="form-check-label small" for="checkAdulMotorRoubo">Motor de outro veículo (roubo/furto)</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input check-adulteracao" type="checkbox" value="outro" id="checkAdulOutro">
+                                                        <label class="form-check-label small" for="checkAdulOutro">Outra situação específica</label>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" value="sem_adulteracao" id="checkSemAdulteracao">
+                                                        <label class="form-check-label small text-muted" for="checkSemAdulteracao">Sem adulteração (apenas deterioração)</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-12 mb-2 d-none" id="divAlienacaoAdulteracaoOutro">
+                                            <label class="form-label fw-bold small">Descreva a situação/adulteração específica:</label>
+                                            <input type="text" class="form-control" id="inputAlienacaoAdulteracaoOutro" placeholder="Ex: sinais de corte e solda na coluna do chassi...">
+                                        </div>
+                                        <div class="col-md-12 mb-1">
+                                            <label class="form-label fw-bold small text-muted">Texto gerado para o "BEM APREENDIDO" (pode editar livremente):</label>
+                                            <textarea class="form-control" id="textareaAlienacaoBemCompleto" rows="3"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card Peritos Nomeados Ad Hoc (Exibido para Auto de Constatação) -->
+                            <div class="card border-0 shadow-sm mb-3 d-none" id="cardPeritosAdHoc">
+                                <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                                    <h6 class="mb-0 fw-bold text-dark"><i class="fas fa-user-shield me-2 text-primary"></i>Peritos Nomeados (Ad Hoc - Art. 159 CPP):</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-2">
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label fw-bold small">1º Perito Ad Hoc (Policial 1):</label>
+                                            <input type="text" class="form-control" id="inputAlienacaoPerito1Nome" placeholder="Ex: Daniel Ribeiro da Silva">
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label fw-bold small">2º Perito Ad Hoc (Policial 2):</label>
+                                            <input type="text" class="form-control" id="inputAlienacaoPerito2Nome" placeholder="Ex: Neyllon Klebson Santos da Silva">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card Fotos Periciais (Exibido para Auto de Constatação) -->
+                            <div class="card border-0 shadow-sm mb-3 d-none" id="cardFotosAdHoc">
+                                <div class="card-header bg-white border-bottom-0 pt-3 pb-0 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-0 fw-bold text-dark"><i class="fas fa-camera me-2 text-primary"></i>Registro Fotográfico (Fotos 01 a 08):</h6>
+                                        <small class="text-muted">Fotos 01 a 04 padrão + até 4 fotos extras opcionais para detalhes.</small>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-primary fw-bold" type="button" id="btnToggleFotosExtras">
+                                        <i class="fas fa-plus-circle me-1"></i> Mais Fotos (05 a 08)
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-2">
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label fw-bold small">Foto 01 – Visão Geral Lateral:</label>
+                                            <input type="file" class="form-control form-control-sm" id="inputFoto1" accept="image/*">
+                                            <div id="previewFoto1" class="mt-1 d-none"><img src="" style="max-height: 60px; border-radius: 4px; border: 1px solid #ccc;"></div>
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label fw-bold small">Foto 02 – Detalhe da Placa:</label>
+                                            <input type="file" class="form-control form-control-sm" id="inputFoto2" accept="image/*">
+                                            <div id="previewFoto2" class="mt-1 d-none"><img src="" style="max-height: 60px; border-radius: 4px; border: 1px solid #ccc;"></div>
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label fw-bold small">Foto 03 – Coluna de Direção (Chassi):</label>
+                                            <input type="file" class="form-control form-control-sm" id="inputFoto3" accept="image/*">
+                                            <div id="previewFoto3" class="mt-1 d-none"><img src="" style="max-height: 60px; border-radius: 4px; border: 1px solid #ccc;"></div>
+                                        </div>
+                                        <div class="col-md-6 mb-2">
+                                            <label class="form-label fw-bold small">Foto 04 – Macro Chassi / Motor:</label>
+                                            <input type="file" class="form-control form-control-sm" id="inputFoto4" accept="image/*">
+                                            <div id="previewFoto4" class="mt-1 d-none"><img src="" style="max-height: 60px; border-radius: 4px; border: 1px solid #ccc;"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Linha de Fotos Extras (Opcional - Fotos 05 a 08) -->
+                                    <div id="containerFotosExtras" class="d-none mt-2 pt-2 border-top">
+                                        <div class="text-primary small fw-bold mb-2"><i class="fas fa-images me-1"></i>Fotos Extras de Evidências (Vidros, Etiquetas ETA, Painel, etc.):</div>
+                                        <div class="row g-2">
+                                            <div class="col-md-6 mb-2">
+                                                <div class="d-flex justify-content-between">
+                                                    <label class="form-label fw-bold small">Foto 05:</label>
+                                                    <input type="text" class="form-control form-control-sm py-0 px-1 border-0 text-muted" id="legendaFoto5" placeholder="Legenda (ex: Detalhe do Vidro)" style="width: 65%; font-size: 8pt; background: #f8f9fa;">
+                                                </div>
+                                                <input type="file" class="form-control form-control-sm" id="inputFoto5" accept="image/*">
+                                                <div id="previewFoto5" class="mt-1 d-none"><img src="" style="max-height: 60px; border-radius: 4px; border: 1px solid #ccc;"></div>
+                                            </div>
+                                            <div class="col-md-6 mb-2">
+                                                <div class="d-flex justify-content-between">
+                                                    <label class="form-label fw-bold small">Foto 06:</label>
+                                                    <input type="text" class="form-control form-control-sm py-0 px-1 border-0 text-muted" id="legendaFoto6" placeholder="Legenda (ex: Etiqueta ETA)" style="width: 65%; font-size: 8pt; background: #f8f9fa;">
+                                                </div>
+                                                <input type="file" class="form-control form-control-sm" id="inputFoto6" accept="image/*">
+                                                <div id="previewFoto6" class="mt-1 d-none"><img src="" style="max-height: 60px; border-radius: 4px; border: 1px solid #ccc;"></div>
+                                            </div>
+                                            <div class="col-md-6 mb-2">
+                                                <div class="d-flex justify-content-between">
+                                                    <label class="form-label fw-bold small">Foto 07:</label>
+                                                    <input type="text" class="form-control form-control-sm py-0 px-1 border-0 text-muted" id="legendaFoto7" placeholder="Legenda (ex: Vista Traseira)" style="width: 65%; font-size: 8pt; background: #f8f9fa;">
+                                                </div>
+                                                <input type="file" class="form-control form-control-sm" id="inputFoto7" accept="image/*">
+                                                <div id="previewFoto7" class="mt-1 d-none"><img src="" style="max-height: 60px; border-radius: 4px; border: 1px solid #ccc;"></div>
+                                            </div>
+                                            <div class="col-md-6 mb-2">
+                                                <div class="d-flex justify-content-between">
+                                                    <label class="form-label fw-bold small">Foto 08:</label>
+                                                    <input type="text" class="form-control form-control-sm py-0 px-1 border-0 text-muted" id="legendaFoto8" placeholder="Legenda (ex: Outros Sinais)" style="width: 65%; font-size: 8pt; background: #f8f9fa;">
+                                                </div>
+                                                <input type="file" class="form-control form-control-sm" id="inputFoto8" accept="image/*">
+                                                <div id="previewFoto8" class="mt-1 d-none"><img src="" style="max-height: 60px; border-radius: 4px; border: 1px solid #ccc;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card Ajuste dos Quesitos Periciais (Exibido para Auto de Constatação) -->
+                            <div class="card border-0 shadow-sm mb-3 d-none" id="cardQuesitosAdHoc">
+                                <div class="card-header bg-white border-bottom-0 pt-3 pb-2 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-0 fw-bold text-dark"><i class="fas fa-tasks me-2 text-primary"></i>Respostas aos Quesitos Periciais:</h6>
+                                        <small class="text-muted">Calculadas automaticamente pelo tipo de adulteração detectado.</small>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseQuesitos" aria-expanded="false" aria-controls="collapseQuesitos">
+                                        <i class="fas fa-sliders-h me-1"></i> Personalizar Quesitos
+                                    </button>
+                                </div>
+                                <div class="collapse" id="collapseQuesitos">
+                                    <div class="card-body pt-0">
+                                        <div class="mb-2">
+                                            <label class="form-label fw-bold small text-primary mb-1">1º Quesito (Adulteração / Remarcação / Supressão):</label>
+                                            <input type="text" class="form-control form-control-sm" id="inputQuesito1" placeholder="Resposta ao 1º quesito...">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label fw-bold small text-primary mb-1">2º Quesito (Conformidade da Placa e Chassi):</label>
+                                            <input type="text" class="form-control form-control-sm" id="inputQuesito2" placeholder="Resposta ao 2º quesito...">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label fw-bold small text-primary mb-1">3º Quesito (Necessidade de Metalografia IC/SDS):</label>
+                                            <input type="text" class="form-control form-control-sm" id="inputQuesito3" placeholder="Resposta ao 3º quesito...">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card Delegacia, Comarca e Notificação -->
+                            <div class="card border-0 shadow-sm">
+                                <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+                                    <h6 class="mb-0 fw-bold text-dark"><i class="fas fa-landmark me-2 text-primary"></i>Comarca, Delegacia e E-mail Institucional:</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-2">
+                                        <div class="col-md-4 mb-2">
+                                            <label class="form-label fw-bold small">Comarca de Destino:</label>
+                                            <input type="text" class="form-control text-uppercase" id="inputAlienacaoComarca" value="AFOGADOS DA INGAZEIRA">
+                                        </div>
+                                        <div class="col-md-4 mb-2">
+                                            <label class="form-label fw-bold small">Delegacia / Circunscrição:</label>
+                                            <input type="text" class="form-control" id="inputAlienacaoDelegacia" placeholder="Ex: 167ª Circunscrição">
+                                        </div>
+                                        <div class="col-md-4 mb-2">
+                                            <label class="form-label fw-bold small">E-mail Institucional (Intimações):</label>
+                                            <input type="email" class="form-control" id="inputAlienacaoEmail" placeholder="Ex: dp167circ.afogados@policiacivil.pe.gov.br">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-light border-top-0">
+                            <button type="button" class="btn btn-secondary px-4 fw-bold" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="button" class="btn btn-success px-4 fw-bold" id="btnConfirmarAlienacaoAntecipada">
+                                <i class="fas fa-check me-1"></i> Confirmar e Abrir no Editor
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- ✅ MODAL DE SUGESTÕES PENDENTES DE COLABORADORES -->
             <div class="modal fade" id="modalSugestoesPendentes" tabindex="-1" aria-labelledby="modalSugestoesLabel" aria-hidden="true">
                 <div class="modal-dialog modal-xl modal-dialog-scrollable" style="max-width: 950px;">
@@ -2403,31 +2665,74 @@
             <!-- Modal Gerador de Prompts (Novo) -->
             <div class="modal fade" id="modalPromptGenerator" tabindex="-1" aria-labelledby="modalPromptGeneratorLabel" aria-hidden="true">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title" id="modalPromptGeneratorLabel">📋 Gerador de Prompt para Depoimento</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <div class="modal-content border-0 shadow-lg">
+                        <div class="modal-header bg-gradient bg-primary text-white">
+                            <h5 class="modal-title fw-bold" id="modalPromptGeneratorLabel"><i class="bi bi-magic me-2"></i>Gerador de Prompt e Roteiro de Perguntas (IA)</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
-                        <div class="modal-body">
+                        <div class="modal-body p-4">
+                            <!-- Envolvido Atual -->
+                            <div class="alert alert-light border border-primary-subtle d-flex align-items-center justify-content-between mb-3 py-2 px-3">
+                                <div>
+                                    <small class="text-muted text-uppercase fw-bold" style="font-size:0.75rem;">Envolvido Selecionado:</small>
+                                    <h6 class="mb-0 fw-bold text-primary" id="promptModalNomePessoa">-</h6>
+                                </div>
+                                <span class="badge bg-primary px-3 py-2" id="promptModalPapelPessoa">-</span>
+                            </div>
+
+                            <!-- Seleção de Fontes de Dados -->
+                            <div class="card mb-3 border-0 bg-light">
+                                <div class="card-body p-3">
+                                    <h6 class="fw-bold mb-2 text-dark d-flex align-items-center" style="font-size: 0.9rem;">
+                                        <i class="bi bi-diagram-3 me-2 text-primary"></i>1. Selecione as fontes de informação para a IA cruzar:
+                                    </h6>
+                                    
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="chkPromptIncluirBoe" checked>
+                                        <label class="form-check-label fw-semibold" for="chkPromptIncluirBoe">
+                                            📄 Incluir Histórico Bruto do BOE Original
+                                        </label>
+                                    </div>
+
+                                    <div class="mt-2 pt-2 border-top">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <span class="fw-bold text-secondary small">🟢 Oitivas Concluídas no Cartório (Selecione quais cruzar):</span>
+                                            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="btnPromptMarcarTodasOitivas" style="font-size: 0.75rem;">Marcar/Desmarcar Todas</button>
+                                        </div>
+                                        <div id="containerOitivasDisponiveis" class="d-flex flex-column gap-1 ms-2">
+                                            <small class="text-muted italic"><i class="bi bi-info-circle"></i> Carregando oitivas realizadas...</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Seleção de Tipo de Prompt -->
                             <div class="mb-3">
-                                <label for="selectTipoPrompt" class="form-label">Tipo de Prompt</label>
-                                <select class="form-select" id="selectTipoPrompt">
+                                <label for="selectTipoPrompt" class="form-label fw-bold text-dark d-flex align-items-center style="font-size: 0.9rem;">
+                                    <i class="bi bi-patch-question me-2 text-primary"></i>2. Tipo de Prompt / Objetivo Desejado:
+                                </label>
+                                <select class="form-select border-primary" id="selectTipoPrompt">
                                     <option value="">Carregando...</option>
                                 </select>
                             </div>
-                            <div class="mb-3">
-                                <label for="textareaPromptGerado" class="form-label">Prompt Gerado (Pronto para copiar)</label>
-                                <textarea class="form-control" id="textareaPromptGerado" rows="12" style="font-family: monospace; font-size: 13px;"></textarea>
+
+                            <!-- Área do Prompt Gerado -->
+                            <div class="mb-2">
+                                <label for="textareaPromptGerado" class="form-label fw-bold text-dark d-flex align-items-center justify-content-between">
+                                    <span><i class="bi bi-card-text me-2 text-success"></i>3. Prompt Gerado (Pronto para copiar):</span>
+                                    <button type="button" class="btn btn-sm btn-outline-primary py-0" id="btnAtualizarPromptManual"><i class="bi bi-arrow-clockwise me-1"></i>Regerar</button>
+                                </label>
+                                <textarea class="form-control bg-dark text-light p-3" id="textareaPromptGerado" rows="10" style="font-family: 'Fira Code', 'Courier New', monospace; font-size: 12.5px; border-radius: 8px;"></textarea>
                                 <div class="form-text text-warning mt-2" id="avisoHistoricoFaltando" style="display: none;">
-                                    <i class="bi bi-exclamation-triangle-fill"></i> O histórico deste BOE não estava em cache. Por favor, cole manualmente o HISTÓRICO no final do texto acima antes de copiar.
+                                    <i class="bi bi-exclamation-triangle-fill"></i> Nenhuma fonte selecionada ou disponível. Cole manualmente o texto do BOE/Depoimentos se necessário.
                                 </div>
                             </div>
                         </div>
-                        <div class="modal-footer d-flex justify-content-between">
+                        <div class="modal-footer bg-light d-flex justify-content-between">
                             <div><span class="badge bg-secondary" id="badgeTipoCrimePrompt"></span></div>
                             <div>
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
-                                <button type="button" class="btn btn-primary" id="btnCopiarPrompt"><i class="bi bi-clipboard"></i> Copiar Prompt</button>
+                                <button type="button" class="btn btn-success fw-bold px-4 shadow-sm" id="btnCopiarPrompt"><i class="bi bi-clipboard me-1"></i> Copiar Prompt</button>
                             </div>
                         </div>
                     </div>
@@ -2614,6 +2919,7 @@
                 pesquisar: "{{ route('inicio.pesquisar') }}",
                 salvar: "{{ route('inicio.salvar') }}",
                 buscar: "{{ url('/inicio/buscar') }}",
+                buscarPorBoe: "{{ url('/inicio/buscar-por-boe') }}",
                 atualizar: "{{ url('/inicio/atualizar') }}",
                 excluir: "{{ url('/inicio/excluir') }}"
             },
@@ -2657,7 +2963,7 @@
     </script>
 
     <!-- ✅ CORREÇÃO: Rotas PRIMEIRO (cache-busting p/ evitar JS antigo no navegador) -->
-    <script src="{{ asset('js/rotas_impressao.js') }}?v={{ time() }}_fix3"></script>
+    <script src="{{ asset('js/rotas_impressao.js') }}?v={{ time() }}_parteServico"></script>
 
     <!-- Chart.js para os gráficos de Distribuição de Status -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -2665,7 +2971,7 @@
     <!-- ✅✅✅ ORDEM CORRIGIDA DOS SCRIPTS -->
     <script src="{{ asset('js/vinculos_boe_simples.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/vinculos_completo.js') }}?v={{ time() }}"></script>
-    <script src="{{ asset('js/script.js') }}?v={{ time() }}_fix4"></script>
+    <script src="{{ asset('js/script.js') }}?v={{ time() }}_legibilidadeResultados"></script>
     <script src="{{ asset('js/menu_lateral.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/config_pessoais.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/script_apfd.js') }}?v={{ time() }}_fix3"></script>
@@ -3034,9 +3340,8 @@
 
     @include('partials.modal_reconhecimento')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
-    <script src="{{ asset('js/core.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/DocumentoService.js') }}?v={{ time() }}"></script>
-    <script src="{{ asset('js/chips_envolvidos.js') }}?v={{ time() }}"></script>
+    <script src="{{ asset('js/chips_envolvidos.js') }}?v={{ time() }}_novoVisualChips"></script>
     <script src="{{ asset('js/script_condutor_apfd.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/script_vitima1.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/script_testemunha1.js') }}?v={{ time() }}"></script>
@@ -3127,6 +3432,10 @@
             // Aguarda a inicialização completa do OcorrenciasApp antes de carregar
             const tentarCarregar = (tentativas) => {
                 if (window.OcorrenciasApp && typeof window.OcorrenciasApp.carregarDadosRegistro === 'function') {
+                    if (typeof $ !== 'undefined') {
+                        $('#abasPrincipais a[href="#aba-inicio"]').tab('show');
+                        $('#subAbasInicio a[href="#dados"]').tab('show');
+                    }
                     window.OcorrenciasApp.carregarDadosRegistro(parseInt(abrirId, 10));
                     // Limpa o parâmetro da URL sem recarregar a página
                     history.replaceState(null, '', '/ip-apfd');
@@ -3141,47 +3450,67 @@
         }
     })();
     </script>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const btnFormatar = document.getElementById('btnFormatarApreensaoLimpa');
+        if (btnFormatar) {
+            btnFormatar.addEventListener('click', function() {
+                const ta = document.getElementById('inputApreensao');
+                if (!ta || !ta.value.trim()) {
+                    if (typeof Swal !== 'undefined') Swal.fire('Aviso', 'Nenhum texto de apreensão para formatar.', 'info');
+                    return;
+                }
+
+                let texto = ta.value;
+                let linhas = texto.split('\n');
+                let limpas = [];
+                let contador = 1;
+
+                linhas.forEach(linha => {
+                    let l = linha.trim();
+                    if (!l) return;
+
+                    // Se for título de grupo
+                    if (l.startsWith('<strong>') || l.startsWith('Objetos apreendidos')) {
+                        limpas.push('\n' + l);
+                        return;
+                    }
+
+                    // Remover sujeiras redundantes do BOE
+                    l = l.replace(/,\s*Mod:\s*NÃO INFORMADO/gi, '');
+                    l = l.replace(/,\s*número de série\s*NÃO INFORMADO/gi, '');
+                    l = l.replace(/Marca:\s*NÃO INFORMADO,\s*/gi, '');
+                    l = l.replace(/Cor:\s*NÃO INFORMADO,\s*/gi, '');
+                    l = l.replace(/;\s*$/g, '').replace(/\.\s*$/g, '');
+
+                    if (l) {
+                        let num = String(contador++).padStart(2, '0');
+                        limpas.push(`ITEM ${num}: ${l}.`);
+                    }
+                });
+
+                ta.value = limpas.join('\n').trim();
+
+                const badge = document.getElementById('badgeContadorItens');
+                if (badge) badge.innerText = (contador - 1) + ' itens formatados';
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Apreensão Formatada!',
+                        text: 'Todas as redundâncias (NÃO INFORMADO) foram removidas e a lista foi organizada.',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                }
+            });
+        }
+    });
     </script>
 
     <!-- Offcanvas do Copiloto IA -->
-    <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasCopilot" aria-labelledby="offcanvasCopilotLabel" style="width: 400px; background-color: #1e1e2d; color: #fff; border-right: 1px solid rgba(255, 255, 255, 0.1);">
-        <div class="offcanvas-header d-flex justify-content-between align-items-center" style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
-            <h5 class="offcanvas-title mb-0" id="offcanvasCopilotLabel" style="font-size: 1.1rem;">
-                <i class="bi bi-robot text-info me-2"></i>Assistente IA
-            </h5>
-            <div class="d-flex align-items-center">
-                <button type="button" class="btn btn-sm btn-outline-secondary me-2" id="btnCopilotClear" title="Nova Conversa / Limpar" style="border: none; color: #adb5bd;">
-                    <i class="bi bi-eraser-fill"></i> Limpar
-                </button>
-                <button type="button" class="btn-close btn-close-white m-0" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-            </div>
-        </div>
-        <div class="offcanvas-body d-flex flex-column" style="padding: 0;">
-            <!-- Área de Mensagens -->
-            <div id="copilotChatBox" class="flex-grow-1 p-3" style="overflow-y: auto; display: flex; flex-direction: column; gap: 15px; background-color: #1a1a27;">
-                <!-- Mensagem de boas vindas -->
-                <div class="d-flex align-items-start">
-                    <div class="bg-primary text-white p-2 rounded-3" style="max-width: 85%; font-size: 0.9rem; border-bottom-left-radius: 0 !important;">
-                        Olá! Eu sou o assistente virtual do Sisdepol. Posso ajudar a analisar o BOE, preencher dados ou abrir oitivas automaticamente. O que deseja fazer?
-                    </div>
-                </div>
-            </div>
-            <!-- Área de Digitação -->
-            <div class="p-3" style="border-top: 1px solid rgba(255, 255, 255, 0.1); background-color: #1e1e2d;">
-                <form id="copilotForm">
-                    <div class="input-group">
-                        <textarea class="form-control" id="copilotInput" rows="1" placeholder="Digite seu comando..." style="background-color: rgba(255, 255, 255, 0.05); color: #fff; border: 1px solid rgba(255, 255, 255, 0.1); resize: none;"></textarea>
-                        <button class="btn btn-info" type="submit" id="btnCopilotSend">
-                            <i class="bi bi-send"></i>
-                        </button>
-                    </div>
-                    <div class="mt-2 text-end">
-                        <small class="text-muted" style="font-size: 0.75rem;">Powered by DeepSeek AI</small>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+    @include('components.copilot_offcanvas')
     
     <script src="{{ asset('js/copilot.js') }}?v={{ time() }}"></script>
 </body>

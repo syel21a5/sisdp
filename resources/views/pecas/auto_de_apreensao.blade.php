@@ -42,81 +42,149 @@
 
         <div class="editor-area">
             <div id="editor" class="preservar-espacamento">
-                <!-- CONTEÚDO DO AUTO DE APREENSÃO -->
-                <p style="text-align: center; line-height: 1.6; margin: 0.2em 0; padding: 0;">
-                    <strong style="font-size: 20pt;">AUTO DE APRESENTAÇÃO E APREENSÃO</strong>
-                </p>
-                <p style="line-height: 1.6; margin: 0.2em 0; padding: 0;">&nbsp;</p>
-                <p style="text-align: justify; line-height: 1.6; margin: 0.2em 0; padding: 0;">
+                <!-- TÍTULO PRINCIPAL EM DESTAQUE OFICIAL -->
+                <table style="width: 100%; border-collapse: collapse; margin: 10px 0 16px 0; border: 1.5px solid #000; background-color: #f2f2f2;">
+                    <tr>
+                        <td style="padding: 8px 12px; text-align: center;">
+                            <div style="font-family: 'Arial Black', Arial, sans-serif; font-size: 14pt; font-weight: 900; letter-spacing: 1.5px; color: #000; text-transform: uppercase; line-height: 1.25;">
+                                AUTO DE APRESENTAÇÃO E APREENSÃO
+                            </div>
+                            <div style="font-family: Arial, sans-serif; font-size: 10pt; font-weight: bold; letter-spacing: 1px; color: #222; text-transform: uppercase; margin-top: 3px;">
+                                BOLETIM DE OCORRÊNCIA Nº {{ !empty($dadosArray['boe']) ? $dadosArray['boe'] : 'NÃO INFORMADO' }}
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <p style="text-align: justify; line-height: 1.6; margin: 0.6em 0; padding: 0; text-indent: 1.5cm;">
                     Aos <strong>{{ !empty($dadosArray['data_ext']) ? $dadosArray['data_ext'] : 'NÃO INFORMADO' }}</strong>, nesta Cidade de
-                    <strong>{{ !empty($dadosArray['cidade']) ? $dadosArray['cidade'] : 'NÃO INFORMADO' }}</strong>, Estado de Pernambuco,
-                    no Cartório desta Delegacia de Polícia, onde presente se encontrava o (a) Bel. (a)
-                    <strong>{{ !empty($dadosArray['delegado']) ? $dadosArray['delegado'] : 'NÃO INFORMADO' }}</strong>, respectivo (a) Delegado (a),
-                    comigo, Escrivão(ã) <strong>{{ !empty($dadosArray['escrivao']) ? $dadosArray['escrivao'] : 'NÃO INFORMADO' }}</strong> de seu cargo,
-                    ao final assinado, aí compareceu o <strong>APRESENTADOR: {{ !empty($dadosArray['nome']) ? $dadosArray['nome'] : 'NÃO INFORMADO' }}</strong>,
-                    já qualificado nos autos, <strong>o qual na presença das testemunhas abaixo assinadas apresentou à Autoridade Policial o que a seguir passa a expor:</strong>
+                    <strong>{{ !empty($dadosArray['cidade']) ? $dadosArray['cidade'] : 'AFOGADOS DA INGAZEIRA' }}</strong>, Estado de Pernambuco,
+                    no Cartório desta Delegacia de Polícia, onde presente se encontrava o(a) Bel.(a)
+                    <strong>{{ !empty($dadosArray['delegado']) ? $dadosArray['delegado'] : 'NÃO INFORMADO' }}</strong>, respectivo(a) Delegado(a) de Polícia,
+                    comigo, Escrivão(ã) <strong>{{ !empty($dadosArray['escrivao']) ? $dadosArray['escrivao'] : 'NÃO INFORMADO' }}</strong> ao final assinado, compareceu o <strong>APRESENTADOR: {{ !empty($dadosArray['nome']) ? $dadosArray['nome'] : 'NÃO INFORMADO' }}</strong>,
+                    já qualificado nos autos, <strong>o qual, na presença das testemunhas abaixo nominadas, apresentou à Autoridade Policial os bens e objetos descritos na relação a seguir:</strong>
                 </p>
-                <p style="line-height: 1.6; margin: 0.2em 0; padding: 0;">&nbsp;</p>
+
+                <p style="line-height: 1.5; margin: 0.4em 0; padding: 0;">&nbsp;</p>
+
+                <!-- BARRA DE TÍTULO DA RELAÇÃO DE BENS -->
+                <p style="text-align: justify; line-height: 1.4; margin: 12px 0 8px 0; font-family: Arial, sans-serif; font-weight: 900; font-size: 11pt; background: #f4f5f7; border-left: 5px solid #000; border-bottom: 1.5px solid #000; padding: 6px 12px; text-transform: uppercase; letter-spacing: 0.8px; color: #000;">
+                    RELAÇÃO DISCRIMINADA DOS BENS E OBJETOS APREENDIDOS
+                </p>
+
                 @php
-                    $apreensaoFormatada = 'NÃO INFORMADO';
+                    $apreensaoHtml = '';
                     if (!empty($dadosArray['apreensao'])) {
-                        $linhas = array_values(array_filter(array_map('trim', explode("\n", $dadosArray['apreensao']))));
+                        $rawText = $dadosArray['apreensao'];
+                        // Dividir por quebras de linha ou ponto e vírgula
+                        $linhas = array_values(array_filter(array_map('trim', explode("\n", $rawText))));
+                        
                         if (count($linhas) > 0) {
-                            $linhasFormatadas = [];
-                            $totalLinhas = count($linhas);
+                            $itemsFormatted = [];
+                            $itemCount = 1;
                             
-                            foreach ($linhas as $idx => $linha) {
-                                // Se for cabeçalho de grupo de autores
+                            foreach ($linhas as $linha) {
+                                // Se for cabeçalho de grupo de pessoas/autores
                                 if (strpos($linha, '<strong>') === 0 || preg_match('/^Objetos apreendidos/i', $linha)) {
-                                    // Adiciona um espaçamento extra antes do cabeçalho (se não for o primeiro item)
-                                    $prefix = ($idx > 0) ? '<br><br>' : '';
-                                    $linhasFormatadas[] = $prefix . $linha;
+                                    $itemsFormatted[] = '<div style="font-weight: bold; margin: 12px 0 6px 0; font-size: 10.5pt; color: #000; text-transform: uppercase; border-bottom: 1px solid #ccc; padding-bottom: 2px;">' . strip_tags($linha, '<strong>') . '</div>';
                                     continue;
                                 }
 
-                                $linha = rtrim($linha, ';.');
-                                $proximaLinha = isset($linhas[$idx + 1]) ? $linhas[$idx + 1] : null;
-                                
-                                // É a última linha de tudo ou a última linha deste grupo?
-                                $isLastOfGroup = ($idx === $totalLinhas - 1) || ($proximaLinha && (strpos($proximaLinha, '<strong>') === 0 || preg_match('/^Objetos apreendidos/i', $proximaLinha)));
-                                
-                                if ($isLastOfGroup) {
-                                    $linhasFormatadas[] = $linha . '.';
-                                } else {
-                                    $linhasFormatadas[] = $linha . ';';
+                                // Limpeza de sujeiras como 'Mod: NÃO INFORMADO', 'número de série NÃO INFORMADO'
+                                $limpo = $linha;
+                                $limpo = preg_replace('/,\s*Mod:\s*NÃO INFORMADO/i', '', $limpo);
+                                $limpo = preg_replace('/,\s*número de série\s*NÃO INFORMADO/i', '', $limpo);
+                                $limpo = preg_replace('/Marca:\s*NÃO INFORMADO,\s*/i', '', $limpo);
+                                $limpo = preg_replace('/Cor:\s*NÃO INFORMADO,\s*/i', '', $limpo);
+                                $limpo = rtrim(trim($limpo), ';.');
+
+                                if (!empty($limpo)) {
+                                    $numStr = sprintf("%02d", $itemCount++);
+                                    $itemsFormatted[] = '
+                                    <div style="background: #fafafa; border: 1px solid #e0e0e0; border-left: 4px solid #000; padding: 8px 12px; margin-bottom: 6px; font-size: 10.5pt; line-height: 1.5; color: #000;">
+                                        <strong style="color: #000; margin-right: 6px;">ITEM ' . $numStr . ':</strong> ' . $limpo . '.
+                                    </div>';
                                 }
                             }
-                            $apreensaoFormatada = implode('<br>', $linhasFormatadas);
+                            $apreensaoHtml = implode('', $itemsFormatted);
                         }
                     }
-                @endphp
-                <p style="text-align: justify; line-height: 1.6; margin: 0.2em 0; padding: 0;">
-                    <strong>{!! $apreensaoFormatada !!}</strong>
-                </p>
-                <p style="line-height: 1.6; margin: 0.2em 0; padding: 0;">&nbsp;</p>
-                <p style="text-align: justify; line-height: 1.6; margin: 0.2em 0; padding: 0;">
-                    Que se referiu haver apreendido o material supra {!! !empty($dadosArray['texto_poder_de']) ? $dadosArray['texto_poder_de'] : 'em poder de <span style="background-color: cyan;">INSERIR NOME DO AUTOR</span>' !!};
-                    Fato alusivo ao Boletim de Ocorrência nº <strong>{{ !empty($dadosArray['boe']) ? $dadosArray['boe'] : 'NÃO INFORMADO' }}</strong>.
-                    Nada mais havendo a constar, determinou a Autoridade Policial que fosse lavrado o presente auto, assinando-o juntamente com o apresentador,
-                    as testemunhas, e comigo, escrivão que o digitei.
-                </p>
-                <p style="line-height: 1.6; margin: 0.2em 0; padding: 0;">&nbsp;</p>
-                <p style="line-height: 1.6; margin: 0.2em 0; padding: 0;">&nbsp;</p>
 
-                <!-- Área de assinaturas -->
-                <div class="assinatura-area">
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;">&nbsp;</p>
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;"><strong>{{ !empty($dadosArray['delegado']) ? $dadosArray['delegado'] : 'NÃO INFORMADO' }}</strong></p>
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;">Autoridade Policial</p>
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;">&nbsp;</p>
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;">Apresentador:</p>
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;">&nbsp;</p>
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;">Testemunha:</p>
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;">&nbsp;</p>
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;">Testemunha:</p>
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;">&nbsp;</p>
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;"><strong>{{ !empty($dadosArray['escrivao']) ? $dadosArray['escrivao'] : 'NÃO INFORMADO' }}</strong></p>
-                    <p style="line-height: 1.4; margin: 0.1em 0; padding: 0;">Escrivão de Policia</p>
+                    if (empty($apreensaoHtml)) {
+                        $apreensaoHtml = '
+                        <div style="background: #fafafa; border: 1px solid #e0e0e0; border-left: 4px solid #000; padding: 10px 14px; font-size: 10.5pt; color: #000;">
+                            <strong>ITEM 01:</strong> Nenhum objeto especificado.
+                        </div>';
+                    }
+                @endphp
+
+                <div style="margin: 10px 0 16px 0;">
+                    {!! $apreensaoHtml !!}
+                </div>
+
+                <p style="text-align: justify; line-height: 1.6; margin: 0.6em 0; padding: 0; text-indent: 1.5cm;">
+                    O Apresentador declarou haver apreendido o(s) material(is) discriminado(s) acima {!! !empty($dadosArray['texto_poder_de']) ? $dadosArray['texto_poder_de'] : 'em poder de <span style="background-color: cyan;">INSERIR NOME DO AUTOR</span>' !!}, referente aos fatos registrados no Boletim de Ocorrência nº <strong>{{ !empty($dadosArray['boe']) ? $dadosArray['boe'] : 'NÃO INFORMADO' }}</strong>.
+                </p>
+
+                <p style="text-align: justify; line-height: 1.6; margin: 0.6em 0; padding: 0; text-indent: 1.5cm;">
+                    Nada mais havendo a constar, determinou a Autoridade Policial o encerramento do presente Auto de Apresentação e Apreensão, o qual, lido e achado conforme, vai devidamente assinado pela Autoridade Policial, pelo Apresentador, pelas testemunhas presenciais e por mim, Escrivão de Polícia que o digitei.
+                </p>
+
+                <p style="line-height: 1.5; margin: 0.4em 0; padding: 0;">&nbsp;</p>
+
+                <p style="text-align: left; line-height: 1.6; margin: 0.2em 0; padding: 0;">
+                    {{ !empty($dadosArray['cidade']) ? mb_strtoupper($dadosArray['cidade']) : 'AFOGADOS DA INGAZEIRA' }} – PE, {{ !empty($dadosArray['data_comp']) ? mb_strtolower($dadosArray['data_comp']) : (!empty($dadosArray['data_ext']) && strpos($dadosArray['data_ext'], 'dias do mês') === false ? $dadosArray['data_ext'] : '30 de março de 2026') }}.
+                </p>
+
+                <p style="line-height: 1.5; margin: 0.4em 0; padding: 0;">&nbsp;</p>
+
+                <!-- ASSINATURAS DO AUTO DE APREENSÃO -->
+                <div style="margin-top: 30px; page-break-inside: avoid; break-inside: avoid;">
+                    <!-- DELEGADO -->
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <div style="border-top: 1.5px solid #000; padding-top: 4px; display: inline-block; width: 65%;">
+                            <strong style="font-size: 10.5pt; color: #000;">{{ !empty($dadosArray['delegado']) ? mb_strtoupper($dadosArray['delegado']) : 'DELEGADO(A) DE POLÍCIA' }}</strong><br>
+                            <span style="font-size: 9.5pt; color: #333;">Autoridade Policial</span>
+                        </div>
+                    </div>
+
+                    <!-- APRESENTADOR E ESCRIVÃO -->
+                    <table style="width: 100%; border: none; border-collapse: collapse; margin-bottom: 25px;">
+                        <tr>
+                            <td style="width: 46%; text-align: center; border: none; vertical-align: top; padding: 0;">
+                                <div style="border-top: 1.5px solid #000; padding-top: 4px; margin: 0 auto; width: 90%;">
+                                    <strong style="font-size: 10pt; color: #000;">{{ !empty($dadosArray['nome']) ? mb_strtoupper($dadosArray['nome']) : 'APRESENTADOR' }}</strong><br>
+                                    <span style="font-size: 9pt; color: #333;">Apresentador / Condutor</span>
+                                </div>
+                            </td>
+                            <td style="width: 8%;"></td>
+                            <td style="width: 46%; text-align: center; border: none; vertical-align: top; padding: 0;">
+                                <div style="border-top: 1.5px solid #000; padding-top: 4px; margin: 0 auto; width: 90%;">
+                                    <strong style="font-size: 10pt; color: #000;">{{ !empty($dadosArray['escrivao']) ? mb_strtoupper($dadosArray['escrivao']) : 'ESCRIVÃO(Ã) DE POLÍCIA' }}</strong><br>
+                                    <span style="font-size: 9pt; color: #333;">Escrivão(ã) de Polícia</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- TESTEMUNHAS -->
+                    <table style="width: 100%; border: none; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 46%; text-align: center; border: none; vertical-align: top; padding: 0;">
+                                <div style="border-top: 1.5px solid #000; padding-top: 4px; margin: 0 auto; width: 90%;">
+                                    <strong style="font-size: 9.5pt; color: #000;">1ª TESTEMUNHA</strong><br>
+                                    <span style="font-size: 8.5pt; color: #444;">CPF: ______________________</span>
+                                </div>
+                            </td>
+                            <td style="width: 8%;"></td>
+                            <td style="width: 46%; text-align: center; border: none; vertical-align: top; padding: 0;">
+                                <div style="border-top: 1.5px solid #000; padding-top: 4px; margin: 0 auto; width: 90%;">
+                                    <strong style="font-size: 9.5pt; color: #000;">2ª TESTEMUNHA</strong><br>
+                                    <span style="font-size: 8.5pt; color: #444;">CPF: ______________________</span>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
                 </div>
             </div>
 

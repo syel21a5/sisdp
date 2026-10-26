@@ -594,16 +594,90 @@ TPL
     ],
 
     // =========================================================================
+    // ROTEIRO DE PERGUNTAS / CONFRONTAÇÃO (IA CRUZADA)
+    // =========================================================================
+    'roteiro_perguntas' => [
+        'titulo' => '❓ Roteiro de Perguntas & Inquirição (Confrontação)',
+        'descricao' => 'Gera um questionário inteligente de perguntas baseado no BOE e oitivas já colhidas',
+        'template' => <<<'TPL'
+ROTEIRO INTELIGENTE DE PERGUNTAS E INQUIRIÇÃO POLICIAL
+
+Dados do Procedimento:
+- BOE: {{BOE_NUMERO}}
+- Data do Fato: {{DATA_FATO}} | Hora: {{HORA_FATO}} | Local: {{LOCAL_FATO}}
+- Natureza: {{INCIDENCIA_PENAL}}
+- Delegacia: {{DELEGACIA}}
+
+Qualificação da Pessoa a ser Inquirida:
+- Nome: {{NOME}}
+- Papel no Procedimento: {{LISTA_ENVOLVIDOS}}
+
+Você é um Assistente Investigativo da Polícia Civil (Especialista em Oitivas e Técnica de Interrogatório).
+Sua tarefa é analisar rigorosamente todo o acervo fático (BOE e/ou depoimentos anteriores colhidos no cartório) e ELABORAR UM ROTEIRO DE PERGUNTAS E QUESTIONAMENTOS ESTRATÉGICOS para serem feitos durante a oitiva de {{NOME}}.
+
+DIRETRIZES PARA AS PERGUNTAS:
+1. **Perguntas de Esclarecimento Geral:** Pergunte sobre a versão da pessoa quanto à data, horário e local dos fatos.
+2. **Confrontação & Cruzamento de Depoimentos:** Se houver depoimentos prévios de condutores, vítimas ou testemunhas, elabore perguntas diretas sobre o que disseram a respeito de {{NOME}} ou sobre pontos de contradição.
+3. **Detalhamento da Conduta:** Pergunte objetivamente sobre motivação, eventual uso de violência/ameaça, destinação de bens apreendidos ou participação de terceiros.
+4. **Respeito aos Direitos:** Formate o questionário de modo claro, numerado (1., 2., 3...) para ser lido e preenchido durante a oitiva no cartório.
+
+TEXTO DO BOE E DEPOIMENTOS ANTERIORES PARA ANÁLISE E CRUZAMENTO:
+
+{{HISTORICO_BOE}}
+TPL
+    ],
+
+    // =========================================================================
     // CORREÇÃO / REVISÃO (PROMPT 0000)
     // =========================================================================
     'correcao' => [
-        'titulo' => 'Revisão de Depoimento',
-        'descricao' => 'Revisa e corrige um depoimento já escrito',
+        'titulo' => '🔍 Revisão & Auditoria de Depoimento (Lacunas e Contradições)',
+        'descricao' => 'Analisa o depoimento digitado em busca de contradições, lacunas investigativas e pontos omissos',
+        'template' => <<<'TPL'
+AUDITORIA INVESTIGATIVA E REVISÃO CRÍTICA DE OITIVA
+
+Dados do Procedimento:
+- BOE: {{BOE_NUMERO}}
+- Data do Fato: {{DATA_FATO}} | Hora: {{HORA_FATO}} | Local: {{LOCAL_FATO}}
+- Natureza Legal: {{INCIDENCIA_PENAL}}
+- Unidade Policial: {{DELEGACIA}}
+
+Pessoa Qualificada / Oitada:
+- Nome: {{NOME}}
+- Papel no Procedimento: {{LISTA_ENVOLVIDOS}}
+
+Você é um Especialista em Inteligência Policial e Direito Processual Penal (Auditor Investigativo).
+Sua missão é realizar uma ANÁLISE CRÍTICA E REVISÃO DE CONSISTÊNCIA do termo/depoimento fornecido abaixo, cruzando-o com os dados do BOE e demais oitivas do procedimento.
+
+SUA REVISÃO DEVE APONTAR OBJETIVAMENTE:
+
+1. ⚠️ CONTRADIÇÕES E INCONSISTÊNCIAS FÁTICAS:
+- Aponte qualquer divergência entre a versão apresentada por {{NOME}} e o histórico do BOE ou depoimentos de outros envolvidos (ex: horários, locais, veículo utilizado, presença de terceiros, valores ou dinâmica dos fatos).
+
+2. ❓ LACUNAS INVESTIGATIVAS E PERGUNTAS COMPLEMENTARES:
+- Identifique pontos omissos ou detalhes essenciais que faltaram esclarecer no depoimento antes da finalização (ex: notas fiscais, meio de pagamento/PIX, características físicas de suspeitos citados, itinerário de fuga, destino de bens apreendidos).
+- Sugira 3 a 5 perguntas diretas para o Escrivão/Delegado fazer IMEDIATAMENTE a {{NOME}} para sanar essas lacunas durante a oitiva no cartório.
+
+3. 🛡️ ELEMENTO SUBJETIVO E ENQUADRAMENTO LEGAL:
+- Verifique se o relato traz elementos suficientes sobre dolo/culpa ou teses de defesa (ex: boa-fé, desconhecimento da origem ilícita, legítima defesa, etc.).
+
+4. 📝 SUGESTÕES DE REDAÇÃO E CLAREZA TÉCNICA:
+- Indique se há trechos ambíguos ou frases que necessitem de maior clareza técnica.
+
+TEXTO DO BOE E DEPOIMENTOS/TERMOS PARA ANÁLISE:
+
+{{HISTORICO_BOE}}
+TPL
+    ],
+
+    'formatacao_redacao' => [
+        'titulo' => '✨ Formatação & Correção Gramatical do Termo',
+        'descricao' => 'Ajusta ortografia, gramática e formatação oficial (QUE em caixa alta)',
         'template' => <<<'TPL'
 AGORA VOCÊ É UM ASSISTENTE ESPECIALIZADO EM REVISÃO, correção e formatação de textos oficiais. Sua tarefa é revisar e organizar o texto fornecido, seguindo estas diretrizes detalhadas:
 
-- mantenha a precisão e a clareza em todos os depoimentos;
-- corrija erros de português, incluindo ortografia, gramática, concordância e regência verbal e nominal;
+- Mantenha a precisão e a clareza em todos os depoimentos;
+- Corrija erros de português, incluindo ortografia, gramática, concordância e regência verbal e nominal;
 - Ajuste a pontuação, como vírgulas, pontos, travessões e outros sinais, para garantir clareza e coesão;
 - ATENÇÃO: Insira "QUE" (em caixa alta e negrito) no INÍCIO DE CADA PARÁGRAFO;
 - Destaque os nomes de pessoas e codinomes em caixa alta e negrito (EXEMPLO);

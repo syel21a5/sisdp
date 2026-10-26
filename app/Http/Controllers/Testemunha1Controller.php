@@ -31,8 +31,8 @@ class Testemunha1Controller extends Controller
         }
 
         $registros = $query->orderBy('Nome', 'asc')
-            ->limit(5)
-            ->get(['IdCad', 'Nome', 'CPF', 'RG', 'Alcunha', 'Nascimento']);
+            ->limit(10)
+            ->get(['IdCad', 'Nome', 'CPF', 'RG', 'Alcunha', 'Nascimento', 'Mae']);
 
         return response()->json(['success' => true, 'data' => $registros]);
     }
@@ -41,8 +41,8 @@ class Testemunha1Controller extends Controller
     {
         $registros = DB::table('cadpessoa')
             ->orderBy('created_at', 'desc')
-            ->limit(5)
-            ->get(['IdCad', 'Nome', 'CPF', 'RG', 'Alcunha', 'Nascimento']);
+            ->limit(10)
+            ->get(['IdCad', 'Nome', 'CPF', 'RG', 'Alcunha', 'Nascimento', 'Mae']);
 
         return response()->json([
             'success' => true,

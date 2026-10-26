@@ -69,7 +69,7 @@ def select_proxy(prefer_tunnel: bool = True) -> dict:
     """
     # 1) Túnel do PC (melhor opção: IP residencial brasileiro)
     if prefer_tunnel and _tunnel_is_open():
-        proxy_settings = {"server": f"socks5h://{TUNNEL_HOST}:{TUNNEL_PORT}"}
+        proxy_settings = {"server": f"socks5://{TUNNEL_HOST}:{TUNNEL_PORT}"}
         return proxy_settings
 
     # 2) Fallback: proxy do .env (Data Impulse)

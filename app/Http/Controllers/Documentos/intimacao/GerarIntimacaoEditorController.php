@@ -278,24 +278,29 @@ $html = '
     // Função para inserir o segundo cabeçalho no local correto
     private function inserirSegundoCabecalho($conteudo, $segundoCabecalho)
     {
-        $segundoCabecalhoComEspaco = '<div style="height:16px;"></div><br>' . $segundoCabecalho;
+        // Linha tracejada com um espaçamento (enter) acima e outro abaixo
+        $linhaDivisoria = '
+        <div style="margin: 18px 0 16px 0; text-align: center;">
+            <div style="border-top: 1px dashed #555; width: 100%;"></div>
+        </div>';
+        $segundoCabecalhoComLinha = $linhaDivisoria . $segundoCabecalho;
         $marcador = '<!-- SEGUNDO CABEÇALHO SERÁ INSERIDO AUTOMATICAMENTE AQUI PELO CONTROLLER -->';
         if (strpos($conteudo, $marcador) !== false) {
-            return str_replace($marcador, $segundoCabecalhoComEspaco, $conteudo);
+            return str_replace($marcador, $segundoCabecalhoComLinha, $conteudo);
         }
 
-        $padraoRecebedor = '/Recebedor\(a\):_{5,}<\/p>/';
+        $padraoRecebedor = '/Recebedor\(a\):[^\n<]+<\/p>/i';
         if (preg_match($padraoRecebedor, $conteudo, $matches, PREG_OFFSET_CAPTURE)) {
             $posicao = $matches[0][1] + strlen($matches[0][0]);
-            return substr_replace($conteudo, $segundoCabecalhoComEspaco, $posicao, 0);
+            return substr_replace($conteudo, $segundoCabecalhoComLinha, $posicao, 0);
         }
 
         $posicaoSegundoMandado = strpos($conteudo, 'MANDADO DE INTIMAÇÃO', strpos($conteudo, 'MANDADO DE INTIMAÇÃO') + 1);
         if ($posicaoSegundoMandado !== false) {
-            return substr_replace($conteudo, $segundoCabecalhoComEspaco, $posicaoSegundoMandado, 0);
+            return substr_replace($conteudo, $segundoCabecalhoComLinha, $posicaoSegundoMandado, 0);
         }
 
-        return $conteudo . $segundoCabecalhoComEspaco;
+        return $conteudo . $segundoCabecalhoComLinha;
     }
 
     // Função para converter imagem para base64

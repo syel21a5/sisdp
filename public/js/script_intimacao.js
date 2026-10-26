@@ -254,6 +254,7 @@ window.initIntimacaoIfPresent = function () {
             cidade: $('#inputCidadeIntimacao').val(),
             BOE: $('#inputReferenciaIntimacao').val(),
             Nome: $('#inputNomeIntimacao').val(),
+            condicao: $('#inputCondicaoIntimacao').val() || 'TESTEMUNHA',
             Endereco: $('#inputEnderecoIntimacao').val(),
             Telefone: $('#inputTelefoneIntimacao').val()
         };
@@ -269,12 +270,30 @@ window.initIntimacaoIfPresent = function () {
             return;
         }
 
-        // Converter dados para base64
-        const dadosCodificados = btoa(unescape(encodeURIComponent(JSON.stringify(dadosIntimacao))));
+        // ✅ ABRIR EDITOR VIA POST LIMPO (SEM URL GIGANTE EM BASE64)
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/intimacao';
+        form.target = '_blank';
 
-        // ✅ USAR ROTA GET PARA ABRIR EDITOR
-        const url = `/intimacao/${dadosCodificados}`;
-        window.open(url, '_blank');
+        const csrfToken = $('meta[name="csrf-token"]').attr('content') || '';
+        const inputCsrf = document.createElement('input');
+        inputCsrf.type = 'hidden';
+        inputCsrf.name = '_token';
+        inputCsrf.value = csrfToken;
+        form.appendChild(inputCsrf);
+
+        Object.keys(dadosIntimacao).forEach(key => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = key;
+            input.value = dadosIntimacao[key] || '';
+            form.appendChild(input);
+        });
+
+        document.body.appendChild(form);
+        form.submit();
+        setTimeout(() => $(form).remove(), 1000);
     }
 
     // === IMPORTAÇÃO DE ENVOLVIDOS VIA BOE (SISTEMA DE CHIPS) ===
@@ -768,22 +787,31 @@ window.initIntimacaoIfPresent = function () {
             let badgeSituacao = '';
             const sit = (item.situacao || 'PENDENTE').toUpperCase();
             
-            if (sit === 'PENDENTE') badgeSituacao = '<span class="badge bg-warning text-dark">PENDENTE</span>';
-            else if (sit === 'COMPARECEU') badgeSituacao = '<span class="badge bg-success">COMPARECEU</span>';
-            else if (sit === 'NÃO COMPARECEU') badgeSituacao = '<span class="badge bg-danger">NÃO COMPARECEU</span>';
-            else if (sit === 'REMARCADO') badgeSituacao = '<span class="badge bg-info text-dark">REMARCADO</span>';
+            if (sit === 'PENDENTE') badgeSituacao = '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning px-2 py-1">⏳ PENDENTE</span>';
+            else if (sit === 'COMPARECEU') badgeSituacao = '<span class="badge bg-success-subtle text-success border border-success px-2 py-1">✅ COMPARECEU</span>';
+            else if (sit === 'NÃO COMPARECEU') badgeSituacao = '<span class="badge bg-danger-subtle text-danger border border-danger px-2 py-1">❌ NÃO COMPARECEU</span>';
+            else if (sit === 'REMARCADO') badgeSituacao = '<span class="badge bg-info-subtle text-info-emphasis border border-info px-2 py-1">📅 REMARCADO</span>';
             else badgeSituacao = `<span class="badge bg-secondary">${sit}</span>`;
+
+            const horaExibicao = item.hora ? ` às <strong>${item.hora}h</strong>` : '';
+
+            const telExibicao = item.Telefone ? `<span class="text-muted"><i class="bi bi-whatsapp text-success me-1"></i>${item.Telefone}</span>` : '<span class="text-muted">-</span>';
 
             const $linha = $(`
                 <tr>
-                    <td>${dataFormatada}</td>
-                    <td>${item.BOE || '-'}</td>
-                    <td>${item.Nome || '-'}</td>
-                    <td>${dataOitivaFormatada}</td>
-                    <td class="text-center">${badgeSituacao}</td>
+                    <td class="text-muted"><i class="bi bi-calendar3 me-1"></i>${dataFormatada}</td>
                     <td>
-                        <button type="button" class="btn btn-sm btn-outline-primary btn-selecionar-intimacao" data-id="${item.id}">
-                            <i class="bi bi-check-lg me-1"></i> Selecionar
+                        <span class="badge bg-light text-dark border px-2 py-1" style="font-family: monospace; font-size: 8.5pt; letter-spacing: 0.5px;">
+                            <i class="bi bi-file-earmark-text text-primary me-1"></i>${item.BOE || 'S/N'}
+                        </span>
+                    </td>
+                    <td class="fw-bold text-dark" style="font-size: 9pt;">${item.Nome || '-'}</td>
+                    <td>${telExibicao}</td>
+                    <td><i class="bi bi-alarm text-primary me-1"></i>${dataOitivaFormatada}${horaExibicao}</td>
+                    <td class="text-center">${badgeSituacao}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 btn-selecionar-intimacao" data-id="${item.id}" title="Carregar no Formulário">
+                            <i class="bi bi-box-arrow-in-up-right me-1"></i> Abrir
                         </button>
                     </td>
                 </tr>
@@ -815,6 +843,13 @@ window.initIntimacaoIfPresent = function () {
                         verificarEnvolvidosSalvos(response.data.BOE);
                     }
 
+                    // ✅ MUDAR AUTOMATICAMENTE PARA A ABA "DADOS DA INTIMAÇÃO" E ROLAR PARA O TOPO
+                    const tabDadosTrigger = document.querySelector('a[href="#dados-intimacao"]');
+                    if (tabDadosTrigger) {
+                        const tabInstancia = bootstrap.Tab.getOrCreateInstance(tabDadosTrigger);
+                        tabInstancia.show();
+                    }
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
 
                 } else {
                     mostrarModalErro('Erro ao carregar intimação');
@@ -1064,12 +1099,13 @@ window.initIntimacaoIfPresent = function () {
         limparFormularioIntimacao();
     }
 
-    // === FUNÇÕES PARA O CONTROLE DE INTIMAÇÕES ===
-    function carregarControleIntimacoes(dataInicio = null, dataFim = null) {
-        // Mostrar loading
-        const $corpoTabela = $('#corpoTabelaControle').html('<tr><td colspan="4" class="text-center">Carregando...</td></tr>');
+    // === FUNÇÕES PARA O CONTROLE DE INTIMAÇÕES (DASHBOARD DO CARTÓRIO) ===
+    let cacheIntimacoesControle = [];
+    let filtroControleAtivo = 'hoje';
 
-        // Preparar dados para a requisição
+    function carregarControleIntimacoes(dataInicio = null, dataFim = null) {
+        const $corpoTabela = $('#corpoTabelaControle').html('<tr><td colspan="6" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Carregando dados da pauta...</td></tr>');
+
         const dados = {};
         if (dataInicio) dados.data_inicio = dataInicio;
         if (dataFim) dados.data_fim = dataFim;
@@ -1080,14 +1116,16 @@ window.initIntimacaoIfPresent = function () {
             data: dados,
             success: function (response) {
                 if (response.success && response.data) {
+                    cacheIntimacoesControle = response.data;
                     processarDadosControle(response.data);
+                    renderizarPautaControle(filtroControleAtivo);
                 } else {
-                    $corpoTabela.html('<tr><td colspan="4" class="text-center">Nenhuma intimação encontrada</td></tr>');
+                    $corpoTabela.html('<tr><td colspan="6" class="text-center py-4 text-muted">Nenhuma intimação encontrada no período selecionado.</td></tr>');
                 }
             },
             error: function (xhr) {
-                const erro = xhr.responseJSON?.message || 'Erro ao carregar controle';
-                $corpoTabela.html('<tr><td colspan="4" class="text-center">' + erro + '</td></tr>');
+                const erro = xhr.responseJSON?.message || 'Erro ao carregar pauta do cartório';
+                $corpoTabela.html('<tr><td colspan="6" class="text-center py-4 text-danger">' + erro + '</td></tr>');
                 console.error('Erro no controle:', xhr);
             }
         });
@@ -1097,48 +1135,22 @@ window.initIntimacaoIfPresent = function () {
         const hoje = new Date();
         const amanha = new Date(hoje);
         amanha.setDate(amanha.getDate() + 1);
-        const umaSemana = new Date(hoje);
-        umaSemana.setDate(umaSemana.getDate() + 7);
 
-        // Formatar datas para comparação
         const hojeFormatada = hoje.toLocaleDateString('pt-BR');
         const amanhaFormatada = amanha.toLocaleDateString('pt-BR');
 
-        // Contadores
         let contadorHoje = 0;
         let contadorAmanha = 0;
         let contadorSemana = 0;
         let contadorFaltas = 0;
-        let contadorTotal = 0;
+        let contadorTotal = intimacoes.length;
 
-        // Agrupar por período
-        const intimacoesHoje = [];
-        const intimacoesAmanha = [];
-        const intimacoesSemana = [];
-        const intimacoesFaltas = [];
-        const intimacoesTodas = intimacoes; // Todas as intimações do banco
-
-        // Processar cada intimação do banco
         intimacoes.forEach(function (intimacao) {
             const dataOitivaTexto = formatarDataParaInput(intimacao.dataoitiva);
-            
-            // Dados da intimação
-            const intimacaoData = {
-                id: intimacao.id,
-                nome: intimacao.Nome,
-                boe: intimacao.BOE,
-                dataOitiva: dataOitivaTexto || '-',
-                dataIntimacao: formatarDataParaInput(intimacao.data),
-                hora: intimacao.hora || '-',
-                situacao: (intimacao.situacao || 'PENDENTE').toUpperCase()
-            };
+            const situacao = (intimacao.situacao || 'PENDENTE').toUpperCase();
 
-            contadorTotal++;
-
-            // Verificar se é FALTA (Não Compareceu) - Independente de data
-            if (intimacaoData.situacao === 'NÃO COMPARECEU') {
+            if (situacao === 'NÃO COMPARECEU') {
                 contadorFaltas++;
-                intimacoesFaltas.push(intimacaoData);
             }
 
             if (dataOitivaTexto) {
@@ -1146,156 +1158,53 @@ window.initIntimacaoIfPresent = function () {
                 if (dataOitiva) {
                     const diffDias = Math.ceil((dataOitiva - hoje) / (1000 * 60 * 60 * 24));
 
-                    // Verificar se é para hoje (DATA OITIVA)
                     if (dataOitivaTexto === hojeFormatada) {
                         contadorHoje++;
-                        intimacoesHoje.push(intimacaoData);
                     }
-
-                    // Verificar se é para amanhã (DATA OITIVA)
                     if (dataOitivaTexto === amanhaFormatada) {
                         contadorAmanha++;
-                        intimacoesAmanha.push(intimacaoData);
                     }
-
-                    // Verificar se é para os próximos 7 dias (DATA OITIVA)
                     if (diffDias >= 0 && diffDias <= 7) {
                         contadorSemana++;
-                        intimacoesSemana.push(intimacaoData);
                     }
                 }
             }
         });
 
-        // Atualizar contadores
+        // Atualizar KPIs superiores
         $('#contador-hoje').text(contadorHoje);
         $('#contador-amanha').text(contadorAmanha);
         $('#contador-semana').text(contadorSemana);
         $('#contador-faltas').text(contadorFaltas);
         $('#contador-total').text(contadorTotal);
+    }
 
-        // Preencher tabela de controle
+    function renderizarPautaControle(tipoFiltro) {
+        filtroControleAtivo = tipoFiltro;
         const $corpoTabela = $('#corpoTabelaControle').empty();
 
-        // Adicionar linha para HOJE
-        if (intimacoesHoje.length > 0) {
-            const $linhaHoje = $(`
-                <tr>
-                    <td><strong>HOJE</strong> (${hojeFormatada})</td>
-                    <td><span class="badge bg-danger">${contadorHoje}</span></td>
-                    <td>Intimações com oitiva para hoje</td>
-                    <td>
-                        <button type="button" class="btn btn-sm btn-outline-primary btn-ver-detalhes-periodo" data-periodo="hoje">
-                            <i class="bi bi-eye me-1"></i> Ver Detalhes
-                        </button>
-                    </td>
-                </tr>
-            `);
-            $corpoTabela.append($linhaHoje);
-        }
-
-        // Adicionar linha para AMANHÃ
-        if (intimacoesAmanha.length > 0) {
-            const $linhaAmanha = $(`
-                <tr>
-                    <td><strong>AMANHÃ</strong> (${amanhaFormatada})</td>
-                    <td><span class="badge bg-warning">${contadorAmanha}</span></td>
-                    <td>Intimações com oitiva para amanhã</td>
-                    <td>
-                        <button type="button" class="btn btn-sm btn-outline-primary btn-ver-detalhes-periodo" data-periodo="amanha">
-                            <i class="bi bi-eye me-1"></i> Ver Detalhes
-                        </button>
-                    </td>
-                </tr>
-            `);
-            $corpoTabela.append($linhaAmanha);
-        }
-
-        // Adicionar linha para PRÓXIMOS 7 DIAS
-        if (intimacoesSemana.length > 0) {
-            const $linhaSemana = $(`
-                <tr>
-                    <td><strong>PRÓXIMOS 7 DIAS</strong></td>
-                    <td><span class="badge bg-primary">${contadorSemana}</span></td>
-                    <td>Intimações com oitiva na próxima semana</td>
-                    <td>
-                        <button type="button" class="btn btn-sm btn-outline-primary btn-ver-detalhes-periodo" data-periodo="semana">
-                            <i class="bi bi-eye me-1"></i> Ver Detalhes
-                        </button>
-                    </td>
-                </tr>
-            `);
-            $corpoTabela.append($linhaSemana);
-        }
-
-        // Adicionar linha para TODAS
-        if (intimacoesTodas.length > 0) {
-            const $linhaTotal = $(`
-                <tr>
-                    <td><strong>TODAS AS INTIMAÇÕES</strong></td>
-                    <td><span class="badge bg-secondary">${contadorTotal}</span></td>
-                    <td>Total de intimações no período</td>
-                    <td>
-                        <button type="button" class="btn btn-sm btn-outline-primary btn-ver-detalhes-periodo" data-periodo="todas">
-                            <i class="bi bi-eye me-1"></i> Ver Detalhes
-                        </button>
-                    </td>
-                </tr>
-            `);
-            $corpoTabela.append($linhaTotal);
-        }
-
-        // Adicionar linha para FALTAS
-        if (intimacoesFaltas.length > 0) {
-            const $linhaFaltas = $(`
-                <tr class="table-danger">
-                    <td><strong>NÃO COMPARECERAM</strong></td>
-                    <td><span class="badge bg-danger">${contadorFaltas}</span></td>
-                    <td>Pessoas que não compareceram às oitivas</td>
-                    <td>
-                        <button type="button" class="btn btn-sm btn-danger btn-ver-detalhes-periodo" data-periodo="faltas">
-                            <i class="bi bi-eye me-1"></i> Ver Faltas
-                        </button>
-                    </td>
-                </tr>
-            `);
-            $corpoTabela.append($linhaFaltas);
-        }
-
-        // Se não houver intimações
-        if ($corpoTabela.children().length === 0) {
-            $corpoTabela.append('<tr><td colspan="4" class="text-center">Nenhuma intimação com data de oitiva encontrada</td></tr>');
-        }
-    }
-
-    function mostrarDetalhesPeriodo(periodo) {
-        // Buscar dados atualizados do banco
-        const dataInicio = $('#filtroDataInicio').val();
-        const dataFim = $('#filtroDataFim').val();
-
-        const dados = {};
-        if (dataInicio) dados.data_inicio = dataInicio;
-        if (dataFim) dados.data_fim = dataFim;
-
-        $.ajax({
-            url: rotasIntimacao.controlePeriodo,
-            method: "GET",
-            data: dados,
-            success: function (response) {
-                if (response.success && response.data) {
-                    processarDetalhesPeriodo(periodo, response.data);
-                } else {
-                    $('#conteudoDetalhesData').html('<p class="text-center">Nenhuma intimação encontrada para este período.</p>');
-                }
-            },
-            error: function (xhr) {
-                $('#conteudoDetalhesData').html('<p class="text-center">Erro ao carregar detalhes.</p>');
-                console.error('Erro nos detalhes:', xhr);
+        // Destacar o botão de filtro ativo sem apagar os outros
+        $('.btn-filtro-rapido').each(function() {
+            const $btn = $(this);
+            const filtro = $btn.data('filtro');
+            if (filtro === 'faltas') {
+                $btn.removeClass('btn-danger text-white active').addClass('btn-outline-danger');
+            } else if (filtro === 'todos') {
+                $btn.removeClass('btn-dark text-white active').addClass('btn-outline-dark');
+            } else {
+                $btn.removeClass('btn-primary text-white active').addClass('btn-outline-primary');
             }
         });
-    }
 
-    function processarDetalhesPeriodo(periodo, intimacoes) {
+        const $btnAtivo = $(`.btn-filtro-rapido[data-filtro="${tipoFiltro}"]`);
+        if (tipoFiltro === 'faltas') {
+            $btnAtivo.removeClass('btn-outline-danger').addClass('btn-danger text-white active');
+        } else if (tipoFiltro === 'todos') {
+            $btnAtivo.removeClass('btn-outline-dark').addClass('btn-dark text-white active');
+        } else {
+            $btnAtivo.removeClass('btn-outline-primary').addClass('btn-primary text-white active');
+        }
+
         const hoje = new Date();
         const amanha = new Date(hoje);
         amanha.setDate(amanha.getDate() + 1);
@@ -1303,127 +1212,91 @@ window.initIntimacaoIfPresent = function () {
         const hojeFormatada = hoje.toLocaleDateString('pt-BR');
         const amanhaFormatada = amanha.toLocaleDateString('pt-BR');
 
-        // Coletar intimações do período selecionado
-        const intimacoesDoPeriodo = [];
+        const filtrados = cacheIntimacoesControle.filter(function (item) {
+            const dataOitivaTexto = formatarDataParaInput(item.dataoitiva);
+            const situacao = (item.situacao || 'PENDENTE').toUpperCase();
 
-        intimacoes.forEach(function (intimacao) {
-            const dataOitivaTexto = formatarDataParaInput(intimacao.dataoitiva);
-            if (dataOitivaTexto) {
-                const dataOitiva = converterDataParaObjeto(dataOitivaTexto);
-                if (dataOitiva) {
-                    const diffDias = Math.ceil((dataOitiva - hoje) / (1000 * 60 * 60 * 24));
-
-                    const intimacaoData = {
-                        id: intimacao.id,
-                        nome: intimacao.Nome,
-                        boe: intimacao.BOE,
-                        dataOitiva: dataOitivaTexto,
-                        dataIntimacao: formatarDataParaInput(intimacao.data),
-                        hora: intimacao.hora || '-'
-                    };
-
-                    let incluir = false;
-
-                    switch (periodo) {
-                        case 'hoje':
-                            incluir = (dataOitivaTexto === hojeFormatada);
-                            break;
-                        case 'amanha':
-                            incluir = (dataOitivaTexto === amanhaFormatada);
-                            break;
-                        case 'semana':
-                            incluir = (diffDias >= 0 && diffDias <= 7);
-                            break;
-                        case 'todas':
-                            incluir = true;
-                            break;
-                        case 'faltas':
-                            incluir = (intimacao.situacao === 'NÃO COMPARECEU');
-                            break;
-                    }
-
-                    if (incluir) {
-                        intimacoesDoPeriodo.push(intimacaoData);
-                    }
-                }
+            if (tipoFiltro === 'faltas') {
+                return situacao === 'NÃO COMPARECEU';
             }
+            if (tipoFiltro === 'todos') {
+                return true;
+            }
+            if (!dataOitivaTexto) return false;
+
+            const dataOitiva = converterDataParaObjeto(dataOitivaTexto);
+            if (!dataOitiva) return false;
+
+            const diffDias = Math.ceil((dataOitiva - hoje) / (1000 * 60 * 60 * 24));
+
+            if (tipoFiltro === 'hoje') {
+                return dataOitivaTexto === hojeFormatada;
+            }
+            if (tipoFiltro === 'amanha') {
+                return dataOitivaTexto === amanhaFormatada;
+            }
+            if (tipoFiltro === 'semana') {
+                return diffDias >= 0 && diffDias <= 7;
+            }
+            return true;
         });
 
-        // Definir título do modal
-        let titulo = '';
-        switch (periodo) {
-            case 'hoje':
-                titulo = `Intimações com Oitiva para Hoje (${hojeFormatada})`;
-                break;
-            case 'amanha':
-                titulo = `Intimações com Oitiva para Amanhã (${amanhaFormatada})`;
-                break;
-            case 'semana':
-                titulo = 'Intimações com Oitiva para os Próximos 7 Dias';
-                break;
-            case 'todas':
-                titulo = 'Todas as Intimações no Período';
-                break;
+        if (filtrados.length === 0) {
+            $corpoTabela.html(`<tr><td colspan="6" class="text-center py-4 text-muted">Nenhuma intimação para o filtro selecionado (<strong>${tipoFiltro.toUpperCase()}</strong>).</td></tr>`);
+            return;
         }
 
-        // Preencher modal
-        $('#modalDetalhesDataTitulo').text(titulo);
-        const $conteudo = $('#conteudoDetalhesData').empty();
+        // Ordenar por data da oitiva e hora
+        filtrados.sort((a, b) => {
+            const dataA = a.dataoitiva || '';
+            const dataB = b.dataoitiva || '';
+            if (dataA !== dataB) return dataA.localeCompare(dataB);
+            return (a.hora || '').localeCompare(b.hora || '');
+        });
 
-        if (intimacoesDoPeriodo.length === 0) {
-            $conteudo.append('<p class="text-center">Nenhuma intimação encontrada para este período.</p>');
-        } else {
-            // Ordenar por data da oitiva
-            intimacoesDoPeriodo.sort((a, b) => {
-                return new Date(converterDataParaMySQL(a.dataOitiva)) - new Date(converterDataParaMySQL(b.dataOitiva));
-            });
+        filtrados.forEach(function (item) {
+            const dataOitivaFormatada = formatarDataParaInput(item.dataoitiva) || '-';
+            const horaFormatada = item.hora ? ` às <strong>${item.hora}h</strong>` : '';
+            const situacao = (item.situacao || 'PENDENTE').toUpperCase();
 
-            intimacoesDoPeriodo.forEach(intimacao => {
-                let badgeSituacao = '';
-                const sit = (intimacao.situacao || 'PENDENTE').toUpperCase();
-                
-                if (sit === 'PENDENTE') badgeSituacao = '<span class="badge bg-warning text-dark">PENDENTE</span>';
-                else if (sit === 'COMPARECEU') badgeSituacao = '<span class="badge bg-success">COMPARECEU</span>';
-                else if (sit === 'NÃO COMPARECEU') badgeSituacao = '<span class="badge bg-danger">FALTOU</span>';
-                else if (sit === 'REMARCADO') badgeSituacao = '<span class="badge bg-info text-dark">REMARCADO</span>';
+            let badgeSituacao = '';
+            if (situacao === 'PENDENTE') badgeSituacao = '<span class="badge bg-warning bg-opacity-25 text-warning border border-warning text-dark px-2 py-1"><i class="bi bi-hourglass-split me-1"></i>PENDENTE</span>';
+            else if (situacao === 'COMPARECEU') badgeSituacao = '<span class="badge bg-success bg-opacity-25 text-success border border-success px-2 py-1"><i class="bi bi-check-circle me-1"></i>COMPARECEU</span>';
+            else if (situacao === 'NÃO COMPARECEU') badgeSituacao = '<span class="badge bg-danger bg-opacity-25 text-danger border border-danger px-2 py-1"><i class="bi bi-x-circle me-1"></i>FALTOU</span>';
+            else if (situacao === 'REMARCADO') badgeSituacao = '<span class="badge bg-info bg-opacity-25 text-info border border-info text-dark px-2 py-1"><i class="bi bi-calendar-event me-1"></i>REMARCADO</span>';
+            else badgeSituacao = `<span class="badge bg-secondary px-2 py-1">${situacao}</span>`;
 
-                const $card = $(`
-                    <div class="card mb-2 border-0 shadow-sm ${sit === 'NÃO COMPARECEU' ? 'border-start border-danger border-4' : ''}">
-                        <div class="card-body py-2">
-                            <div class="row align-items-center">
-                                <div class="col-md-2 text-truncate">
-                                    <small class="text-muted">BOE:</small><br>
-                                    <strong class="small">${intimacao.boe || 'N/A'}</strong>
-                                </div>
-                                <div class="col-md-3 text-truncate">
-                                    <small class="text-muted">Nome:</small><br>
-                                    <strong class="small">${intimacao.nome || 'N/A'}</strong>
-                                </div>
-                                <div class="col-md-2 text-truncate">
-                                    <small class="text-muted">Oitiva:</small><br>
-                                    <strong class="small">${intimacao.dataOitiva} ${intimacao.hora}</strong>
-                                </div>
-                                <div class="col-md-2 text-center">
-                                    ${badgeSituacao}
-                                </div>
-                                <div class="col-md-3 text-end">
-                                    <button type="button" class="btn btn-xs btn-primary btn-selecionar-intimacao" data-id="${intimacao.id}" onclick="$('#modalDetalhesData').modal('hide')">
-                                        <i class="bi bi-pencil"></i> Abrir
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                `);
-                $conteudo.append($card);
-            });
-        }
+            const telExibicao = item.Telefone 
+                ? `<a href="https://api.whatsapp.com/send?phone=55${item.Telefone.replace(/\D/g, '')}" target="_blank" class="text-decoration-none text-success fw-semibold"><i class="bi bi-whatsapp me-1"></i>${item.Telefone}</a>` 
+                : '<span class="text-muted">-</span>';
 
-        // Aumentar tamanho do modal para extra large e adicionar classe compact
-        $('#modalDetalhesData .modal-dialog').addClass('modal-xl');
-        $('#modalDetalhesData .modal-body').addClass('compact-modal');
-        $('#modalDetalhesData').modal('show');
+            const $tr = $(`
+                <tr class="${situacao === 'NÃO COMPARECEU' ? 'table-danger' : ''}">
+                    <td><i class="bi bi-clock-history text-primary me-1"></i>${dataOitivaFormatada}${horaFormatada}</td>
+                    <td>
+                        <span class="badge bg-light text-dark border px-2 py-1" style="font-family: monospace; font-size: 8.5pt; letter-spacing: 0.5px;">
+                            <i class="bi bi-file-earmark-text text-primary me-1"></i>${item.BOE || 'S/N'}
+                        </span>
+                    </td>
+                    <td class="fw-bold text-dark">${item.Nome || '-'}</td>
+                    <td>${telExibicao}</td>
+                    <td class="text-center">${badgeSituacao}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 btn-selecionar-intimacao" data-id="${item.id}" title="Carregar no Formulário Principal">
+                            <i class="bi bi-box-arrow-in-up-right me-1"></i>Abrir
+                        </button>
+                    </td>
+                </tr>
+            `);
+            $corpoTabela.append($tr);
+        });
     }
+
+    // Filtros rápidos da pauta do cartório
+    $(document).off('click', '.btn-filtro-rapido').on('click', '.btn-filtro-rapido', function () {
+        const filtro = $(this).data('filtro');
+        renderizarPautaControle(filtro);
+    });
 
     // === EVENTOS ===
 
@@ -1449,6 +1322,63 @@ window.initIntimacaoIfPresent = function () {
 
     // ✅✅✅ EVENTO DO BOTÃO DE IMPRESSÃO - ADICIONADO
     $('#btnImprimirIntimacao').off('click').click(imprimirIntimacao);
+
+    // ✅ NOVO: Atalhos rápidos de Data da Oitiva
+    $(document).off('click', '.btn-atalho-data').on('click', '.btn-atalho-data', function() {
+        const dias = parseInt($(this).data('dias'), 10) || 1;
+        const d = new Date();
+        d.setDate(d.getDate() + dias);
+        const dia = String(d.getDate()).padStart(2, '0');
+        const mes = String(d.getMonth() + 1).padStart(2, '0');
+        const ano = d.getFullYear();
+        $('#inputDataOitivaIntimacao').val(`${dia}/${mes}/${ano}`).trigger('change');
+    });
+
+    // ✅ NOVO: Atalhos rápidos de Horário
+    $(document).off('click', '.btn-atalho-hora').on('click', '.btn-atalho-hora', function() {
+        const hora = $(this).data('hora');
+        $('#inputHorarioIntimacao').val(hora).trigger('change');
+    });
+
+    // ✅ NOVO: Enviar Notificação via WhatsApp (Estrutura Direta, Humana e Oficial)
+    $('#btnWhatsappIntimacao').off('click').click(function() {
+        const nome = $('#inputNomeIntimacao').val() || 'Senhor(a)';
+        let tel = ($('#inputTelefoneIntimacao').val() || '').replace(/\D/g, '');
+        const dataOitiva = $('#inputDataOitivaIntimacao').val() || '___/___/______';
+        const horaOitiva = $('#inputHorarioIntimacao').val() || '__:__h';
+        const delegacia = $('#inputDelegaciaIntimacao').val() || '167ª Circunscrição';
+        const cidade = $('#inputCidadeIntimacao').val() || 'Afogados da Ingazeira';
+        const condicao = $('#inputCondicaoIntimacao').val() || 'TESTEMUNHA';
+        const boe = $('#inputReferenciaIntimacao').val() || 'NÃO INFORMADO';
+
+        if (!tel) {
+            Swal.fire('Telefone não informado', 'Preencha o telefone do intimado para abrir a conversa no WhatsApp.', 'warning');
+            return;
+        }
+
+        // Normalização do número de telefone brasileiro
+        if (tel.length <= 9) {
+            tel = '87' + tel; // Padrão da região se digitado sem DDD
+        }
+        if (!tel.startsWith('55')) {
+            tel = '55' + tel;
+        }
+
+        // Determinação textual da condição
+        let condicaoTexto = 'prestar depoimento na condição de *TESTEMUNHA*';
+        if (condicao.includes('VIT')) {
+            condicaoTexto = 'prestar declarações na condição de *VÍTIMA*';
+        } else if (condicao.includes('INV') || condicao.includes('AUT')) {
+            condicaoTexto = 'ser interrogado(a) na condição de *INVESTIGADO(A)*';
+        } else if (condicao.includes('DEC')) {
+            condicaoTexto = 'prestar declarações pertinentes ao fato';
+        }
+
+        const msg = `Prezado(a) *${nome.toUpperCase()}*,\n\nAqui é da *Delegacia de Polícia Civil (${delegacia})* em *${cidade}/PE*.\n\nEntramos em contato para formalizar sua *INTIMAÇÃO POLICIAL*, a fim de ${condicaoTexto}, referente ao Boletim de Ocorrência nº *${boe}*.\n\n🗓️ *Data do comparecimento:* ${dataOitiva}\n⏰ *Horário:* ${horaOitiva} horas\n📍 *Local:* Delegacia de Polícia – ${cidade}/PE\n🪪 *Documentação:* Favor comparecer munido(a) de documento oficial com foto (RG, CNH) e CPF.\n\n⚠️ *Aviso Legal:* Solicitamos pontualidade. O não comparecimento injustificado poderá ensejar condução coercitiva e apuração por crime de desobediência (Art. 330 do Código Penal).\n\n_Determinação da Autoridade Policial, Titular desta Unidade._\n\n📲 *Por favor, responda a esta mensagem digitando "CIENTE" para confirmarmos o recebimento.*`;
+
+        const url = `https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(msg)}`;
+        window.open(url, '_blank');
+    });
 
     // Evento do botão pesquisar
     $('#btnPesquisarIntimacao').off('click').click(pesquisarIntimacoes);
@@ -1580,6 +1510,32 @@ window.initIntimacaoIfPresent = function () {
 
     // Inicializar quando documento estiver pronto
     inicializarIntimacao();
+
+    // ✅ Preenchimento Automático via Parâmetros de URL (vindo de Autor, Vítima, Testemunha, etc.)
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const pNome = urlParams.get('nome');
+        const pTelefone = urlParams.get('telefone');
+        const pEndereco = urlParams.get('endereco');
+        const pBoe = urlParams.get('boe');
+        const pCondicao = urlParams.get('condicao');
+
+        if (pNome || pBoe) {
+            console.log('📥 Recebendo dados via URL para Intimação:', { pNome, pBoe, pCondicao });
+            if (pBoe) $('#inputReferenciaIntimacao').val(pBoe);
+            if (pCondicao) $('#inputCondicaoIntimacao').val(pCondicao);
+            if (pNome) $('#inputNomeIntimacao').val(pNome);
+            if (pTelefone) $('#inputTelefoneIntimacao').val(pTelefone);
+            if (pEndereco) $('#inputEnderecoIntimacao').val(pEndereco);
+
+            // Foco suave na data da oitiva para agendamento direto
+            setTimeout(function () {
+                $('#inputDataOitivaIntimacao').focus();
+            }, 300);
+        }
+    } catch (e) {
+        console.error('Erro ao ler URLSearchParams na Intimação:', e);
+    }
 };
 
 $(document).ready(function () {

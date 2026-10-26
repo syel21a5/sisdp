@@ -630,6 +630,21 @@ const DocumentoService = {
                     }
                 });
 
+                editor.ui.registry.addButton('gerardocx', {
+                    text: 'GERAR WORD (.DOCX)',
+                    icon: 'new-document',
+                    tooltip: 'Gerar Documento Editável para Microsoft Word',
+                    onAction: function (_) {
+                        if (typeof window.printDocx === 'function') {
+                            window.printDocx();
+                        } else if (typeof printDocx === 'function') {
+                            printDocx();
+                        } else {
+                            alert('A geração de DOCX não está disponível para este documento.');
+                        }
+                    }
+                });
+
                 editor.ui.registry.addButton('salvaroitiva', {
                     text: 'SALVAR OITIVA',
                     icon: 'save',
@@ -641,35 +656,68 @@ const DocumentoService = {
                 });
 
                 editor.on('init', function() {
-                    setTimeout(() => {
+                    const aplicarEstiloBotao = () => {
                         const btns = document.querySelectorAll('.tox-tbtn');
                         btns.forEach(btn => {
-                            if(btn.innerText.includes('GERAR')){
-                                btn.style.backgroundColor = '#198754';
+                            if(btn.innerText.includes('GERAR PDF')){
+                                btn.style.background = 'linear-gradient(135deg, #059669 0%, #10b981 100%)';
                                 btn.style.color = '#ffffff';
-                                btn.style.fontWeight = 'bold';
-                                btn.style.padding = '0 15px';
-                                btn.style.borderRadius = '5px';
+                                btn.style.fontWeight = '700';
+                                btn.style.fontSize = '12px';
+                                btn.style.letterSpacing = '0.6px';
+                                btn.style.padding = '6px 18px';
+                                btn.style.borderRadius = '20px';
                                 btn.style.width = 'auto';
+                                btn.style.height = '34px';
                                 btn.style.minWidth = 'fit-content';
                                 btn.style.marginLeft = 'auto';
+                                btn.style.border = 'none';
+                                btn.style.boxShadow = '0 3px 10px rgba(16, 185, 129, 0.35)';
+                                btn.style.transition = 'all 0.25s ease';
+                                btn.style.cursor = 'pointer';
+
+                                btn.onmouseenter = function() {
+                                    btn.style.background = 'linear-gradient(135deg, #047857 0%, #059669 100%)';
+                                    btn.style.boxShadow = '0 5px 14px rgba(16, 185, 129, 0.45)';
+                                    btn.style.transform = 'translateY(-1px)';
+                                };
+                                btn.onmouseleave = function() {
+                                    btn.style.background = 'linear-gradient(135deg, #059669 0%, #10b981 100%)';
+                                    btn.style.boxShadow = '0 3px 10px rgba(16, 185, 129, 0.35)';
+                                    btn.style.transform = 'translateY(0)';
+                                };
+
+                                const iconContainer = btn.querySelector('.tox-icon');
+                                if(iconContainer) iconContainer.style.marginRight = '6px';
                                 const iconPath = btn.querySelector('.tox-icon svg');
                                 if(iconPath) iconPath.style.fill = '#ffffff';
                             }
                             if(btn.innerText.includes('SALVAR OITIVA')){
-                                btn.style.backgroundColor = '#0d6efd';
+                                btn.style.background = 'linear-gradient(135deg, #2563eb 0%, #3b82f6 100%)';
                                 btn.style.color = '#ffffff';
-                                btn.style.fontWeight = 'bold';
-                                btn.style.padding = '0 15px';
-                                btn.style.borderRadius = '5px';
+                                btn.style.fontWeight = '700';
+                                btn.style.fontSize = '12px';
+                                btn.style.letterSpacing = '0.6px';
+                                btn.style.padding = '6px 18px';
+                                btn.style.borderRadius = '20px';
                                 btn.style.width = 'auto';
+                                btn.style.height = '34px';
                                 btn.style.minWidth = 'fit-content';
                                 btn.style.marginLeft = '8px';
+                                btn.style.border = 'none';
+                                btn.style.boxShadow = '0 3px 10px rgba(59, 130, 246, 0.35)';
+                                btn.style.transition = 'all 0.25s ease';
+                                btn.style.cursor = 'pointer';
+
+                                const iconContainer = btn.querySelector('.tox-icon');
+                                if(iconContainer) iconContainer.style.marginRight = '6px';
                                 const iconPath = btn.querySelector('.tox-icon svg');
                                 if(iconPath) iconPath.style.fill = '#ffffff';
                             }
                         });
-                    }, 1000);
+                    };
+                    setTimeout(aplicarEstiloBotao, 300);
+                    setTimeout(aplicarEstiloBotao, 1000);
                 });
             }
         });

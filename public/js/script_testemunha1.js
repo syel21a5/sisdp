@@ -118,7 +118,7 @@ $(document).ready(function () {
     // === GRID DE PESQUISA DE TESTEMUNHA1 ===
     function carregarGridTestemunha1(filtro, termo) {
         if (!termo) {
-            $('#tabelaResultadosTestemunha1 tbody').html('<tr><td colspan="5" class="text-center">Digite um termo para pesquisa</td></tr>');
+            $('#tabelaResultadosTestemunha1 tbody').html('<tr><td colspan="6" class="py-4 text-center text-muted"><i class="bi bi-search text-primary fs-5 d-block mb-1"></i><span style="font-size: 0.85rem;">Digite um termo acima e clique em <strong>Pesquisar</strong> para consultar a base de cadastros.</span></td></tr>');
             return;
         }
 
@@ -133,24 +133,32 @@ $(document).ready(function () {
                 const tbody = $('#tabelaResultadosTestemunha1 tbody').empty();
                 if (response.data && response.data.length > 0) {
                     response.data.forEach(function (item) {
+                        const maeHtml = item.Mae ? `<span class="text-secondary" style="font-size: 0.83rem;">${item.Mae}</span>` : '<span class="text-muted small">-</span>';
+                        const rgHtml = item.RG ? `<span class="badge-rg">${item.RG}</span>` : '<span class="text-muted small">-</span>';
+                        const cpfHtml = item.CPF ? `<span class="badge-cpf">${item.CPF}</span>` : '<span class="text-muted small">-</span>';
                         const row = `
                             <tr>
-                                <td>${item.Nome || ''}</td>
-                                <td>${item.Alcunha || ''}</td>
-                                <td>${item.RG || ''}</td>
-                                <td>${item.CPF || ''}</td>
-                                <td><button type="button" class="btn btn-sm btn-success btn-selecionar-testemunha1" data-id="${item.IdCad}">Selecionar</button></td>
+                                <td><div class="fw-bold text-dark" style="font-size: 0.85rem;">${item.Nome || ''}</div></td>
+                                <td>${maeHtml}</td>
+                                <td><span class="text-secondary" style="font-size: 0.83rem;">${item.Alcunha || '<span class="text-muted small">-</span>'}</span></td>
+                                <td>${rgHtml}</td>
+                                <td>${cpfHtml}</td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-primary btn-selecionar-testemunha1 px-2 py-1 shadow-xs fw-semibold" data-id="${item.IdCad}" title="Selecionar e preencher este cadastro">
+                                        <i class="bi bi-check2-circle me-1"></i> Selecionar
+                                    </button>
+                                </td>
                             </tr>
                         `;
                         tbody.append(row);
                     });
                 } else {
-                    tbody.append('<tr><td colspan="5" class="text-center">Nenhuma testemunha encontrada.</td></tr>');
+                    tbody.append('<tr><td colspan="6" class="py-4 text-center text-muted"><i class="bi bi-exclamation-circle text-warning fs-5 d-block mb-1"></i><span style="font-size: 0.85rem;">Nenhuma testemunha localizada com o termo informado.</span></td></tr>');
                 }
             },
             error: function (xhr) {
                 const erro = xhr.responseJSON?.message || 'Erro na pesquisa';
-                $('#tabelaResultadosTestemunha1 tbody').html('<tr><td colspan="5" class="text-center">' + erro + '</td></tr>');
+                $('#tabelaResultadosTestemunha1 tbody').html('<tr><td colspan="6" class="py-4 text-center text-danger"><i class="bi bi-x-circle fs-5 d-block mb-1"></i><span style="font-size: 0.85rem;">' + erro + '</span></td></tr>');
                 console.error('Erro na pesquisa:', xhr);
             }
         });
@@ -328,11 +336,11 @@ $(document).ready(function () {
 
                         const $novaLinha = $(`
                             <tr class="table-success">
-                                <td>${nome}</td>
+                                <td class="fw-semibold text-dark">${nome}</td>
                                 <td>${alcunha}</td>
-                                <td>${rg}</td>
-                                <td>${cpfFormatado}</td>
-                                <td><button type="button" class="btn btn-sm btn-success btn-selecionar-testemunha1" data-id="${id}">Selecionar</button></td>
+                                <td class="font-monospace text-secondary">${rg}</td>
+                                <td class="font-monospace fw-semibold text-primary">${cpfFormatado}</td>
+                                <td class="text-center"><button type="button" class="btn btn-sm btn-success btn-selecionar-testemunha1 px-2 py-1 shadow-sm" data-id="${id}"><i class="bi bi-check2-circle me-1"></i> Selecionar</button></td>
                             </tr>
                         `);
 
@@ -424,6 +432,30 @@ $(document).ready(function () {
         console.log('✏️ EDITANDO TESTEMUNHA1 ID:', testemunha1Id);
         currentTestemunha1Id = testemunha1Id;
         enviarFormularioTestemunha1(rotas.testemunha1.atualizar + '/' + testemunha1Id, 'PUT');
+    });
+
+    // === ATALHO DIRETO: INTIMAR ESTA TESTEMUNHA ===
+    $('#btnIntimarTestemunha1').click(function () {
+        const nome = $('#inputNomeTestemunha1').val()?.trim();
+        if (!nome) {
+            mostrarErro('Preencha ou selecione uma testemunha antes de intimar!');
+            return;
+        }
+
+        const telefone = $('#inputTelefoneTestemunha1').val()?.trim() || '';
+        const endereco = $('#inputEnderecoTestemunha1').val()?.trim() || '';
+        const boe = $('#inputBOE').val()?.trim() || '';
+        const condicao = 'TESTEMUNHA';
+
+        const params = new URLSearchParams({
+            nome: nome,
+            telefone: telefone,
+            endereco: endereco,
+            boe: boe,
+            condicao: condicao
+        });
+
+        window.open('/intimacao?' + params.toString(), '_blank');
     });
 
     // === CRUD: EXCLUIR ===

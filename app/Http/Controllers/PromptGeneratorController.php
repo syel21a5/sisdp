@@ -27,6 +27,8 @@ class PromptGeneratorController extends Controller
             'nome' => 'required|string',
             'papel' => 'required|string|in:CONDUTOR,VITIMA,AUTOR,TESTEMUNHA,OUTRO',
             'tipo_prompt' => 'nullable|string',
+            'incluir_boe' => 'nullable|boolean',
+            'oitivas_ids' => 'nullable|array',
         ]);
         // Verifica permissão (se existir a regra)
         $user = auth()->user();
@@ -59,8 +61,130 @@ class PromptGeneratorController extends Controller
                 $pessoa = DB::table('cadpessoa')->where('Nome', $nome)->first();
             }
 
-            // 3. Buscar texto bruto do BOE (do cache)
-            $textoRaw = $this->buscarTextoBoeCache($boe);
+            // 3. Montar Fontes de Informação Cruzadas (BOE + Oitivas Realizadas)
+            $incluirBoe = $request->input('incluir_boe', true);
+            $oitivasIdsSelecionadas = $request->input('oitivas_ids', []);
+
+            $fontesTexto = [];
+
+            if ($incluirBoe) {
+                $textoRaw = $this->buscarTextoBoeCache($boe);
+                if ($textoRaw) {
+                    $fontesTexto[] = "--- HISTÓRICO ORIGINAL DO BOE ({$boe}) ---\n" . $this->limparTextoOitiva($textoRaw);
+                }
+            }
+
+            // Buscar Oitivas Realizadas (tanto no Banco apfd_pessoas_detalhes quanto na pasta storage/oitivas/)
+            $oitivasSalvasDisponiveis = [];
+            $chavesProcessadas = [];
+
+            // 1. Busca via Banco de Dados (Cadprincipal -> apfd_pessoas_detalhes)
+            if ($cadprincipal && $cadprincipal->id) {
+                $oitivasDb = DB::table('apfd_pessoas_detalhes')
+                    ->where('cadprincipal_id', $cadprincipal->id)
+                    ->whereNotNull('interrogatorio')
+                    ->where('interrogatorio', '!=', '')
+                    ->get();
+
+                foreach ($oitivasDb as $oDb) {
+                    $pId = $oDb->pessoa_id;
+                    $pPapel = $oDb->papel;
+                    $chaveOitiva = "{$pId}_{$pPapel}";
+                    $chavesProcessadas[$chaveOitiva] = true;
+
+                    $nomePessoaOitada = 'Envolvido';
+                    if ($pId) {
+                        $pDb = DB::table('cadpessoa')->where('IdCad', $pId)->first();
+                        if ($pDb) $nomePessoaOitada = $pDb->Nome;
+                    }
+
+                    $oitivasSalvasDisponiveis[] = [
+                        'chave' => $chaveOitiva,
+                        'pessoa_id' => $pId,
+                        'nome' => $nomePessoaOitada,
+                        'papel' => $pPapel,
+                    ];
+
+                    if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
+                        $textoLimpoOitiva = $this->limparTextoOitiva($oDb->interrogatorio);
+                        if (trim($textoLimpoOitiva)) {
+                            $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
+                        }
+                    }
+                }
+            }
+
+            // 2. Busca via arquivos em storage/oitivas/{boe}/ (fallback/suplementar)
+            $boeSafe = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $boe);
+            $dirOitivas = storage_path('oitivas/' . $boeSafe);
+
+            if (is_dir($dirOitivas)) {
+                $files = glob($dirOitivas . '/*.json');
+                foreach ($files as $file) {
+                    $jsonContent = json_decode(file_get_contents($file), true);
+                    if ($jsonContent && !empty($jsonContent['interrogatorio'])) {
+                        $filename = basename($file, '.json'); // ex: 1234_AUTOR
+                        $parts = explode('_', $filename);
+                        $pId = $parts[0] ?? 0;
+                        $pPapel = $parts[1] ?? 'ENVOLVIDO';
+                        $chaveOitiva = "{$pId}_{$pPapel}";
+
+                        if (!isset($chavesProcessadas[$chaveOitiva])) {
+                            $chavesProcessadas[$chaveOitiva] = true;
+
+                            $nomePessoaOitada = 'Envolvido';
+                            if ($pId) {
+                                $pDb = DB::table('cadpessoa')->where('IdCad', $pId)->first();
+                                if ($pDb) $nomePessoaOitada = $pDb->Nome;
+                            }
+
+                            $oitivasSalvasDisponiveis[] = [
+                                'chave' => $chaveOitiva,
+                                'pessoa_id' => $pId,
+                                'nome' => $nomePessoaOitada,
+                                'papel' => $pPapel,
+                            ];
+
+                            if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
+                                $textoLimpoOitiva = $this->limparTextoOitiva($jsonContent['interrogatorio']);
+                                if (trim($textoLimpoOitiva)) {
+                                    $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 3. Oitivas enviadas pelo Frontend (Locais no Formulário)
+            $oitivasLocais = json_decode($request->input('oitivas_locais', '[]'), true);
+            if (is_array($oitivasLocais)) {
+                foreach ($oitivasLocais as $oL) {
+                    $chaveOitiva = $oL['chave'] ?? '';
+                    if ($chaveOitiva && !isset($chavesProcessadas[$chaveOitiva])) {
+                        $chavesProcessadas[$chaveOitiva] = true;
+                        $nomePessoaOitada = $oL['nome'] ?? 'Envolvido';
+                        $pPapel = $oL['papel'] ?? 'ENVOLVIDO';
+                        $pId = $oL['pessoa_id'] ?? 0;
+
+                        $oitivasSalvasDisponiveis[] = [
+                            'chave' => $chaveOitiva,
+                            'pessoa_id' => $pId,
+                            'nome' => $nomePessoaOitada,
+                            'papel' => $pPapel,
+                        ];
+
+                        if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
+                            $textoLimpoOitiva = $this->limparTextoOitiva($oL['texto'] ?? '');
+                            if (trim($textoLimpoOitiva)) {
+                                $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
+                            }
+                        }
+                    }
+                }
+            }
+
+            $textoHistoricoCruzado = implode("\n\n", $fontesTexto);
 
             // 4. Buscar lista de envolvidos
             $listaEnvolvidos = $this->montarListaEnvolvidos($boe);
@@ -109,7 +233,7 @@ class PromptGeneratorController extends Controller
                 '{{POLICIAL_1}}' => $cadprincipal->policial_1 ?? '',
                 '{{POLICIAL_2}}' => $cadprincipal->policial_2 ?? '',
                 '{{LISTA_ENVOLVIDOS}}' => $listaEnvolvidos,
-                '{{HISTORICO_BOE}}' => $textoRaw ?: '[TEXTO DO BOE NÃO DISPONÍVEL NO CACHE - Cole o texto do BOE aqui]',
+                '{{HISTORICO_BOE}}' => $textoHistoricoCruzado ?: '[NENHUMA FONTE DE DADOS DISPONÍVEL OU SELECIONADA]',
             ];
 
             // 10. Substituir variáveis no template
@@ -119,14 +243,35 @@ class PromptGeneratorController extends Controller
                 $template['template']
             );
 
-            // 11. Listar templates disponíveis para o seletor
+            // 11. Filtrar e ordenar os templates relevantes para este papel específico
             $templatesList = [];
             foreach ($templates as $key => $tpl) {
-                $templatesList[] = [
-                    'id' => $key,
-                    'titulo' => $tpl['titulo'],
-                    'descricao' => $tpl['descricao'],
-                ];
+                // Se a ocorrência NÃO é crime de trânsito, ignora os modelos específicos de trânsito
+                if (strpos($key, 'transito') !== false && !$isTransito) {
+                    continue;
+                }
+
+                // Seleção relevante por papel
+                $relevante = false;
+                if ($key === 'roteiro_perguntas' || $key === 'correcao' || $key === 'formatacao_redacao' || $key === 'oitiva_parafraseada') {
+                    $relevante = true;
+                } elseif ($papel === 'VITIMA' && strpos($key, 'vitima') !== false) {
+                    $relevante = true;
+                } elseif ($papel === 'AUTOR' && (strpos($key, 'interrogatorio') !== false || strpos($key, 'autor') !== false)) {
+                    $relevante = true;
+                } elseif ($papel === 'CONDUTOR' && strpos($key, 'condutor') !== false) {
+                    $relevante = true;
+                } elseif ($papel === 'TESTEMUNHA' && strpos($key, 'testemunha') !== false) {
+                    $relevante = true;
+                }
+
+                if ($relevante) {
+                    $templatesList[] = [
+                        'id' => $key,
+                        'titulo' => $tpl['titulo'],
+                        'descricao' => $tpl['descricao'],
+                    ];
+                }
             }
 
             return response()->json([
@@ -137,7 +282,8 @@ class PromptGeneratorController extends Controller
                 'descricao' => $template['descricao'],
                 'is_transito' => $isTransito,
                 'is_pm' => $isPM,
-                'tem_historico' => !empty($textoRaw),
+                'tem_historico' => !empty($textoHistoricoCruzado),
+                'oitivas_disponiveis' => $oitivasSalvasDisponiveis,
                 'templates_disponiveis' => $templatesList,
             ]);
 
@@ -404,6 +550,15 @@ class PromptGeneratorController extends Controller
                 $dados['ip'] = '';
             }
 
+            // Garante extração do BOE PMPE caso a IA não tenha pego ou tenha vindo vazio
+            if (empty($dados['boe_pm'])) {
+                if (preg_match('/Complementa\s+o\s+BO\s+N[úu]mero:\s*([0-9A-Za-z]+)/i', $texto, $pmMatch)) {
+                    $dados['boe_pm'] = trim($pmMatch[1]);
+                } elseif (preg_match('/BO\s+PM\s*(?:N[º°\.]*)?\s*:?\s*([0-9A-Za-z]+)/i', $texto, $pmMatch2)) {
+                    $dados['boe_pm'] = trim($pmMatch2[1]);
+                }
+            }
+
             // 3. Salvar no Cache (incluindo texto_raw para o gerador de prompts)
             Log::info("Extração via IA: Salvando novos dados no CACHE.");
             $dados['texto_raw'] = $texto;
@@ -475,6 +630,23 @@ class PromptGeneratorController extends Controller
                 'message' => 'Erro interno ao processar com IA (DeepSeek).'
             ], 500);
         }
+    }
+
+    /**
+     * Limpa marcas HTML, entidades (&ccedil;, &nbsp; etc) e normaliza quebras de linha no texto das oitivas.
+     */
+    private function limparTextoOitiva(?string $html): string
+    {
+        if (empty($html)) {
+            return '';
+        }
+        $texto = html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $texto = strip_tags($texto);
+        $texto = html_entity_decode($texto, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $texto = str_replace(["\xc2\xa0", "&nbsp;"], ' ', $texto);
+        $texto = preg_replace('/[ \t]+/', ' ', $texto);
+        $texto = preg_replace('/\n\s*\n/', "\n\n", $texto);
+        return trim($texto);
     }
 
     /**

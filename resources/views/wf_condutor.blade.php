@@ -1,88 +1,152 @@
-<!-- Sub-abas de CONDUTOR -->
-<ul class="nav nav-tabs mt-1" id="subAbasCondutor" role="tablist" style="margin-top: -10px;">
-    <li class="nav-item">
-        <a class="nav-link active" data-bs-toggle="tab" href="#dados-condutor" role="tab">Dados Pessoais</a>
-    </li>
-</ul>
-
-<!-- Conteúdo das sub-abas de CONDUTOR -->
-<div class="tab-content mt-2">
-    <!-- DADOS PESSOAIS -->
-    <div class="tab-pane fade show active" id="dados-condutor" role="tabpanel">
+<!-- Formulário de Qualificação Rápida em Memória (Não grava em banco) -->
+<div class="card shadow-sm border-0 mb-3" style="border-radius: 12px;">
+    <div class="card-header bg-white py-2 px-3 border-bottom d-flex align-items-center justify-content-between">
+        <span class="fw-bold text-dark fs-6">
+            <i class="bi bi-person-bounding-box text-primary me-2"></i>Qualificação da Pessoa para Emissão de Peça
+        </span>
+        <span class="badge bg-light text-muted border px-2 py-1" style="font-size: 0.75rem;">
+            <i class="bi bi-info-circle me-1"></i>Preenchimento em Memória (Não persiste no banco)
+        </span>
+    </div>
+    <div class="card-body p-3">
         <form id="formCondutor">
             @csrf
             <input type="hidden" name="id" id="condutor_id">
 
-            <div class="row g-3 mb-3">
+            <!-- Linha 1: Nome e Alcunha -->
+            <div class="row g-2 mb-2">
                 <div class="col-lg-6 col-12">
-                    <input type="text" class="form-control" placeholder="Nome" name="Nome" id="inputNomeCondutor" required>
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">NOME COMPLETO</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control fw-semibold" placeholder="Nome Completo" name="Nome" id="inputNomeCondutor" required>
+                    </div>
                 </div>
                 <div class="col-lg-6 col-12">
-                    <input type="text" class="form-control" placeholder="Alcunha" name="Alcunha" id="inputAlcunha">
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">ALCUNHA / VULGO</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light"><i class="bi bi-tag"></i></span>
+                        <input type="text" class="form-control" placeholder="Alcunha / Apelido" name="Alcunha" id="inputAlcunha">
+                    </div>
                 </div>
             </div>
 
-            <div class="row g-3 mb-3">
+            <!-- Linha 2: Nascimento, Idade, Estado Civil, Naturalidade -->
+            <div class="row g-2 mb-2">
                 <div class="col-xl-3 col-lg-6 col-md-6">
-                    <input type="text" class="form-control date-mask" placeholder="Data de Nascimento (dd/mm/aaaa)" name="Nascimento" id="inputDataNascimento">
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">DATA DE NASCIMENTO</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light"><i class="bi bi-calendar3"></i></span>
+                        <input type="text" class="form-control date-mask" placeholder="DD/MM/AAAA" name="Nascimento" id="inputDataNascimento">
+                    </div>
                 </div>
                 <div class="col-xl-3 col-lg-6 col-md-6">
-                    <input type="text" class="form-control" placeholder="Idade" id="inputIdade" name="Idade" readonly>
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">IDADE</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light"><i class="bi bi-hourglass-split"></i></span>
+                        <input type="text" class="form-control bg-light fw-bold" placeholder="Idade" id="inputIdade" name="Idade" readonly>
+                    </div>
                 </div>
                 <div class="col-xl-3 col-lg-6 col-md-6">
-                    <select class="form-control" name="EstCivil" id="inputEstadoCivil">
-                        <option value="">Estado Civil</option>
-                        <option value="Solteiro(a)">Solteiro(a)</option>
-                        <option value="Casado(a)">Casado(a)</option>
-                        <option value="Divorciado(a)">Divorciado(a)</option>
-                        <option value="Viúvo(a)">Viúvo(a)</option>
-                    </select>
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">ESTADO CIVIL</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light"><i class="bi bi-heart"></i></span>
+                        <select class="form-select form-select-sm" name="EstCivil" id="inputEstadoCivil">
+                            <option value="">Selecione...</option>
+                            <option value="Solteiro(a)">SOLTEIRO(A)</option>
+                            <option value="Casado(a)">CASADO(A)</option>
+                            <option value="Divorciado(a)">DIVORCIADO(A)</option>
+                            <option value="Viúvo(a)">VIÚVO(A)</option>
+                            <option value="Separado(a)">SEPARADO(A)</option>
+                            <option value="União Estável">UNIÃO ESTÁVEL</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="col-xl-3 col-lg-6 col-md-6">
-                    <input type="text" class="form-control" placeholder="Naturalidade" name="Naturalidade" id="inputNaturalidade">
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">NATURALIDADE / UF</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light"><i class="bi bi-geo"></i></span>
+                        <input type="text" class="form-control" placeholder="Cidade / UF de Nascimento" name="Naturalidade" id="inputNaturalidade">
+                    </div>
                 </div>
             </div>
 
-            <div class="row g-3 mb-3">
+            <!-- Linha 3: Escolaridade, RG, CPF, Telefone -->
+            <div class="row g-2 mb-2">
                 <div class="col-xl-3 col-lg-6 col-md-12">
-                    <select class="form-control" name="Instrucao" id="inputInstrucao">
-                        <option value="">GRAU DE INSTRUÇÃO</option>
-                        <option value="FUNDAMENTAL COMPLETO">FUNDAMENTAL COMPLETO</option>
-                        <option value="FUNDAMENTAL INCOMPLETO">FUNDAMENTAL INCOMPLETO</option>
-                        <option value="MÉDIO COMPLETO">MÉDIO COMPLETO</option>
-                        <option value="MEDIO INCOMPLETO">MEDIO INCOMPLETO</option>
-                        <option value="SUPERIOR COMPLETO">SUPERIOR COMPLETO</option>
-                        <option value="SUPERIOR INCOMPLETO">SUPERIOR INCOMPLETO</option>
-                        <option value="ANALFABETO">ANALFABETO</option>
-                        <option value="ASSINA O NOME">ASSINA O NOME</option>
-                    </select>
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">GRAU DE INSTRUÇÃO</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light"><i class="bi bi-mortarboard"></i></span>
+                        <select class="form-select form-select-sm" name="Instrucao" id="inputInstrucao">
+                            <option value="">Selecione...</option>
+                            <option value="FUNDAMENTAL COMPLETO">FUNDAMENTAL COMPLETO</option>
+                            <option value="FUNDAMENTAL INCOMPLETO">FUNDAMENTAL INCOMPLETO</option>
+                            <option value="MÉDIO COMPLETO">MÉDIO COMPLETO</option>
+                            <option value="MEDIO INCOMPLETO">MEDIO INCOMPLETO</option>
+                            <option value="SUPERIOR COMPLETO">SUPERIOR COMPLETO</option>
+                            <option value="SUPERIOR INCOMPLETO">SUPERIOR INCOMPLETO</option>
+                            <option value="PÓS-GRADUAÇÃO">PÓS-GRADUAÇÃO</option>
+                            <option value="ANALFABETO">ANALFABETO</option>
+                            <option value="ASSINA O NOME">ASSINA O NOME</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="col-xl-3 col-lg-6 col-md-6">
-                    <input type="text" class="form-control rg-mask" placeholder="RG" name="RG" id="inputRG" maxlength="50">
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">RG / ÓRGÃO EXPEDIDOR</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light"><i class="bi bi-card-heading"></i></span>
+                        <input type="text" class="form-control rg-mask font-monospace" placeholder="Nº do RG" name="RG" id="inputRG" maxlength="50">
+                    </div>
                 </div>
                 <div class="col-xl-3 col-lg-6 col-md-6">
-                    <input type="text" class="form-control cpf-mask" placeholder="CPF" name="CPF" id="inputCPF" required>
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">CPF</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light text-primary"><i class="bi bi-upc-scan"></i></span>
+                        <input type="text" class="form-control cpf-mask font-monospace fw-bold text-primary" placeholder="000.000.000-00" name="CPF" id="inputCPF" required>
+                    </div>
                 </div>
                 <div class="col-xl-3 col-lg-6 col-md-12">
-                    <input type="text" class="form-control phone-mask" placeholder="Telefone" name="Telefone" id="inputTelefone">
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">TELEFONE / WHATSAPP</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light text-success"><i class="bi bi-whatsapp"></i></span>
+                        <input type="text" class="form-control phone-mask font-monospace" placeholder="(00) 00000-0000" name="Telefone" id="inputTelefone">
+                    </div>
                 </div>
             </div>
 
-            <div class="row g-3 mb-3">
+            <!-- Linha 4: Profissão, Mãe, Pai -->
+            <div class="row g-2 mb-2">
                 <div class="col-lg-3 col-md-12">
-                    <input type="text" class="form-control" placeholder="Profissão" name="Profissao" id="inputProfissao">
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">PROFISSÃO / OCUPAÇÃO</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light"><i class="bi bi-briefcase"></i></span>
+                        <input type="text" class="form-control" placeholder="Profissão" name="Profissao" id="inputProfissao">
+                    </div>
                 </div>
                 <div class="col-lg-4 col-md-6">
-                    <input type="text" class="form-control" placeholder="Nome da Mãe" name="Mae" id="inputMae">
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">NOME DA MÃE</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light"><i class="bi bi-person-heart"></i></span>
+                        <input type="text" class="form-control" placeholder="Filiação Materna" name="Mae" id="inputMae">
+                    </div>
                 </div>
                 <div class="col-lg-5 col-md-6">
-                    <input type="text" class="form-control" placeholder="Nome do Pai" name="Pai" id="inputPai">
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">NOME DO PAI</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control" placeholder="Filiação Paterna" name="Pai" id="inputPai">
+                    </div>
                 </div>
             </div>
 
-            <div class="row g-3 mb-3">
+            <!-- Linha 5: Endereço -->
+            <div class="row g-2">
                 <div class="col-12">
-                    <input type="text" class="form-control" placeholder="Endereço" name="Endereco" id="inputEndereco">
+                    <label class="form-label text-secondary fw-semibold mb-1" style="font-size: 0.75rem; letter-spacing: 0.3px;">ENDEREÇO RESIDENCIAL COMPLETO</label>
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-light"><i class="bi bi-geo-alt"></i></span>
+                        <input type="text" class="form-control" placeholder="Rua, Número, Bairro, Cidade - UF, Ponto de Referência" name="Endereco" id="inputEndereco">
+                    </div>
                 </div>
             </div>
 
@@ -95,11 +159,11 @@
                 <!-- Campo de autocomplete para documentos -->
                 <div class="position-relative flex-grow-1" style="max-width: 600px;">
                     <div class="input-group shadow-sm">
-                        <span class="input-group-text bg-white text-secondary border-end-0"><i class="bi bi-search"></i></span>
+                        <span class="input-group-text bg-white text-secondary border-end-0"><i class="bi bi-file-text"></i></span>
                         <input type="text" class="form-control border-start-0" id="termoDocumentoCondutor"
-                               placeholder="Digite o documento que deseja gerar (ex: TERMO DE DECLARAÇÃO)..." style="box-shadow: none;">
-                        <button type="button" class="btn btn-primary fw-bold px-4" id="btnImprimirDocumentoCondutor">
-                            <i class="bi bi-printer-fill me-1"></i> Imprimir
+                               placeholder="Buscar peça policial (ex: DECLARAÇÃO)..." style="box-shadow: none;">
+                        <button type="button" class="btn btn-dark fw-bold px-4" id="btnImprimirDocumentoCondutor">
+                            <i class="bi bi-printer me-1"></i> Gerar Peça
                         </button>
                     </div>
                     <div class="list-group mt-1 position-absolute w-100 shadow-lg" id="sugestoesDocumentosCondutor" style="display: none; z-index: 1000;">
@@ -107,10 +171,9 @@
                     </div>
                 </div>
             </div>
-
-
         </form>
     </div>
+</div>
 
     <!-- Modal para impressão -->
     <div class="modal fade" id="modalImpressao" tabindex="-1" aria-hidden="true">
@@ -169,4 +232,3 @@
         'OFICIOS MANDADO DE PRISAO': "{{ route('numoficio.mp', ['dados' => '--DADOS--']) }}"
     };
 </script>
-
