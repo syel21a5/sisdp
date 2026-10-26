@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
             \App\Http\Middleware\SessionTimeout::class,
+            \App\Http\Middleware\RestricaoAmbienteTestes::class,
         ]);
 
         $middleware->alias([

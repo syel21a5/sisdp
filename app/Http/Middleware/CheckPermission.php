@@ -24,12 +24,16 @@ class CheckPermission
         $user = Auth::user();
 
         // Restrição para o ambiente de testes (sisdepol.syel.com.br)
-        if (!in_array($user->username, ['admin', 'vandeleys.silva'])) {
+        $isAmbienteTestes = str_contains($request->getHost(), 'sisdepol') 
+            || str_contains(config('app.url', ''), 'sisdepol') 
+            || env('IS_AMBIENTE_TESTES', false);
+
+        if ($isAmbienteTestes && !in_array($user->username, ['admin', 'vandeleys.silva'])) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
             return redirect('/login')->withErrors([
-                'username' => 'Este usuário não possui permissão para acessar o ambiente de testes.',
+                'username' => 'Acesso Restrito: O SisDEPOL é exclusivo para testes e desenvolvimento. Utilize o sistema oficial da delegacia em https://sisdp.syel.com.br',
             ]);
         }
 

@@ -40,10 +40,14 @@ class AuthController extends Controller
         // Buscar usuário
         $user = Usuario::where('username', $request->username)->first();
 
-        // Restrição exclusiva para o ambiente de testes (sisdepol.syel.com.br)
-        if ($user && !in_array($user->username, ['admin', 'vandeleys.silva'])) {
+        // Trava de segurança para o ambiente de testes (sisdepol.syel.com.br)
+        $isAmbienteTestes = str_contains($request->getHost(), 'sisdepol') 
+            || str_contains(config('app.url', ''), 'sisdepol') 
+            || env('IS_AMBIENTE_TESTES', false);
+
+        if ($isAmbienteTestes && $user && !in_array($user->username, ['admin', 'vandeleys.silva'])) {
             return back()->withErrors([
-                'username' => 'Este usuário não possui permissão para acessar o ambiente de testes.',
+                'username' => 'Acesso Restrito: O SisDEPOL é exclusivo para testes e desenvolvimento. Utilize o sistema oficial da delegacia em https://sisdp.syel.com.br',
             ])->withInput();
         }
 
