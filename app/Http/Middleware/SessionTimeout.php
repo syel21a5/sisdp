@@ -18,9 +18,15 @@ class SessionTimeout
     public function handle(Request $request, Closure $next): Response
     {
         if (Auth::check()) {
-            // Restrição de acesso ao ambiente de testes (sisdepol.syel.com.br)
+            // Restrição de acesso ao ambiente de testes (sisdepol.syel.com.br).
+            // IMPORTANTE: esta trava vale SOMENTE no sisdepol. Sem a checagem de ambiente,
+            // o middleware global deslogava qualquer usuario no sisdp (producao) tambem.
+            $isAmbienteTestes = str_contains($request->getHost(), 'sisdepol')
+                || str_contains(config('app.url', ''), 'sisdepol')
+                || env('IS_AMBIENTE_TESTES', false);
+
             $user = Auth::user();
-            if (!in_array($user->username, ['admin', 'vandeleys.silva'])) {
+            if ($isAmbienteTestes && !in_array($user->username, ['admin', 'vandeleys.silva'])) {
                 Auth::logout();
                 Session::invalidate();
                 Session::regenerateToken();
