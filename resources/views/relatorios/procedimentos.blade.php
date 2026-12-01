@@ -787,5 +787,9 @@
     
     <!-- Script Analítico de Procedimentos -->
     <script src="{{ asset('js/relatorios/procedimentos.js') }}?v={{ time() }}"></script>
+
+    <!-- Offcanvas do Assistente IA Sisdepol -->
+    @include('components.copilot_offcanvas')
+    <script src="{{ asset('js/copilot.js') }}?v={{ time() }}"></script>
 </body>
 </html>

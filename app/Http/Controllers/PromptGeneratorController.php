@@ -29,6 +29,7 @@ class PromptGeneratorController extends Controller
             'tipo_prompt' => 'nullable|string',
             'incluir_boe' => 'nullable|boolean',
             'oitivas_ids' => 'nullable|array',
+            'texto_boe_raw' => 'nullable|string',
         ]);
         // Verifica permissão (se existir a regra)
         $user = auth()->user();
@@ -63,12 +64,19 @@ class PromptGeneratorController extends Controller
 
             // 3. Montar Fontes de Informação Cruzadas (BOE + Oitivas Realizadas)
             $incluirBoe = $request->input('incluir_boe', true);
-            $oitivasIdsSelecionadas = $request->input('oitivas_ids', []);
+            // null = o frontend ainda nao renderizou os checkboxes -> incluir TODAS as oitivas.
+            // array = filtro explicito do usuario -> incluir somente as marcadas.
+            $oitivasIdsSelecionadas = $request->input('oitivas_ids', null);
+            $filtroOitivasAtivo = is_array($oitivasIdsSelecionadas);
 
             $fontesTexto = [];
 
             if ($incluirBoe) {
                 $textoRaw = $this->buscarTextoBoeCache($boe);
+                // Fallback: cache sem texto bruto (gerado por caminho legado) -> usa o texto importado na tela.
+                if (!$textoRaw) {
+                    $textoRaw = trim((string) $request->input('texto_boe_raw', ''));
+                }
                 if ($textoRaw) {
                     $fontesTexto[] = "--- HISTÓRICO ORIGINAL DO BOE ({$boe}) ---\n" . $this->limparTextoOitiva($textoRaw);
                 }
@@ -105,7 +113,7 @@ class PromptGeneratorController extends Controller
                         'papel' => $pPapel,
                     ];
 
-                    if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
+                    if (!$filtroOitivasAtivo || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
                         $textoLimpoOitiva = $this->limparTextoOitiva($oDb->interrogatorio);
                         if (trim($textoLimpoOitiva)) {
                             $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
@@ -145,7 +153,7 @@ class PromptGeneratorController extends Controller
                                 'papel' => $pPapel,
                             ];
 
-                            if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
+                            if (!$filtroOitivasAtivo || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
                                 $textoLimpoOitiva = $this->limparTextoOitiva($jsonContent['interrogatorio']);
                                 if (trim($textoLimpoOitiva)) {
                                     $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
@@ -174,7 +182,7 @@ class PromptGeneratorController extends Controller
                             'papel' => $pPapel,
                         ];
 
-                        if (empty($request->has('incluir_boe')) || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
+                        if (!$filtroOitivasAtivo || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
                             $textoLimpoOitiva = $this->limparTextoOitiva($oL['texto'] ?? '');
                             if (trim($textoLimpoOitiva)) {
                                 $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);

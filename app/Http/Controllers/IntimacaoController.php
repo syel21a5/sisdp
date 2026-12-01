@@ -483,4 +483,108 @@ class IntimacaoController extends Controller
             'dados' => $result['dados']
         ]);
     }
+
+    public function buscarDadosPreenchimento(Request $request)
+    {
+        try {
+            $boe = trim($request->query('boe', ''));
+            $nome = trim($request->query('nome', ''));
+            $id = $request->query('id');
+
+            $retorno = [
+                'success' => true,
+                'boe' => $boe,
+                'nome' => $nome,
+                'telefone' => '',
+                'endereco' => '',
+                'rg' => '',
+                'cpf' => '',
+                'delegado' => '',
+                'escrivao' => '',
+                'delegacia' => '',
+                'cidade' => '',
+                'data_cadastro' => Carbon::now()->format('d/m/Y')
+            ];
+
+            // 1. Procedimento em cadprincipal
+            if ($boe) {
+                $boeLimpo = preg_replace('/[^A-Za-z0-9]/', '', $boe);
+                $principal = DB::table('cadprincipal')
+                    ->where('BOE', 'LIKE', '%' . $boeLimpo . '%')
+                    ->orWhere('BOE', $boe)
+                    ->first();
+
+                if ($principal) {
+                    $retorno['delegado'] = $principal->delegado ?? '';
+                    $retorno['escrivao'] = $principal->escrivao ?? '';
+                    $retorno['delegacia'] = $principal->delegacia ?? '';
+                    $retorno['cidade'] = $principal->cidade ?? '';
+                    if (!empty($principal->data)) {
+                        try {
+                            $retorno['data_cadastro'] = Carbon::parse($principal->data)->format('d/m/Y');
+                        } catch (\Exception $e) {}
+                    }
+                }
+            }
+
+            // 2. Pessoa em cadpessoa
+            $pessoa = null;
+            if ($id && is_numeric($id) && $id < 1000000000000) {
+                $pessoa = DB::table('cadpessoa')->where('IdCad', $id)->first();
+            }
+            if (!$pessoa && $nome) {
+                $pessoa = DB::table('cadpessoa')->where('Nome', $nome)->first();
+                if (!$pessoa) {
+                    $pessoa = DB::table('cadpessoa')->where('Nome', 'LIKE', '%' . $nome . '%')->first();
+                }
+            }
+
+            if ($pessoa) {
+                $retorno['telefone'] = $pessoa->Telefone ?? '';
+                $retorno['endereco'] = $pessoa->Endereco ?? '';
+                $retorno['rg'] = $pessoa->RG ?? '';
+                $retorno['cpf'] = $pessoa->CPF ?? '';
+                if (empty($retorno['nome'])) {
+                    $retorno['nome'] = $pessoa->Nome ?? '';
+                }
+            }
+
+            // 3. Fallback no cache do BOE se faltou telefone ou endereço
+            if ($boe && (empty($retorno['telefone']) || empty($retorno['endereco']))) {
+                $boeLimpo = preg_replace('/[^A-Za-z0-9]/', '', $boe);
+                $cacheDir = storage_path('app/boe_cache');
+                $candidatos = [
+                    $cacheDir . "/boe_pcpe_{$boeLimpo}_apfd.json",
+                    $cacheDir . "/boe_pcpe_{$boeLimpo}_ia.json",
+                ];
+                foreach ($candidatos as $c) {
+                    if (file_exists($c)) {
+                        $cacheData = json_decode(file_get_contents($c), true);
+                        if (is_array($cacheData)) {
+                            foreach (['vitimas', 'autores', 'testemunhas', 'condutor', 'outros'] as $grp) {
+                                if (!empty($cacheData[$grp]) && is_array($cacheData[$grp])) {
+                                    foreach ($cacheData[$grp] as $p) {
+                                        $pNome = is_array($p) ? ($p['nome'] ?? '') : $p;
+                                        if ($pNome && $nome && stripos($pNome, $nome) !== false) {
+                                            if (is_array($p)) {
+                                                if (empty($retorno['telefone']) && !empty($p['telefone'])) $retorno['telefone'] = $p['telefone'];
+                                                if (empty($retorno['endereco']) && !empty($p['endereco'])) $retorno['endereco'] = $p['endereco'];
+                                            }
+                                            break 2;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return response()->json($retorno);
+
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Erro ao buscar dados preenchimento intimacao: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
+        }
+    }
 }

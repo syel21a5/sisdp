@@ -1,3 +1,10 @@
+@php
+    $uCopilot = Auth::user();
+    $uPerms = $uCopilot->permissions ?? [];
+    $isSuperCopilot = $uCopilot && (in_array($uCopilot->username, ['vandeleys.silva', 'admin']) || ($uCopilot->nivel_acesso ?? '') === 'administrador');
+    $canRenderCopilot = $isSuperCopilot || (isset($uPerms['copilot_ia']) ? (bool)$uPerms['copilot_ia'] : true);
+@endphp
+@if($canRenderCopilot)
 <!-- Offcanvas do Assistente IA Sisdepol (Police Copilot Executive Pro) -->
 <div class="offcanvas offcanvas-start" tabindex="-1" id="offcanvasCopilot" aria-labelledby="offcanvasCopilotLabel"
      style="width: 480px; max-width: 95vw; background-color: #0f172a; color: #f8fafc; border-right: 1px solid #334155; box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45); z-index: 1060;">
@@ -90,9 +97,9 @@
                 </div>
                 <div class="copilot-bubble copilot-bubble-ai p-3 rounded-3 shadow-sm flex-grow-1"
                      style="font-size: 0.88rem; line-height: 1.45;">
-                    <p class="mb-1 fw-bold text-info"><i class="bi bi-shield-check me-1"></i>Assistente Policial Conectado</p>
-                    <p class="mb-1 text-slate-200">Estou sincronizado com os dados da ocorrência em tela (BOE, partes, cartório e apreensões).</p>
-                    <p class="mb-0 text-muted" style="font-size: 0.8rem; color: #94a3b8 !important;">Você pode perguntar sobre o fato acima, clicar nas ações rápidas ou pedir a abertura de qualquer termo.</p>
+                    <p class="mb-1 fw-bold text-info"><i class="bi bi-shield-check me-1"></i>Assistente Policial Inteligente Ativo</p>
+                    <p class="mb-1 text-slate-200">Estou conectado aos dados da ocorrência, envolvidos, cartório e histórico do BOE.</p>
+                    <p class="mb-0 text-muted" style="font-size: 0.8rem; color: #94a3b8 !important;">Converse sobre o caso, tire dúvidas jurídicas ou peça para gerar ofícios/laudos sob medida para um ou mais envolvidos.</p>
                 </div>
             </div>
 
@@ -100,3 +107,4 @@
 
     </div>
 </div>
+@endif

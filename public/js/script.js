@@ -1760,8 +1760,12 @@ window.OcorrenciasApp = {
             "TERMO DE RENUNCIA E DESISTENCIA DE REPRESENTACAO": "/documentos/termo-renuncia-representacao",
             "TERMO DE REPRESENTACAO": "/documentos/termo-representacao",
             "TERMO DE COMPROMISSO": "/documentos/termo-compromisso-juizo",
-            "LAUDO TRAUMATOLOGICO": "/termo-traumatologico",
+            "LAUDO TRAUMATOLOGICO": "/pericia-traumatologico",
+            "TERMO TRAUMATOLOGICO": "/pericia-traumatologico",
             "LAUDO TRAUMATOLOGICO IML": "/termo-traumatologico-iml",
+            "TERMO TRAUMATOLOGICO IML": "/termo-traumatologico-iml",
+            "REQUISICAO IML": "/termo-traumatologico-iml",
+            "OFICIO IML": "/termo-traumatologico-iml",
             "PERICIA EM LOCAL DE CRIME": "/pericia-local-de-crime",
             "CERTIDAO DE ASSINATURA APFD": "/certidao-assinaturas-apfd",
             "AAFAI CONDUTOR": "/aafai-condutor",
@@ -6242,10 +6246,17 @@ $(document).ready(function () {
     // Função para chamar o endpoint
     function gerarPromptApi(boe, nome, papel, tipoPrompt) {
         const incluirBoe = $('#chkPromptIncluirBoe').is(':checked');
+
+        // So monta filtro explicito de oitivas se os checkboxes ja foram renderizados.
+        // Na 1a chamada (modal abrindo) o container ainda nao tem checkboxes: enviar array
+        // vazio fazia o backend concluir que nenhuma oitiva estava marcada -> aviso indevido.
+        const checkboxesRenderizados = $('#containerOitivasDisponiveis').find('.chk-oitiva-fonte').length > 0;
         const oitivasSelecionadas = [];
-        $('.chk-oitiva-fonte:checked').each(function() {
-            oitivasSelecionadas.push($(this).val());
-        });
+        if (checkboxesRenderizados) {
+            $('.chk-oitiva-fonte:checked').each(function() {
+                oitivasSelecionadas.push($(this).val());
+            });
+        }
 
         // 🎯 Coletar oitivas já preenchidas localmente no formulário (caso ainda não salvas no BD)
         const oitivasLocais = [];
@@ -6290,6 +6301,8 @@ $(document).ready(function () {
                 tipo_prompt: tipoPrompt,
                 incluir_boe: incluirBoe ? 1 : 0,
                 oitivas_ids: oitivasSelecionadas,
+                texto_boe_raw: (window.OcorrenciasApp && window.OcorrenciasApp.textoBoeImportado)
+                    ? window.OcorrenciasApp.textoBoeImportado : '',
                 oitivas_locais: JSON.stringify(oitivasLocais)
             },
             success: function(resp) {

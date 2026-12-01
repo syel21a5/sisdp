@@ -57,24 +57,7 @@
                 </div>
             </div>
 
-            <!-- Sub-abas de VEÍCULO -->
-            <ul class="nav nav-tabs nav-tabs-custom fw-bold mt-4" id="subAbasVeiculo" role="tablist">
-                <li class="nav-item">
-                    <a class="nav-link active" data-bs-toggle="tab" href="#dados-veiculo" role="tab">
-                        <i class="bi bi-car-front-fill text-primary me-1"></i> Cadastro & Pesquisa
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" data-bs-toggle="tab" href="#controle-veiculo" role="tab">
-                        <i class="bi bi-bar-chart-fill text-info me-1"></i> Painel de Controle & Métricas
-                    </a>
-                </li>
-            </ul>
-
-            <!-- Conteúdo das sub-abas de VEÍCULO -->
-            <div class="tab-content mt-3">
-                <!-- DADOS DO VEÍCULO -->
-                <div class="tab-pane fade show active" id="dados-veiculo" role="tabpanel">
+            <div class="mt-4">
                     
                     <!-- Card 1: Cadastro do Veículo -->
                     <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px; overflow: hidden;">
@@ -93,6 +76,25 @@
                             </span>
                         </div>
                         <div class="card-body p-4">
+                            <!-- Alerta de Veículo Pendente do BOE -->
+                            <div id="bannerVeiculoPendente" class="alert alert-info border-0 shadow-sm d-flex align-items-center justify-content-between py-2 px-3 mb-3 rounded-3" style="display: none !important;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi bi-info-circle-fill fs-5 text-primary"></i>
+                                    <div>
+                                        <span class="fw-bold text-dark" id="textoVeiculoPendente">Outro veículo deste BOE está disponível para cadastro.</span>
+                                        <small class="d-block text-secondary" id="subtextoVeiculoPendente"></small>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-primary fw-semibold px-3" id="btnCarregarProximoVeiculo">
+                                        <i class="bi bi-arrow-right-circle me-1"></i> Carregar Próximo Veículo
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-light border" id="btnDescartarPendentes" title="Dispensar outros veículos">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+                                </div>
+                            </div>
+
                             <form id="formVeiculo">
                                 @csrf
                                 <input type="hidden" name="id" id="veiculo_id">
@@ -116,8 +118,11 @@
                                             <div class="input-group shadow-sm">
                                                 <span class="input-group-text bg-white text-secondary border-end-0"><i class="bi bi-file-earmark-text"></i></span>
                                                 <input type="text" class="form-control font-monospace border-start-0 ps-0 fw-bold" placeholder="Ex: 26E0257000..." name="boe" id="inputBoeVeiculo" required>
-                                                <button class="btn btn-primary fw-semibold px-3" type="button" data-bs-toggle="modal" data-bs-target="#modalImportarVeiculo" title="Importar Histórico do BOE pelo Sistema">
-                                                    <i class="bi bi-cloud-arrow-down-fill me-1"></i> Extrair
+                                                <button class="btn btn-primary fw-semibold px-2" type="button" id="btnPuxarBoeVeiculo" title="Puxar Dados e Veículos do BOE Automaticamente (1 Clique)">
+                                                    <i class="bi bi-lightning-charge-fill me-1"></i> Puxar
+                                                </button>
+                                                <button class="btn btn-outline-secondary fw-semibold px-2" type="button" data-bs-toggle="modal" data-bs-target="#modalImportarVeiculo" title="Opções avançadas (Colar Texto, PDF, Infopol)">
+                                                    <i class="bi bi-gear-fill"></i>
                                                 </button>
                                             </div>
                                         </div>
@@ -194,9 +199,22 @@
                                     </div>
                                 </div>
 
+                                <!-- Sincronização com Apreensão do Procedimento -->
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 px-1">
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" id="checkSincronizarApreensao" checked>
+                                        <label class="form-check-label small fw-semibold text-secondary" for="checkSincronizarApreensao">
+                                            <i class="bi bi-arrow-repeat text-primary me-1"></i> Sincronizar automaticamente com o campo <strong>Apreensão</strong> do Procedimento (IP/APFD)
+                                        </label>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold py-0 px-2" id="btnForcarSincronizarApreensao" title="Gravar este veículo no campo Apreensão do Procedimento agora">
+                                        <i class="bi bi-cloud-upload me-1"></i> Sincronizar com IP Agora
+                                    </button>
+                                </div>
+
                                 <!-- Barra de Comandos do Registro -->
                                 <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
-                                    <div class="d-flex gap-2 flex-wrap">
+                                    <div class="d-flex gap-2 flex-wrap align-items-center">
                                         <button type="button" class="btn btn-primary fw-bold px-4 shadow-sm" id="btnNovoVeiculo">
                                             <i class="bi bi-file-earmark-plus me-1"></i> Novo Registro
                                         </button>
@@ -209,6 +227,24 @@
                                         <button type="button" class="btn btn-danger fw-bold px-4 shadow-sm text-white" id="btnExcluirVeiculo" disabled>
                                             <i class="bi bi-trash me-1"></i> Excluir
                                         </button>
+
+                                        <!-- Dropdown de Peças e Perícias do Cartório -->
+                                        <div class="dropdown">
+                                            <button class="btn btn-outline-primary fw-semibold px-3 shadow-sm dropdown-toggle" type="button" id="btnAcoesDocumentosVeiculo" data-bs-toggle="dropdown" aria-expanded="false" disabled>
+                                                <i class="bi bi-file-earmark-text me-1"></i> Gerar Peça / Perícia
+                                            </button>
+                                            <ul class="dropdown-menu shadow border-0" aria-labelledby="btnAcoesDocumentosVeiculo" style="font-size: 0.88rem; min-width: 250px;">
+                                                <li><h6 class="dropdown-header text-uppercase text-secondary fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Documentos Cartorários</h6></li>
+                                                <li><a class="dropdown-item py-2" href="javascript:void(0)" id="acaoGerarApreensao"><i class="bi bi-box-seam me-2 text-primary"></i>Auto de Apreensão</a></li>
+                                                <li><a class="dropdown-item py-2" href="javascript:void(0)" id="acaoGerarRestituicao"><i class="bi bi-arrow-return-left me-2 text-success"></i>Termo de Restituição</a></li>
+                                                <li><a class="dropdown-item py-2" href="javascript:void(0)" id="acaoGerarGuarda"><i class="bi bi-shield-lock me-2 text-secondary"></i>Fiel Depositário (Termo de Guarda)</a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><h6 class="dropdown-header text-uppercase text-secondary fw-bold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Perícias Oficiais (IC)</h6></li>
+                                                <li><a class="dropdown-item py-2" href="javascript:void(0)" id="acaoGerarPericiaVeiculo"><i class="bi bi-tools me-2 text-danger"></i>Perícia no Veículo (Adulteração/Danos)</a></li>
+                                                <li><a class="dropdown-item py-2" href="javascript:void(0)" id="acaoGerarConstatacao"><i class="bi bi-search me-2 text-primary"></i>Auto de Constatação Veicular</a></li>
+                                                <li><a class="dropdown-item py-2" href="javascript:void(0)" id="acaoGerarOficioPatio"><i class="bi bi-truck me-2 text-dark"></i>Ofício Encaminhar ao Pátio</a></li>
+                                            </ul>
+                                        </div>
                                     </div>
                                     <button type="button" class="btn btn-light border text-secondary fw-semibold px-3 shadow-sm" id="btnLimparVeiculo">
                                         <i class="bi bi-eraser-fill me-1"></i> Limpar Formulário
@@ -219,19 +255,54 @@
                     </div>
 
                     <!-- Card 2: Pesquisa e Consulta Integrada de Veículos -->
-                    <div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
+                    <div class="card border-0 shadow-sm" id="cardPesquisaVeiculo" style="border-radius: 12px; overflow: hidden;">
                         <div class="card-header bg-white py-3 px-4 border-bottom d-flex align-items-center justify-content-between">
                             <div class="d-flex align-items-center gap-2">
                                 <div class="rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 34px; height: 34px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">
                                     <i class="bi bi-search fs-6"></i>
                                 </div>
                                 <div>
-                                    <h6 class="mb-0 fw-bold text-dark fs-6">Pesquisar Veículos Cadastrados</h6>
-                                    <small class="text-muted">Consulte por BOE, placa, proprietário, número do processo SEI ou chassi</small>
+                                    <h6 class="mb-0 fw-bold text-dark fs-6">Pesquisar & Listar Veículos Cadastrados</h6>
+                                    <small class="text-muted">Consulte por status rápido ou por BOE, placa, proprietário, SEI e chassi</small>
                                 </div>
                             </div>
                         </div>
                         <div class="card-body p-4">
+                            <!-- Barra de Pílulas de Status Rápidas (Filtro Interativo Direto na Tela) -->
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 pb-3 border-bottom">
+                                <div class="d-flex align-items-center gap-2 flex-wrap" id="barraStatusFiltroVeiculo">
+                                    <span class="text-secondary small fw-bold text-uppercase me-1" style="font-size: 0.76rem; letter-spacing: 0.5px;">
+                                        <i class="bi bi-funnel-fill text-primary me-1"></i> Filtrar por Status:
+                                    </span>
+                                    <button type="button" class="btn btn-sm btn-light border btn-filtro-status-aba px-3 py-1 fw-semibold rounded-pill text-dark" data-status="TODOS">
+                                        Todos <span class="badge bg-secondary text-white ms-1 rounded-pill" id="badgePillTotal">0</span>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-light border btn-filtro-status-aba px-3 py-1 fw-semibold rounded-pill text-dark" data-status="APREENDIDO">
+                                        🔴 Apreendidos <span class="badge bg-danger text-white ms-1 rounded-pill" id="badgePillApreendido">0</span>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-light border btn-filtro-status-aba px-3 py-1 fw-semibold rounded-pill text-dark" data-status="PERICIADO">
+                                        🟡 Periciados <span class="badge bg-warning text-dark ms-1 rounded-pill" id="badgePillPericiado">0</span>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-light border btn-filtro-status-aba px-3 py-1 fw-semibold rounded-pill text-dark" data-status="DEVOLVIDO">
+                                        🟢 Devolvidos <span class="badge bg-success text-white ms-1 rounded-pill" id="badgePillDevolvido">0</span>
+                                    </button>
+
+                                    <!-- Métrica de Taxa de Restituição -->
+                                    <div class="d-flex align-items-center gap-2 px-3 py-1 bg-success-subtle border border-success-subtle rounded-pill text-success fw-bold small ms-md-2" id="boxTaxaRestituicao" title="Percentual de veículos restituídos aos proprietários">
+                                        <i class="bi bi-shield-check"></i>
+                                        <span>Restituição: <span id="badgeTaxaDevolucaoVeiculo">0%</span></span>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 ms-auto" id="botoesExportarPesquisaVeiculo">
+                                    <button type="button" class="btn btn-sm btn-outline-success fw-semibold shadow-sm" id="btnExportarExcelPesquisaVeiculo" title="Exportar resultado para Excel">
+                                        <i class="bi bi-file-earmark-excel me-1"></i> Excel
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger fw-semibold shadow-sm" id="btnExportarPdfPesquisaVeiculo" title="Exportar resultado para PDF">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i> PDF
+                                    </button>
+                                </div>
+                            </div>
+
                             <div class="row g-2 mb-3">
                                 <div class="col-md-3">
                                     <div class="input-group shadow-sm">
@@ -245,15 +316,18 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-md-7">
+                                <div class="col-md-6">
                                     <div class="input-group shadow-sm">
                                         <span class="input-group-text bg-white text-secondary"><i class="bi bi-search"></i></span>
-                                        <input type="text" class="form-control border-start-0 ps-0" id="termoPesquisaVeiculo" placeholder="Digite o número do BOE, placa, proprietário ou chassi para localizar...">
+                                        <input type="text" class="form-control border-start-0 ps-0" id="termoPesquisaVeiculo" placeholder="Filtrar por BOE, placa, proprietário ou chassi...">
                                     </div>
                                 </div>
-                                <div class="col-md-2">
-                                    <button type="button" class="btn btn-primary w-100 fw-bold shadow-sm" id="btnPesquisarVeiculo">
+                                <div class="col-md-3 d-flex gap-2">
+                                    <button type="button" class="btn btn-primary flex-grow-1 fw-bold shadow-sm" id="btnPesquisarVeiculo">
                                         <i class="bi bi-search me-1"></i> Buscar
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary fw-semibold shadow-sm px-3" id="btnLimparPesquisaVeiculo" title="Limpar busca e recolher tabela">
+                                        <i class="bi bi-x-circle me-1"></i> Limpar
                                     </button>
                                 </div>
                             </div>
@@ -270,8 +344,8 @@
                                 <div class="mb-3">
                                     <i class="bi bi-car-front display-5 text-secondary opacity-50"></i>
                                 </div>
-                                <h6 class="fw-bold text-dark">Nenhum veículo pesquisado no momento</h6>
-                                <p class="mb-0 small text-muted">Selecione o filtro e informe o termo acima para consultar os veículos cadastrados no SISDEPOL.</p>
+                                <h6 class="fw-bold text-dark">Nenhum veículo exibido no momento</h6>
+                                <p class="mb-0 small text-muted">Clique em um dos botões de status acima (<strong>Todos</strong>, <strong>Apreendidos</strong>, <strong>Periciados</strong>, <strong>Devolvidos</strong>) ou informe um termo de busca para listar os veículos.</p>
                             </div>
 
                             <div id="conteinerTabelaPesquisaVeiculo" style="display: none;">
@@ -282,16 +356,16 @@
                                 </div>
 
                                 <div class="table-responsive mt-2 rounded-3 border">
-                                    <table class="table table-hover align-middle mb-0 w-100" id="tabelaResultadosVeiculo" style="font-size: 0.92rem; white-space: nowrap; table-layout: fixed; min-width: 1100px;">
+                                    <table class="table table-hover align-middle mb-0 w-100" id="tabelaResultadosVeiculo" style="font-size: 0.90rem; white-space: nowrap; table-layout: fixed; min-width: 1100px;">
                                         <thead style="background-color: #0f172a; color: #f8fafc;">
                                             <tr>
-                                                <th style="width: 25%; padding: 12px 14px;">PESSOA / PROPRIETÁRIO</th>
-                                                <th style="width: 20%;">PROCESSO - SEI</th>
-                                                <th style="width: 15%;">BOE PCPE</th>
-                                                <th style="width: 12%;">PLACA</th>
+                                                <th style="width: 24%; padding: 12px 14px;">PESSOA / PROPRIETÁRIO</th>
+                                                <th style="width: 20%;">PROCESSO SEI</th>
+                                                <th style="width: 14%;">BOE PCPE</th>
+                                                <th style="width: 18%;">PLACA & VEÍCULO</th>
                                                 <th style="width: 11%;">STATUS</th>
                                                 <th style="width: 11%;">RESPONSÁVEL</th>
-                                                <th style="width: 6%; text-align: center;">AÇÕES</th>
+                                                <th style="width: 8%; text-align: center;">AÇÕES</th>
                                             </tr>
                                         </thead>
                                         <tbody class="bg-white">
@@ -302,172 +376,43 @@
                         </div>
                     </div>
 
-                </div>
-
-                <!-- CONTROLE DE VEÍCULOS -->
-                <div class="tab-pane fade" id="controle-veiculo" role="tabpanel">
-                    
-                    <div class="card border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
-                        <div class="card-header bg-white py-3 px-4 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 34px; height: 34px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">
-                                    <i class="bi bi-bar-chart-fill fs-6"></i>
-                                </div>
-                                <div>
-                                    <h6 class="mb-0 fw-bold text-dark fs-6">Painel de Controle & Métricas de Veículos</h6>
-                                    <small class="text-muted">Acompanhamento gerencial do pátio, perícias e veículos restituídos</small>
-                                </div>
-                            </div>
-                            <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-sm btn-outline-success fw-bold px-3 shadow-sm" id="btnExportarExcelVeiculo" title="Baixar planilha Excel">
-                                    <i class="bi bi-file-earmark-excel-fill me-1"></i> Exportar Excel
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger fw-bold px-3 shadow-sm" id="btnExportarPdfVeiculo" title="Baixar relatório PDF">
-                                    <i class="bi bi-file-earmark-pdf-fill me-1"></i> Exportar PDF
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="card-body p-4">
-                            <!-- Cards de Resumo Modernos -->
-                            <div class="row mb-4 g-3">
-                                <div class="col-6 col-md-3">
-                                    <x-status-card color="danger" status="APREENDIDO" id="contador-apreendido" label="Apreendidos" />
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <x-status-card color="success" status="DEVOLVIDO" id="contador-devolvido" label="Devolvidos" />
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <x-status-card color="warning" status="PERICIADO" id="contador-analise" label="Periciado" />
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <x-status-card color="secondary" status="TODOS" id="contador-total" label="Total" title="Clique para limpar os filtros e listar todos" />
-                                </div>
-                            </div>
-
-                            <!-- Filtros Gerenciais -->
-                            <div class="p-3 mb-4 rounded-3" style="background-color: #f8fafc; border: 1px solid #e2e8f0;">
-                                <div class="d-flex align-items-center gap-1 mb-2">
-                                    <i class="bi bi-funnel-fill text-primary"></i>
-                                    <span class="fw-bold text-secondary text-uppercase" style="font-size: 0.76rem; letter-spacing: 0.5px;">Filtros de Período & Situação</span>
-                                </div>
-                                <div class="row g-2 align-items-end">
-                                    <div class="col-md-3">
-                                        <label for="filtroDataInicioVeiculo" class="form-label fw-bold small text-dark">Data Inicial</label>
-                                        <input type="date" class="form-control shadow-sm" id="filtroDataInicioVeiculo">
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label for="filtroDataFimVeiculo" class="form-label fw-bold small text-dark">Data Final</label>
-                                        <input type="date" class="form-control shadow-sm" id="filtroDataFimVeiculo">
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label for="filtroStatusVeiculo" class="form-label fw-bold small text-dark">Filtrar por Status</label>
-                                        <select class="form-select shadow-sm fw-semibold" id="filtroStatusVeiculo">
-                                            <option value="">TODOS OS STATUS</option>
-                                            <option value="APREENDIDO">🔴 APREENDIDO</option>
-                                            <option value="DEVOLVIDO">🟢 DEVOLVIDO</option>
-                                            <option value="PERICIADO">🟡 PERICIADO</option>
-                                            <option value="ARQUIVADO">📁 ARQUIVADO</option>
-                                            <option value="OUTROS">⚪ OUTROS</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <button type="button" class="btn btn-primary w-100 fw-bold shadow-sm" id="btnFiltrarVeiculos">
-                                            <i class="bi bi-funnel me-1"></i> Filtrar
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Gráfico + Tabela lado a lado -->
-                            <div class="row g-3">
-                                <!-- Gráfico de Rosca -->
-                                <div class="col-md-4">
-                                    <div class="card border shadow-sm h-100 rounded-3">
-                                        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center gap-2">
-                                            <i class="bi bi-pie-chart-fill text-primary"></i>
-                                            <h6 class="mb-0 fw-bold text-dark small text-uppercase">Distribuição por Status</h6>
-                                        </div>
-                                        <div class="card-body d-flex align-items-center justify-content-center p-3" style="min-height:220px;">
-                                            <canvas id="graficoVeiculo" style="max-height:200px;"></canvas>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Tabela de Veículos por Status -->
-                                <div class="col-md-8">
-                                    <div class="card border shadow-sm h-100 rounded-3">
-                                        <div class="card-header bg-white py-3 border-bottom d-flex align-items-center gap-2">
-                                            <i class="bi bi-table text-primary"></i>
-                                            <h6 class="mb-0 fw-bold text-dark small text-uppercase">Detalhamento Numérico</h6>
-                                        </div>
-                                        <div class="card-body p-0">
-                                            <div class="table-responsive">
-                                                <table class="table table-hover align-middle mb-0" id="tabelaControleVeiculo">
-                                                    <thead style="background-color: #0f172a; color: #f8fafc;">
-                                                        <tr>
-                                                            <th style="padding: 11px 14px;">STATUS</th>
-                                                            <th class="text-center">QUANTIDADE</th>
-                                                            <th>DETALHES</th>
-                                                            <th class="text-center">AÇÕES</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody id="corpoTabelaControleVeiculo" class="bg-white">
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Resumo narrativo & Taxa de Restituição -->
-                            <div class="row g-3 mt-1">
-                                <div class="col-md-8">
-                                    <div class="alert alert-info mb-0 py-3 rounded-3 border-0 shadow-sm h-100 d-flex align-items-center" id="resumoNarrativoVeiculo" style="display:none; background-color: #f0fdf4; color: #166534; border-left: 4px solid #22c55e !important;">
-                                        <div>
-                                            <div class="fw-bold d-flex align-items-center gap-1 mb-1">
-                                                <i class="bi bi-shield-check fs-5 text-success"></i>
-                                                <span>Diagnóstico da Custódia de Veículos</span>
-                                            </div>
-                                            <span id="textoResumoNarrativoVeiculo" class="small text-secondary"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-4">
-                                    <div class="card border-0 shadow-sm p-3 rounded-3 h-100" style="background-color: #f8fafc; border: 1px solid #e2e8f0 !important;">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <span class="fw-bold small text-dark text-uppercase">Taxa de Restituição</span>
-                                            <span class="badge bg-success-subtle text-success fw-bold border border-success-subtle px-2 py-1" id="badgeTaxaDevolucaoVeiculo">0%</span>
-                                        </div>
-                                        <div class="progress" style="height: 10px; border-radius: 6px; background-color: #e2e8f0;">
-                                            <div class="progress-bar bg-success progress-bar-striped progress-bar-animated" id="barraTaxaDevolucaoVeiculo" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-                                        </div>
-                                        <small class="text-muted mt-2 d-block" style="font-size: 0.76rem;">Percentual de veículos devolvidos aos legítimos proprietários.</small>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <!-- Modal para Detalhes do Status -->
-                    <x-modal id="modalDetalhesStatusVeiculo" title="Detalhes dos Veículos" size="modal-xl" headerClass="py-3 px-4 text-white">
-                        <div id="conteudoDetalhesStatusVeiculo">
-                            <!-- Preenchido via JavaScript -->
-                        </div>
-                        <x-slot name="footer">
-                            <div class="d-flex align-items-center justify-content-between w-100">
-                                <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Clique em <strong>Abrir</strong> para carregar os dados completos do veículo na tela de edição.</small>
-                                <button type="button" class="btn btn-secondary px-4 fw-semibold" data-bs-dismiss="modal">Fechar</button>
-                            </div>
-                        </x-slot>
-                    </x-modal>
-                </div>
             </div>
 
             <!-- Modal para Importação Híbrida de Veículos via IA -->
             @include('components.modal_importacao_boe', ['modalId' => 'modalImportarVeiculo', 'modalTitle' => 'Importar Dados de Veículos do BOE pelo Sistema', 'suffix' => 'Veiculo'])
+
+            <!-- Modal para Seleção Inteligente de Múltiplos Veículos do BOE -->
+            <div class="modal fade" id="modalSeletorMultiplosVeiculos" tabindex="-1" aria-labelledby="modalSeletorMultiplosVeiculosLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content shadow-lg border-0 rounded-4">
+                        <div class="modal-header border-bottom py-3 px-4 bg-light rounded-top-4">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 34px; height: 34px; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);">
+                                    <i class="bi bi-car-front-fill fs-5"></i>
+                                </div>
+                                <div>
+                                    <h6 class="modal-title fw-bold text-dark fs-6" id="modalSeletorMultiplosVeiculosLabel">Múltiplos Veículos Detectados no BOE</h6>
+                                    <small class="text-muted" id="subtituloModalMultiplosVeiculos">Selecione qual veículo deseja carregar no formulário agora</small>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-4 bg-light bg-opacity-50">
+                            <div class="alert alert-primary d-flex align-items-center py-2 px-3 mb-3 rounded-3 border-0 shadow-sm" style="font-size: 0.88rem;">
+                                <i class="bi bi-info-circle-fill me-2 fs-5 text-primary flex-shrink-0"></i>
+                                <span>Foram encontrados múltiplos veículos neste procedimento. Clique em <strong>"Carregar Este"</strong> no veículo que deseja registrar agora. Após salvá-lo, o próximo ficará disponível em 1 clique.</span>
+                            </div>
+                            <div class="row g-3" id="listaCardsMultiplosVeiculos">
+                                <!-- Preenchido dinamicamente via JavaScript -->
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-light border-top py-2 px-4 rounded-bottom-4 d-flex justify-content-between">
+                            <small class="text-muted"><i class="bi bi-shield-check me-1"></i>Preenchimento inteligente sem retrabalho de digitação.</small>
+                            <button type="button" class="btn btn-secondary px-4 fw-semibold" data-bs-dismiss="modal">Fechar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
             <!-- Modais para feedback -->
             <x-modal id="modalSucessoVeiculo" title="Sucesso" headerClass="bg-success text-white" icon="bi-check-circle-fill" bodyClass="text-center py-5">
@@ -511,6 +456,15 @@
         data-route-exportar-excel="{{ route('veiculo.exportar.excel') }}"
         data-route-exportar-pdf="{{ route('veiculo.exportar.pdf') }}"
         data-route-sei-verificar="{{ route('sei.index') }}"
+        data-route-puxar-dados-boe="{{ url('/veiculo/puxar-dados-boe') }}"
+        data-route-sincronizar-apreensao="{{ route('veiculo.sincronizar_apreensao') }}"
+        data-route-salvar-sessao="{{ route('documentos.sessao.salvar') }}"
+        data-url-auto-apreensao="{{ url('/auto-apreensao') }}"
+        data-url-termo-restituicao="{{ url('/documentos/termo-restituicao') }}"
+        data-url-termo-guarda="{{ url('/termo-guarda-veiculo') }}"
+        data-url-pericia-veiculo="{{ url('/pericia-em-veiculo') }}"
+        data-url-constatacao="{{ url('/auto-constatacao-veicular') }}"
+        data-url-oficio-patio="{{ url('/oficio-encaminhar-veiculo') }}"
     ></div>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -549,6 +503,10 @@
     <script src="{{ asset('js/core_extractor.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/veiculo.js') }}?v={{ time() }}_ultraDashboardProMetricsAndTotal"></script>
     <script src="{{ asset('js/menu_lateral.js') }}?v={{ time() }}"></script>
+
+    <!-- Offcanvas do Assistente IA Sisdepol -->
+    @include('components.copilot_offcanvas')
+    <script src="{{ asset('js/copilot.js') }}?v={{ time() }}"></script>
 
 </body>
 </html>

@@ -1519,6 +1519,11 @@ window.initIntimacaoIfPresent = function () {
         const pEndereco = urlParams.get('endereco');
         const pBoe = urlParams.get('boe');
         const pCondicao = urlParams.get('condicao');
+        const pDelegado = urlParams.get('delegado');
+        const pEscrivao = urlParams.get('escrivao');
+        const pDelegacia = urlParams.get('delegacia');
+        const pCidade = urlParams.get('cidade');
+        const pId = urlParams.get('id') || urlParams.get('pessoa_id');
 
         if (pNome || pBoe) {
             console.log('📥 Recebendo dados via URL para Intimação:', { pNome, pBoe, pCondicao });
@@ -1527,11 +1532,56 @@ window.initIntimacaoIfPresent = function () {
             if (pNome) $('#inputNomeIntimacao').val(pNome);
             if (pTelefone) $('#inputTelefoneIntimacao').val(pTelefone);
             if (pEndereco) $('#inputEnderecoIntimacao').val(pEndereco);
+            if (pDelegado) $('#inputDelegadoIntimacao').val(pDelegado);
+            if (pEscrivao) $('#inputEscrivaoIntimacao').val(pEscrivao);
+            if (pDelegacia) $('#inputDelegaciaIntimacao').val(pDelegacia);
+            if (pCidade) $('#inputCidadeIntimacao').val(pCidade);
+
+            // Buscar dados complementares no backend (qualificação e dados do procedimento)
+            $.ajax({
+                url: '/intimacao/buscar-dados-preenchimento',
+                method: 'GET',
+                data: {
+                    boe: pBoe || '',
+                    nome: pNome || '',
+                    id: pId || ''
+                },
+                success: function (resp) {
+                    if (resp && resp.success) {
+                        if (resp.telefone && !$('#inputTelefoneIntimacao').val()) {
+                            $('#inputTelefoneIntimacao').val(resp.telefone);
+                        }
+                        if (resp.endereco && !$('#inputEnderecoIntimacao').val()) {
+                            $('#inputEnderecoIntimacao').val(resp.endereco);
+                        }
+                        if (resp.delegado && !$('#inputDelegadoIntimacao').val()) {
+                            $('#inputDelegadoIntimacao').val(resp.delegado);
+                        }
+                        if (resp.escrivao && !$('#inputEscrivaoIntimacao').val()) {
+                            $('#inputEscrivaoIntimacao').val(resp.escrivao);
+                        }
+                        if (resp.delegacia && !$('#inputDelegaciaIntimacao').val()) {
+                            $('#inputDelegaciaIntimacao').val(resp.delegacia);
+                        }
+                        if (resp.cidade && !$('#inputCidadeIntimacao').val()) {
+                            $('#inputCidadeIntimacao').val(resp.cidade);
+                        }
+                        if (resp.data_cadastro && !$('#inputDataIntimacao').val()) {
+                            $('#inputDataIntimacao').val(resp.data_cadastro).trigger('change');
+                        }
+                    }
+                }
+            });
 
             // Foco suave na data da oitiva para agendamento direto
             setTimeout(function () {
-                $('#inputDataOitivaIntimacao').focus();
-            }, 300);
+                const $campoData = $('#inputDataOitivaIntimacao');
+                $campoData.focus();
+                $campoData.addClass('is-valid border-primary shadow');
+                setTimeout(() => {
+                    $campoData.removeClass('is-valid shadow');
+                }, 4000);
+            }, 400);
         }
     } catch (e) {
         console.error('Erro ao ler URLSearchParams na Intimação:', e);

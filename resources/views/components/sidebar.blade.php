@@ -21,6 +21,8 @@
             $canAuditoriaChips = isset($userPermissions['auditoria_chips']) ? $userPermissions['auditoria_chips'] : false;
             $canInfopol = (Auth::check() && in_array(Auth::user()->username, ['vandeleys.silva', 'admin'])) || (!empty($userPermissions['infopol']));
             $canRelatorios = isset($userPermissions['relatorios']) ? $userPermissions['relatorios'] : true;
+            $isSuperAdmin = Auth::check() && (in_array(Auth::user()->username, ['vandeleys.silva', 'admin']) || (Auth::user()->nivel_acesso ?? '') === 'administrador');
+            $canCopilotIa = $isSuperAdmin || (isset($userPermissions['copilot_ia']) ? (bool)$userPermissions['copilot_ia'] : true);
             $currentRoute = Route::currentRouteName() ?? '';
         @endphp
     </div>
@@ -82,6 +84,14 @@
             </li>
         @endif
 
+        @if($hasMenuAccess)
+            <li>
+                <a href="{{ route('crimes.ciberneticos') }}" class="{{ str_contains($currentRoute, 'ciberneticos') ? 'active' : '' }}">
+                    <i class="bi bi-shield-lock-fill text-info"></i> Crimes Cibernéticos
+                </a>
+            </li>
+        @endif
+
         <div class="sidebar-section-title">INTELIGÊNCIA & GESTÃO</div>
 
         @if($hasMenuAccess && $canRelatorios)
@@ -99,7 +109,7 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('consulta.pessoa.index') }}">
+                        <a class="nav-link {{ in_array($currentRoute, ['consulta.pessoa.index', 'consulta.pessoa.detalhes']) ? 'active' : '' }}" href="{{ route('consulta.pessoa.index') }}">
                             <i class="bi bi-person-badge-fill"></i> Antecedentes
                         </a>
                     </li>
@@ -124,8 +134,8 @@
         @endif
         @endif
 
-        <!-- BOTÃO ASSISTENTE IA (Apenas no Módulo de Procedimentos / APFD) -->
-        @if(Request::is('ip-apfd*') || Request::is('ocorrencias*'))
+        <!-- BOTÃO ASSISTENTE IA (Exibido para usuários com permissão habilitada) -->
+        @if($canCopilotIa)
         <li class="mt-3 mb-2" style="padding: 0 4px;">
             <button type="button" class="btn btn-sidebar-ai w-100" data-bs-toggle="offcanvas" data-bs-target="#offcanvasCopilot" aria-controls="offcanvasCopilot">
                 <i class="bi bi-robot" style="font-size: 1.2rem; color: #38bdf8;"></i> 

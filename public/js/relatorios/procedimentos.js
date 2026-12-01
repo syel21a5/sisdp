@@ -377,7 +377,7 @@
                 `<span class="fw-bold font-monospace text-primary" style="font-size: 0.82rem;">${item.ip}</span>` : 
                 '<span class="text-muted small">-</span>';
 
-            const linkAbrir = item.boe && item.boe !== '-' ? `/ip-apfd?boe=${encodeURIComponent(item.boe)}` : `/ip-apfd`;
+            const linkAbrir = item.id ? `/ip-apfd?abrir_id=${item.id}` : (item.boe && item.boe !== '-' ? `/ip-apfd?boe=${encodeURIComponent(item.boe)}` : `/ip-apfd`);
 
             const btnAcao = `
                 <a href="${linkAbrir}" target="_blank" 

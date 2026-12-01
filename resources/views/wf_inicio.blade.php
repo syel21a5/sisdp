@@ -294,9 +294,14 @@
                                                         <span class="fw-bold text-primary" style="font-size: 0.82rem;">
                                                             <i class="bi bi-shield-shaded me-1"></i> CONDUTOR DA OCORRÊNCIA
                                                         </span>
-                                                        <button class="btn btn-sm btn-outline-primary py-1 px-2 fw-semibold" type="button" id="btnAddCondutor" style="font-size: 0.78rem;">
-                                                            <i class="bi bi-plus-circle me-1"></i> Adicionar
-                                                        </button>
+                                                        <div class="d-flex align-items-center gap-1">
+                                                            <button class="btn btn-sm btn-outline-primary py-1 px-2 fw-semibold" type="button" id="btnIntimarCondutor" style="font-size: 0.78rem;" title="Gerar Intimação para o Condutor">
+                                                                <i class="bi bi-envelope-paper-fill me-1"></i> Intimar
+                                                            </button>
+                                                            <button class="btn btn-sm btn-outline-primary py-1 px-2 fw-semibold" type="button" id="btnAddCondutor" style="font-size: 0.78rem;">
+                                                                <i class="bi bi-plus-circle me-1"></i> Adicionar
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                     <input type="hidden" id="inputCondutor">
                                                     <div id="chipsCondutores" class="d-flex flex-wrap gap-1 pt-1" style="min-height: 38px;"></div>
@@ -309,9 +314,14 @@
                                                         <span class="fw-bold text-danger" style="font-size: 0.82rem;">
                                                             <i class="bi bi-person-x-fill me-1"></i> AUTORES / INVESTIGADOS / IMPUTADOS
                                                         </span>
-                                                        <button class="btn btn-sm btn-outline-danger py-1 px-2 fw-semibold" type="button" id="btnAddAutor" style="font-size: 0.78rem;">
-                                                            <i class="bi bi-plus-circle me-1"></i> Adicionar
-                                                        </button>
+                                                        <div class="d-flex align-items-center gap-1">
+                                                            <button class="btn btn-sm btn-outline-danger py-1 px-2 fw-semibold" type="button" id="btnIntimarAutor" style="font-size: 0.78rem;" title="Gerar Intimação para Autor/Investigado">
+                                                                <i class="bi bi-envelope-paper-fill me-1"></i> Intimar
+                                                            </button>
+                                                            <button class="btn btn-sm btn-outline-danger py-1 px-2 fw-semibold" type="button" id="btnAddAutor" style="font-size: 0.78rem;">
+                                                                <i class="bi bi-plus-circle me-1"></i> Adicionar
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                     <input type="hidden" id="inputAutor">
                                                     <div id="chipsAutores" class="row g-1 pt-1" style="min-height: 38px;"></div>
@@ -325,9 +335,14 @@
                                                         <span class="fw-bold text-dark" style="font-size: 0.82rem;">
                                                             <i class="bi bi-person-heart text-warning me-1"></i> VÍTIMAS
                                                         </span>
-                                                        <button class="btn btn-sm btn-outline-warning text-dark py-1 px-2 fw-semibold" type="button" id="btnAddVitima" style="font-size: 0.78rem;">
-                                                            <i class="bi bi-plus-circle me-1"></i> Adicionar
-                                                        </button>
+                                                        <div class="d-flex align-items-center gap-1">
+                                                            <button class="btn btn-sm btn-outline-warning text-dark py-1 px-2 fw-semibold" type="button" id="btnIntimarVitima" style="font-size: 0.78rem;" title="Gerar Intimação para Vítima">
+                                                                <i class="bi bi-envelope-paper-fill me-1"></i> Intimar
+                                                            </button>
+                                                            <button class="btn btn-sm btn-outline-warning text-dark py-1 px-2 fw-semibold" type="button" id="btnAddVitima" style="font-size: 0.78rem;">
+                                                                <i class="bi bi-plus-circle me-1"></i> Adicionar
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                     <input type="hidden" id="inputVitima">
                                                     <div id="chipsVitimas" class="d-flex flex-wrap gap-1 pt-1" style="min-height: 38px;"></div>
@@ -340,9 +355,14 @@
                                                         <span class="fw-bold text-success" style="font-size: 0.82rem;">
                                                             <i class="bi bi-eye-fill me-1"></i> TESTEMUNHAS
                                                         </span>
-                                                        <button class="btn btn-sm btn-outline-success py-1 px-2 fw-semibold" type="button" id="btnAddTestemunha" style="font-size: 0.78rem;">
-                                                            <i class="bi bi-plus-circle me-1"></i> Adicionar
-                                                        </button>
+                                                        <div class="d-flex align-items-center gap-1">
+                                                            <button class="btn btn-sm btn-outline-success py-1 px-2 fw-semibold" type="button" id="btnIntimarTestemunha" style="font-size: 0.78rem;" title="Gerar Intimação para Testemunha">
+                                                                <i class="bi bi-envelope-paper-fill me-1"></i> Intimar
+                                                            </button>
+                                                            <button class="btn btn-sm btn-outline-success py-1 px-2 fw-semibold" type="button" id="btnAddTestemunha" style="font-size: 0.78rem;">
+                                                                <i class="bi bi-plus-circle me-1"></i> Adicionar
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                     <input type="hidden" id="inputTestemunha">
                                                     <div id="chipsTestemunhas" class="d-flex flex-column gap-1 pt-1" style="min-height: 38px;"></div>
@@ -355,9 +375,14 @@
                                                         <span class="fw-bold text-secondary" style="font-size: 0.82rem;">
                                                             <i class="bi bi-people me-1"></i> OUTROS (DEFENSOR/PERITO)
                                                         </span>
-                                                        <button class="btn btn-sm btn-outline-secondary py-1 px-2 fw-semibold" type="button" id="btnAddOutro" style="font-size: 0.78rem;">
-                                                            <i class="bi bi-plus-circle me-1"></i> Adicionar
-                                                        </button>
+                                                        <div class="d-flex align-items-center gap-1">
+                                                            <button class="btn btn-sm btn-outline-secondary py-1 px-2 fw-semibold" type="button" id="btnIntimarOutro" style="font-size: 0.78rem;" title="Gerar Intimação para Declarante/Outro">
+                                                                <i class="bi bi-envelope-paper-fill me-1"></i> Intimar
+                                                            </button>
+                                                            <button class="btn btn-sm btn-outline-secondary py-1 px-2 fw-semibold" type="button" id="btnAddOutro" style="font-size: 0.78rem;">
+                                                                <i class="bi bi-plus-circle me-1"></i> Adicionar
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                     <input type="hidden" id="inputOutro">
                                                     <div id="chipsOutros" class="d-flex flex-wrap gap-1 pt-1" style="min-height: 38px;"></div>
@@ -608,13 +633,16 @@
                                                 <i class="bi bi-card-text me-1"></i> DESCRIÇÃO DETALHADA DA APREENSÃO
                                             </span>
                                             <div class="d-flex gap-2">
-                                                <button type="button" class="btn btn-sm btn-outline-success py-0 px-2 fw-bold" style="font-size: 8pt;" id="btnFormatarApreensaoLimpa">
+                                                <button type="button" class="btn btn-sm btn-primary py-1 px-3 fw-semibold shadow-sm" style="font-size: 8.5pt;" id="btnAbrirVeiculoDoBoe" title="Abrir Controle de Veículos já com os dados e veículos deste BOE">
+                                                    <i class="bi bi-car-front-fill me-1"></i> Cadastrar Veículo no Pátio
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-outline-success py-1 px-3 fw-semibold shadow-sm" style="font-size: 8.5pt;" id="btnFormatarApreensaoLimpa">
                                                     <i class="bi bi-magic me-1"></i> Formatar & Limpar Sujeiras
                                                 </button>
-                                                <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 fw-semibold" style="font-size: 8pt;" onclick="const ta = document.getElementById('inputApreensao'); ta.select(); document.execCommand('copy');">
+                                                <button type="button" class="btn btn-sm btn-outline-primary py-1 px-3 fw-semibold shadow-sm" style="font-size: 8.5pt;" onclick="const ta = document.getElementById('inputApreensao'); ta.select(); document.execCommand('copy');">
                                                     <i class="bi bi-clipboard me-1"></i> Copiar Lista
                                                 </button>
-                                                <button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 fw-semibold" style="font-size: 8pt;" onclick="document.getElementById('inputApreensao').value = ''; document.getElementById('badgeContadorItens').innerText = '0 itens detectados';">
+                                                <button type="button" class="btn btn-sm btn-outline-danger py-1 px-3 fw-semibold shadow-sm" style="font-size: 8.5pt;" onclick="document.getElementById('inputApreensao').value = ''; document.getElementById('badgeContadorItens').innerText = '0 itens detectados';">
                                                     <i class="bi bi-trash me-1"></i> Limpar
                                                 </button>
                                             </div>
@@ -3423,29 +3451,53 @@
 
     <script src="{{ asset('js/script_intimacao.js') }}?v={{ time() }}"></script>
 
-    {{-- Auto-carregar registro se vier da Consulta de Antecedentes via ?abrir_id= --}}
+    {{-- Auto-carregar registro se vier com ?abrir_id= ou ?boe= --}}
     <script>
     (function() {
         const params = new URLSearchParams(window.location.search);
         const abrirId = params.get('abrir_id');
+        const boeParam = params.get('boe');
+
+        const ativarAbaFormulario = () => {
+            if (typeof $ !== 'undefined') {
+                $('#abasPrincipais a[href="#aba-inicio"]').tab('show');
+                $('#subAbasInicio a[href="#dados"]').tab('show');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
         if (abrirId) {
-            // Aguarda a inicialização completa do OcorrenciasApp antes de carregar
             const tentarCarregar = (tentativas) => {
                 if (window.OcorrenciasApp && typeof window.OcorrenciasApp.carregarDadosRegistro === 'function') {
-                    if (typeof $ !== 'undefined') {
-                        $('#abasPrincipais a[href="#aba-inicio"]').tab('show');
-                        $('#subAbasInicio a[href="#dados"]').tab('show');
-                    }
+                    ativarAbaFormulario();
                     window.OcorrenciasApp.carregarDadosRegistro(parseInt(abrirId, 10));
-                    // Limpa o parâmetro da URL sem recarregar a página
                     history.replaceState(null, '', '/ip-apfd');
                 } else if (tentativas > 0) {
                     setTimeout(() => tentarCarregar(tentativas - 1), 300);
                 }
             };
-            // Inicia as tentativas após o documento estar pronto
             $(document).ready(function() {
                 setTimeout(() => tentarCarregar(20), 500);
+            });
+        } else if (boeParam) {
+            const tentarCarregarBoe = (tentativas) => {
+                if (window.OcorrenciasApp && typeof window.OcorrenciasApp.carregarDadosRegistro === 'function') {
+                    fetch(`/inicio/buscar-por-boe/${encodeURIComponent(boeParam)}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.success && data.data && data.data.id) {
+                                ativarAbaFormulario();
+                                window.OcorrenciasApp.carregarDadosRegistro(parseInt(data.data.id, 10));
+                                history.replaceState(null, '', '/ip-apfd');
+                            }
+                        })
+                        .catch(err => console.error('Erro ao auto-carregar por BOE:', err));
+                } else if (tentativas > 0) {
+                    setTimeout(() => tentarCarregarBoe(tentativas - 1), 300);
+                }
+            };
+            $(document).ready(function() {
+                setTimeout(() => tentarCarregarBoe(20), 500);
             });
         }
     })();
@@ -3482,7 +3534,10 @@
                     l = l.replace(/,\s*número de série\s*NÃO INFORMADO/gi, '');
                     l = l.replace(/Marca:\s*NÃO INFORMADO,\s*/gi, '');
                     l = l.replace(/Cor:\s*NÃO INFORMADO,\s*/gi, '');
+                    l = l.replace(/([A-Za-zÀ-ÖØ-öø-ÿ])Quantidade\b/gi, '$1');
+                    l = l.replace(/\bQuantidade\b/gi, '');
                     l = l.replace(/;\s*$/g, '').replace(/\.\s*$/g, '');
+                    l = l.replace(/\s{2,}/g, ' ').trim();
 
                     if (l) {
                         let num = String(contador++).padStart(2, '0');
@@ -3506,6 +3561,211 @@
                 }
             });
         }
+
+        const btnAbrirVeiculo = document.getElementById('btnAbrirVeiculoDoBoe');
+        if (btnAbrirVeiculo) {
+            btnAbrirVeiculo.addEventListener('click', function() {
+                const inputBoe = document.getElementById('inputBOE') || document.getElementById('inputBoe');
+                const boe = inputBoe ? inputBoe.value.trim() : '';
+                if (boe) {
+                    window.open('/wf-veiculo?boe=' + encodeURIComponent(boe), '_blank');
+                } else {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire('Aviso', 'Informe ou extraia um BOE no procedimento primeiro.', 'info');
+                    } else {
+                        alert('Informe ou extraia um BOE no procedimento primeiro.');
+                    }
+                }
+            });
+        }
+    });
+    </script>
+
+    <!-- Modal para Selecionar Envolvido para Intimação -->
+    <div class="modal fade" id="modalSelecionarIntimacao" tabindex="-1" aria-labelledby="modalSelecionarIntimacaoLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow-lg border-0 rounded-4">
+                <div class="modal-header border-bottom py-3 px-4 bg-light rounded-top-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 34px; height: 34px; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);">
+                            <i class="bi bi-envelope-paper-fill fs-6"></i>
+                        </div>
+                        <div>
+                            <h6 class="modal-title fw-bold text-dark fs-6" id="modalSelecionarIntimacaoLabel">Gerar Intimação Policial</h6>
+                            <small class="text-muted" id="subtituloModalIntimacao">Selecione quem você deseja intimar agora</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <div class="alert alert-primary d-flex align-items-center py-2 px-3 mb-3 rounded-3 border-0 shadow-sm" style="font-size: 0.85rem;">
+                        <i class="bi bi-info-circle-fill me-2 fs-5 text-primary flex-shrink-0"></i>
+                        <span>Clique no botão <strong>"Intimar"</strong> ao lado do envolvido desejado para abrir o formulário já 100% preenchido.</span>
+                    </div>
+                    <div class="list-group list-group-flush gap-2" id="listaPessoasIntimacao">
+                        <!-- Itens renderizados via JS -->
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-top py-2 px-3 rounded-bottom-4 d-flex justify-content-between">
+                    <small class="text-muted"><i class="bi bi-check-circle me-1"></i>Abre o formulário de intimação com qualificação completa.</small>
+                    <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        function obterEnvolvidosPorTipo(tipo) {
+            const tipoPlural = tipo.endsWith('s') ? tipo : tipo + 's';
+            const tipoSingular = tipo.endsWith('s') ? tipo.slice(0, -1) : tipo;
+            let lista = [];
+
+            // 1. OcorrenciasApp
+            if (window.OcorrenciasApp && window.OcorrenciasApp.envolvidos && Array.isArray(window.OcorrenciasApp.envolvidos[tipoPlural])) {
+                window.OcorrenciasApp.envolvidos[tipoPlural].forEach((nome, idx) => {
+                    const vinc = (window.OcorrenciasApp.vinculos && window.OcorrenciasApp.vinculos[tipoPlural]) ? window.OcorrenciasApp.vinculos[tipoPlural][idx] : null;
+                    const n = (typeof nome === 'string') ? nome.trim() : (nome.nome || '');
+                    if (n) {
+                        lista.push({
+                            nome: n,
+                            id: vinc ? (vinc.pessoa_id || null) : null,
+                            tipo: tipoSingular
+                        });
+                    }
+                });
+            }
+
+            // 2. window.envolvidosChips
+            if (lista.length === 0 && window.envolvidosChips && Array.isArray(window.envolvidosChips[tipoPlural])) {
+                window.envolvidosChips[tipoPlural].forEach(item => {
+                    const n = typeof item === 'string' ? item.trim() : (item.nome || '');
+                    if (n) {
+                        lista.push({
+                            nome: n,
+                            id: item.id || null,
+                            tipo: tipoSingular
+                        });
+                    }
+                });
+            }
+
+            // 3. Fallback: ler do DOM dos chips
+            if (lista.length === 0) {
+                const containerId = '#chips' + tipoPlural.charAt(0).toUpperCase() + tipoPlural.slice(1);
+                $(containerId).find('.chip-premium, [data-tipo], .badge').each(function() {
+                    const n = $(this).find('strong, .text-truncate').first().text().replace(/\(NÃO SALVO\)/gi, '').trim();
+                    if (n && !lista.some(x => x.nome === n)) {
+                        lista.push({
+                            nome: n,
+                            id: $(this).data('id') || null,
+                            tipo: tipoSingular
+                        });
+                    }
+                });
+            }
+
+            return lista;
+        }
+
+        function abrirIntimacaoDireta(pessoa, condicaoLegal) {
+            const boe = (document.getElementById('inputBOE')?.value || document.getElementById('inputBoe')?.value || '').trim();
+            const delegado = (document.getElementById('inputDelegado')?.value || '').trim();
+            const escrivao = (document.getElementById('inputEscrivao')?.value || '').trim();
+            const delegacia = (document.getElementById('inputDelegacia')?.value || '').trim();
+            const cidade = (document.getElementById('inputCidade')?.value || '').trim();
+
+            const params = new URLSearchParams();
+            if (boe) params.set('boe', boe);
+            if (pessoa.nome) params.set('nome', pessoa.nome);
+            if (condicaoLegal) params.set('condicao', condicaoLegal);
+            if (pessoa.id && !isNaN(pessoa.id) && pessoa.id < 1000000000000) params.set('id', pessoa.id);
+            if (delegado) params.set('delegado', delegado);
+            if (escrivao) params.set('escrivao', escrivao);
+            if (delegacia) params.set('delegacia', delegacia);
+            if (cidade) params.set('cidade', cidade);
+
+            window.open('/intimacao?' + params.toString(), '_blank');
+        }
+
+        function executarFluxoIntimacao(tipoGrupo) {
+            const mapaCondicao = {
+                'condutores': 'CONDUTOR',
+                'autores': 'INVESTIGADO',
+                'vitimas': 'VITIMA',
+                'testemunhas': 'TESTEMUNHA',
+                'outros': 'DECLARANTE'
+            };
+            const nomesGrupo = {
+                'condutores': 'Condutor',
+                'autores': 'Autor / Investigado',
+                'vitimas': 'Vítima',
+                'testemunhas': 'Testemunha',
+                'outros': 'Outros / Declarante'
+            };
+
+            const condicaoLegal = mapaCondicao[tipoGrupo] || 'TESTEMUNHA';
+            const pessoas = obterEnvolvidosPorTipo(tipoGrupo);
+
+            if (!pessoas || pessoas.length === 0) {
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Nenhum envolvido encontrado',
+                        text: `Não há nenhum(a) ${nomesGrupo[tipoGrupo] || 'envolvido'} cadastrado(a) neste procedimento ainda. Adicione o envolvido primeiro para poder intimá-lo.`,
+                        confirmButtonText: 'OK'
+                    });
+                } else {
+                    alert('Nenhum envolvido cadastrado neste bloco ainda.');
+                }
+                return;
+            }
+
+            if (pessoas.length === 1) {
+                // Apenas 1 pessoa: abre direto!
+                abrirIntimacaoDireta(pessoas[0], condicaoLegal);
+            } else {
+                // Mais de 1 pessoa: abre o modal de seleção!
+                const $lista = $('#listaPessoasIntimacao');
+                $lista.empty();
+
+                $('#subtituloModalIntimacao').text(`Foram encontrados ${pessoas.length} envolvidos em ${nomesGrupo[tipoGrupo]}.`);
+
+                pessoas.forEach((p, idx) => {
+                    const itemHtml = `
+                        <div class="list-group-item d-flex align-items-center justify-content-between p-3 border rounded-3 bg-white shadow-sm">
+                            <div class="d-flex align-items-center gap-2 text-truncate me-2">
+                                <i class="bi bi-person-circle fs-4 text-primary flex-shrink-0"></i>
+                                <div class="text-truncate">
+                                    <div class="fw-bold text-dark text-truncate">${p.nome}</div>
+                                    <small class="badge bg-secondary-subtle text-secondary border" style="font-size: 0.72rem;">${condicaoLegal}</small>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-primary fw-semibold px-3 flex-shrink-0 btn-intimar-escolhido" data-idx="${idx}">
+                                <i class="bi bi-envelope-paper-fill me-1"></i> Intimar
+                            </button>
+                        </div>
+                    `;
+                    $lista.append(itemHtml);
+                });
+
+                $('.btn-intimar-escolhido').off('click').on('click', function() {
+                    const idx = $(this).data('idx');
+                    const escolhido = pessoas[idx];
+                    $('#modalSelecionarIntimacao').modal('hide');
+                    abrirIntimacaoDireta(escolhido, condicaoLegal);
+                });
+
+                $('#modalSelecionarIntimacao').modal('show');
+            }
+        }
+
+        // Binds nos 5 botões de intimação
+        $('#btnIntimarCondutor').on('click', function() { executarFluxoIntimacao('condutores'); });
+        $('#btnIntimarAutor').on('click', function() { executarFluxoIntimacao('autores'); });
+        $('#btnIntimarVitima').on('click', function() { executarFluxoIntimacao('vitimas'); });
+        $('#btnIntimarTestemunha').on('click', function() { executarFluxoIntimacao('testemunhas'); });
+        $('#btnIntimarOutro').on('click', function() { executarFluxoIntimacao('outros'); });
     });
     </script>
 

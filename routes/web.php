@@ -28,6 +28,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/configuracoes-pessoais/salvar', [UserSettingsController::class, 'salvar'])->name('configuracoes.salvar');
     // ✅ ROTA DO AI COPILOT
     Route::post('/api/copilot/chat', [\App\Http\Controllers\AiCopilotController::class, 'chat'])->name('copilot.chat');
+    Route::get('/documento/editor-ia/{dados?}', [\App\Http\Controllers\EditorIaController::class, 'exibirEditor'])->name('editor.ia');
+    Route::post('/documento/editor-ia/pdf', [\App\Http\Controllers\EditorIaController::class, 'gerarPdf'])->name('editor.ia.pdf');
 
     // ✅ ROTAS DO ADMINISTRATIVO
     Route::get('/wf-administrativo', [AdministrativoController::class, 'index'])->name('administrativo.index');
@@ -62,6 +64,19 @@ Route::middleware(['auth'])->group(function () {
     });
 
     Route::get('/intimacao', [IntimacaoController::class, 'index'])->name('intimacao.index');
+
+    // =====================================
+    // CENTRAL DE CRIMES CIBERNÉTICOS & OFÍCIOS
+    // =====================================
+    Route::get('/crimes-ciberneticos', [\App\Http\Controllers\CrimesCiberneticosController::class, 'index'])->name('crimes.ciberneticos');
+    Route::match(['get', 'post'], '/ciberneticos/oficio-bacen/{dados?}', [\App\Http\Controllers\CrimesCiberneticosController::class, 'oficioBacen'])->name('ciberneticos.oficio_bacen');
+    Route::match(['get', 'post'], '/ciberneticos/oficio-banco-digital/{dados?}', [\App\Http\Controllers\CrimesCiberneticosController::class, 'oficioBancoDigital'])->name('ciberneticos.oficio_banco_digital');
+    Route::match(['get', 'post'], '/ciberneticos/oficio-meta/{dados?}', [\App\Http\Controllers\CrimesCiberneticosController::class, 'oficioMeta'])->name('ciberneticos.oficio_meta');
+    Route::match(['get', 'post'], '/ciberneticos/oficio-whatsapp/{dados?}', [\App\Http\Controllers\CrimesCiberneticosController::class, 'oficioWhatsapp'])->name('ciberneticos.oficio_whatsapp');
+    Route::match(['get', 'post'], '/ciberneticos/oficio-operadora-ip/{dados?}', [\App\Http\Controllers\CrimesCiberneticosController::class, 'oficioOperadoraIp'])->name('ciberneticos.oficio_operadora_ip');
+    Route::post('/ciberneticos/gerar-pdf', [\App\Http\Controllers\CrimesCiberneticosController::class, 'gerarPdf'])->name('ciberneticos.pdf');
+    Route::match(['get', 'post'], '/ciberneticos/modelo/{slug}/{dados?}', [\App\Http\Controllers\CrimesCiberneticosController::class, 'abrirModeloGenerico'])->name('ciberneticos.abrir_modelo');
+    Route::get('/ciberneticos/pop/{slug}', [\App\Http\Controllers\CrimesCiberneticosController::class, 'visualizarPdfPop'])->name('ciberneticos.pop');
 
 
     // ✅ ROTA DE TESTE (TEMPORÁRIA)
@@ -119,6 +134,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/sei/listar-seis', [App\Http\Controllers\SeiController::class, 'listarSeis'])->name('sei.listarSeis');
     Route::post('/sei/verificar', [App\Http\Controllers\SeiController::class, 'verificar'])->name('sei.verificar');
     Route::post('/sei/parar', [App\Http\Controllers\SeiController::class, 'parar'])->name('sei.parar');
+    Route::post('/sei/atualizar-status', [App\Http\Controllers\SeiController::class, 'atualizarStatus'])->name('sei.atualizarStatus');
     Route::get('/sei/screenshot/{jobId}/{filename}', [App\Http\Controllers\SeiController::class, 'screenshot'])->name('sei.screenshot');
 
 });

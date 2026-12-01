@@ -270,12 +270,12 @@
                         <table class="table table-hover align-middle mb-0 tabela-pesquisa-cadastros" id="tabelaResultadosTestemunha1">
                             <thead>
                                 <tr>
-                                    <th style="width: 30%;">NOME COMPLETO</th>
-                                    <th style="width: 25%;">MÃE / FILIAÇÃO</th>
+                                    <th style="width: 28%;">NOME COMPLETO</th>
+                                    <th style="width: 24%;">MÃE / FILIAÇÃO</th>
                                     <th style="width: 13%;">ALCUNHA / VULGO</th>
-                                    <th style="width: 14%;">RG</th>
+                                    <th style="width: 13%;">RG</th>
                                     <th style="width: 12%;">CPF</th>
-                                    <th style="width: 6%; text-align: center;">AÇÕES</th>
+                                    <th style="width: 10%; min-width: 110px; text-align: center;">AÇÕES</th>
                                 </tr>
                             </thead>
                             <tbody>

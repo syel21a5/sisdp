@@ -192,8 +192,83 @@ document.addEventListener('DOMContentLoaded', function () {
     // Coleta rica de todo o contexto disponível na tela
     function montarContexto() {
         let boeText = '';
-        const boeEl = document.getElementById('inputBOE') || document.getElementById('inputNrBOE');
-        if (boeEl) boeText = boeEl.value;
+        const boeEl = document.getElementById('inputBOE') || document.getElementById('inputNrBOE') || document.querySelector('input[name="boe"]');
+        if (boeEl && boeEl.value) boeText = boeEl.value.trim();
+
+        if (!boeText) {
+            const txtPesquisa = document.getElementById('txtPesquisa');
+            if (txtPesquisa && txtPesquisa.value && /[0-9]{2}[A-Z][0-9]+/i.test(txtPesquisa.value)) {
+                boeText = txtPesquisa.value.trim();
+            }
+        }
+        if (!boeText) {
+            const boeExtra = document.getElementById('inputReferenciaIntimacao') || 
+                             document.getElementById('inputBoeCelular') || 
+                             document.getElementById('inputBoeVeiculo');
+            if (boeExtra && boeExtra.value) boeText = boeExtra.value.trim();
+        }
+        if (!boeText && window.dadosParaImpressao && window.dadosParaImpressao.boe) {
+            boeText = window.dadosParaImpressao.boe;
+        }
+
+        // Contexto inteligente da página atual
+        const paginaAtual = window.location.pathname;
+        let pessoaEmFoco = null;
+        let veiculoEmFoco = null;
+        let celularEmFoco = null;
+
+        // Captura dados da Consulta de Pessoas
+        const nomePessoaEl = document.getElementById('pessoa_nome');
+        if (nomePessoaEl && nomePessoaEl.innerText && nomePessoaEl.innerText.trim() !== 'Nome do Indivíduo') {
+            const cpfEl = document.getElementById('pessoa_cpf');
+            const rgEl = document.getElementById('pessoa_rg');
+            const maeEl = document.getElementById('pessoa_mae');
+            pessoaEmFoco = {
+                nome: nomePessoaEl.innerText.trim(),
+                cpf: cpfEl ? cpfEl.innerText.trim() : '',
+                rg: rgEl ? rgEl.innerText.trim() : '',
+                mae: maeEl ? maeEl.innerText.trim() : ''
+            };
+        }
+
+        // Captura dados da Intimação
+        const intimadoNomeEl = document.getElementById('inputNomeIntimacao');
+        if (intimadoNomeEl && intimadoNomeEl.value) {
+            const oitivaDataEl = document.getElementById('inputDataOitivaIntimacao');
+            const oitivaHoraEl = document.getElementById('inputHorarioIntimacao');
+            pessoaEmFoco = {
+                nome: intimadoNomeEl.value.trim(),
+                papel: 'Intimado',
+                data_oitiva: oitivaDataEl ? oitivaDataEl.value : '',
+                horario_oitiva: oitivaHoraEl ? oitivaHoraEl.value : ''
+            };
+        }
+
+        // Captura dados de Veículo
+        const placaEl = document.getElementById('inputPlacaVeiculo');
+        if (placaEl && placaEl.value) {
+            const chassiEl = document.getElementById('inputChassiVeiculo');
+            const descVeicEl = document.getElementById('inputVeiculoVeiculo');
+            const proprietarioEl = document.getElementById('inputPessoaVeiculo');
+            veiculoEmFoco = {
+                placa: placaEl.value.trim(),
+                chassi: chassiEl ? chassiEl.value.trim() : '',
+                veiculo: descVeicEl ? descVeicEl.value.trim() : '',
+                proprietario: proprietarioEl ? proprietarioEl.value.trim() : ''
+            };
+        }
+
+        // Captura dados de Celular
+        const imeiEl = document.getElementById('inputImei1Celular');
+        if (imeiEl && imeiEl.value) {
+            const telEl = document.getElementById('inputTelefoneCelular');
+            const donoCelEl = document.getElementById('inputPessoaCelular');
+            celularEmFoco = {
+                imei1: imeiEl.value.trim(),
+                aparelho: telEl ? telEl.value.trim() : '',
+                proprietario: donoCelEl ? donoCelEl.value.trim() : ''
+            };
+        }
 
         // Histórico textual do BOE (se houver campo na tela ou memória)
         let historicoBoe = '';
@@ -213,6 +288,15 @@ document.addEventListener('DOMContentLoaded', function () {
         const crimeEl = document.getElementById('inputIncidenciaPenal') || document.getElementById('inputTipificacao');
         if (crimeEl) tipificacao = crimeEl.value;
 
+        // Delegado e Escrivão
+        let delegado = '';
+        const delEl = document.getElementById('inputDelegado') || document.getElementById('delegado');
+        if (delEl) delegado = delEl.value;
+
+        let escrivao = '';
+        const escEl = document.getElementById('inputEscrivao') || document.getElementById('escrivao');
+        if (escEl) escrivao = escEl.value;
+
         let envolvidosInfo = {};
         if (window.envolvidosChips) {
             Object.keys(window.envolvidosChips).forEach(tipo => {
@@ -231,13 +315,155 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         return {
+            pagina_atual: paginaAtual,
             boe_numero: boeText,
             boe: historicoBoe,
             apreensao: apreensaoText,
             tipificacao: tipificacao,
-            envolvidos: envolvidosInfo
+            delegado: delegado,
+            escrivao: escrivao,
+            envolvidos: envolvidosInfo,
+            pessoa_em_foco: pessoaEmFoco,
+            veiculo_em_foco: veiculoEmFoco,
+            celular_em_foco: celularEmFoco
         };
     }
+
+    // Helper global para abrir modelo nativo do Sisdepol
+    window.abrirTermoNativoCopilot = function(tipoTermoBruto, pessoaId, papelInformado, nomeEnvolvido) {
+        let termo = (tipoTermoBruto || '').toUpperCase().trim();
+        
+        // Normalização de sinônimos para o catálogo nativo do Sisdepol
+        if (termo.includes('BACEN') || (termo.includes('PIX') && termo.includes('OFICIO'))) {
+            termo = 'OFICIO BACEN CHAVES PIX';
+        } else if ((termo.includes('BANCO DIGITAL') || termo.includes('NUBANK') || termo.includes('INTER') || termo.includes('EXTRATO')) && termo.includes('OFICIO')) {
+            termo = 'OFICIO BANCO DIGITAL';
+        } else if ((termo.includes('META') || termo.includes('INSTAGRAM') || termo.includes('FACEBOOK')) && termo.includes('OFICIO')) {
+            termo = 'OFICIO META INSTAGRAM';
+        } else if (termo.includes('WHATSAPP') && termo.includes('OFICIO')) {
+            termo = 'OFICIO WHATSAPP';
+        } else if ((termo.includes('OPERADORA') || (termo.includes('IP') && termo.includes('PORTA'))) && termo.includes('OFICIO')) {
+            termo = 'OFICIO OPERADORA IP';
+        } else if (termo.includes('AUTORIZACAO') && (termo.includes('DADOS') || termo.includes('CELULAR'))) {
+            termo = 'TERMO DE AUTORIZACAO PARA EXTRACAO DE DADOS';
+        } else if (termo.includes('IML') || termo.includes('TRAUMATOLOGICO IML')) {
+            termo = 'LAUDO TRAUMATOLOGICO IML';
+        } else if (termo.includes('HOSPITALAR') || termo.includes('TRAUMATOLOGICO')) {
+            termo = 'LAUDO TRAUMATOLOGICO';
+        } else if (termo.includes('INTERROGAT')) {
+            termo = 'TERMO DE INTERROGATORIO';
+        } else if (termo.includes('DECLARA')) {
+            termo = 'TERMO DE DECLARACAO';
+        } else if (termo.includes('DEPOIM')) {
+            termo = 'TERMO DE DEPOIMENTO';
+        } else if (termo.includes('CIENCIA') || termo.includes('CONSTITUCIONAIS')) {
+            termo = 'NOTA DE CIENCIA - GARANTIAS CONSTITUCIONAIS';
+        } else if (termo.includes('CULPA')) {
+            termo = 'NOTA DE CULPA';
+        } else if (termo.includes('APREENS')) {
+            termo = 'AUTO DE APRESENTACAO E APREENSAO';
+        } else if (termo.includes('RESTITUI')) {
+            termo = 'TERMO DE RESTITUICAO';
+        } else if (termo.includes('COMPROMISSO')) {
+            termo = 'TERMO DE COMPROMISSO';
+        } else if (termo.includes('VEICULO') && termo.includes('PERICIA')) {
+            termo = 'PERICIA EM VEICULO';
+        } else if (termo.includes('INTIMA')) {
+            termo = 'INTIMAÇÃO PADRÃO';
+        }
+
+        // Resolução do papel e pessoa caso não informados
+        let papel = papelInformado || '';
+        let targetId = pessoaId || '';
+        let targetNome = nomeEnvolvido || '';
+
+        if (window.envolvidosChips) {
+            for (const [p, lista] of Object.entries(window.envolvidosChips)) {
+                if (Array.isArray(lista)) {
+                    const achou = lista.find(item => {
+                        if (targetId && String(item.id || item.pessoa_id) === String(targetId)) return true;
+                        if (targetNome && item.nome && item.nome.toLowerCase().includes(targetNome.toLowerCase())) return true;
+                        return false;
+                    });
+                    if (achou) {
+                        targetId = achou.id || achou.pessoa_id || targetId;
+                        targetNome = achou.nome || targetNome;
+                        papel = p.charAt(0).toUpperCase() + p.slice(1);
+                        if (papel.endsWith('s')) papel = papel.slice(0, -1);
+                        break;
+                    }
+                }
+            }
+            if (!papel && window.envolvidosChips.autores && window.envolvidosChips.autores.length > 0) {
+                const primeiro = window.envolvidosChips.autores[0];
+                targetId = targetId || primeiro.id || primeiro.pessoa_id || '';
+                targetNome = targetNome || primeiro.nome || '';
+                papel = 'Autor';
+            }
+        }
+
+        if (!papel) papel = 'Autor';
+
+        const boe = (document.getElementById('inputBOE') ? document.getElementById('inputBOE').value : (document.getElementById('inputNrBOE') ? document.getElementById('inputNrBOE').value : ''));
+
+        // Rotas diretas da Central de Crimes Cibernéticos
+        const rotasCyber = {
+            'OFICIO BACEN CHAVES PIX': '/ciberneticos/oficio-bacen/--DADOS--',
+            'OFICIO BANCO DIGITAL': '/ciberneticos/oficio-banco-digital/--DADOS--',
+            'OFICIO META INSTAGRAM': '/ciberneticos/oficio-meta/--DADOS--',
+            'OFICIO WHATSAPP': '/ciberneticos/oficio-whatsapp/--DADOS--',
+            'OFICIO OPERADORA IP': '/ciberneticos/oficio-operadora-ip/--DADOS--',
+            'TERMO DE AUTORIZACAO PARA EXTRACAO DE DADOS': '/termo-autorizacao-dados/--DADOS--'
+        };
+
+        if (rotasCyber[termo] && typeof DocumentoService !== 'undefined' && typeof DocumentoService.gerar === 'function') {
+            let dados = (typeof DocumentoService.capturarDadosGlobais === 'function') ? DocumentoService.capturarDadosGlobais() : {};
+            if (targetNome) dados.nome = targetNome;
+            dados.boe = boe || dados.boe || '';
+            DocumentoService.gerar(rotasCyber[termo], dados);
+            return;
+        }
+
+        // Suporte a abertura direta de qualquer modelo do catálogo cibernético por slug
+        if ((termo.startsWith('SLUG:') || termo.startsWith('MODELO:') || termo.startsWith('OFICIO_') || termo.startsWith('REPRESENTACAO_') || termo.startsWith('POP_')) && typeof DocumentoService !== 'undefined' && typeof DocumentoService.gerar === 'function') {
+            let slug = tipoTermoBruto.replace(/^(SLUG:|MODELO:)\s*/i, '').trim().toLowerCase();
+            let dados = (typeof DocumentoService.capturarDadosGlobais === 'function') ? DocumentoService.capturarDadosGlobais() : {};
+            if (targetNome) dados.nome = targetNome;
+            dados.boe = boe || dados.boe || '';
+            DocumentoService.gerar('/ciberneticos/modelo/' + slug + '/--DADOS--', dados);
+            return;
+        }
+
+        // Executa a abertura no modelo padrão nativo
+        if (window.OcorrenciasApp && typeof window.OcorrenciasApp.abrirEditorOitiva === 'function') {
+            window.OcorrenciasApp.abrirEditorOitiva(termo, boe, targetId, papel, '');
+        } else if (typeof window.abrirEditorOitiva === 'function') {
+            window.abrirEditorOitiva(termo, boe, targetId, papel, '');
+        } else if (typeof DocumentoService !== 'undefined' && typeof DocumentoService.gerar === 'function') {
+            const rotasPadrao = {
+                'LAUDO TRAUMATOLOGICO IML': '/termo-traumatologico-iml/--DADOS--',
+                'TERMO TRAUMATOLOGICO IML': '/termo-traumatologico-iml/--DADOS--',
+                'LAUDO TRAUMATOLOGICO': '/pericia-traumatologico/--DADOS--',
+                'TERMO DE INTERROGATORIO': '/interrogatorio/--DADOS--',
+                'TERMO DE DECLARACAO': '/declaracao/--DADOS--',
+                'TERMO DE DEPOIMENTO': '/depoimento/--DADOS--',
+                'NOTA DE CULPA': '/notadeculpa-dinamica/--DADOS--',
+                'NOTA DE CIENCIA - GARANTIAS CONSTITUCIONAIS': '/notadeculpa-dinamica/--DADOS--?tipo=ciencia',
+                'AUTO DE APRESENTACAO E APREENSAO': '/auto-apreensao/--DADOS--',
+                'TERMO DE RESTITUICAO': '/documentos/termo-restituicao/--DADOS--',
+                'TERMO DE COMPROMISSO': '/documentos/termo-compromisso-juizo/--DADOS--',
+                'PERICIA EM VEICULO': '/pericia-em-veiculo',
+                'INTIMAÇÃO PADRÃO': '/intimacao/--DADOS--'
+            };
+            const rotaEscolhida = rotasPadrao[termo] || '/termo-traumatologico-iml/--DADOS--';
+            let dados = (typeof DocumentoService.capturarDadosGlobais === 'function') ? DocumentoService.capturarDadosGlobais() : {};
+            if (targetNome) dados.nome = targetNome;
+            dados.boe = boe || dados.boe || '';
+            DocumentoService.gerar(rotaEscolhida, dados);
+        } else {
+            console.warn('⚠️ [Copilot] Nenhuma função compatível de abertura encontrada para:', termo);
+        }
+    };
 
     // Execução da ferramenta acionada pela IA
     function executarComando(toolCall, textoInformativo) {
@@ -269,7 +495,12 @@ document.addEventListener('DOMContentLoaded', function () {
                                     <div class="fw-bold text-white fs-6"><i class="bi bi-person-fill text-info me-1"></i>${p.nome}</div>
                                     <small style="color: #94a3b8;">CPF: ${p.cpf} | Mãe: ${p.mae}</small>
                                 </div>
-                                ${badgeAlerta}
+                                <div class="d-flex align-items-center gap-1">
+                                    ${badgeAlerta}
+                                    <a href="/consulta-pessoa?termo=${encodeURIComponent(p.cpf && p.cpf !== 'Não informado' ? p.cpf : p.nome)}" target="_blank" class="btn btn-xs btn-outline-info py-0 px-2" title="Abrir Ficha Completa de Antecedentes" style="font-size: 0.72rem;">
+                                        <i class="bi bi-box-arrow-up-right me-1"></i>Ficha
+                                    </a>
+                                </div>
                             </div>
                     `;
 
@@ -440,56 +671,111 @@ document.addEventListener('DOMContentLoaded', function () {
         if (toolCall.name === 'abrir_editor') {
             try {
                 const args = JSON.parse(toolCall.arguments);
-                const pessoaId = args.pessoa_id;
-                const tipoTermo = args.tipo_termo;
+                const pessoaId = args.pessoa_id || '';
+                const nomeEnvolvido = args.nome_envolvido || '';
+                const papelEnvolvido = args.papel_envolvido || '';
+                const tipoTermo = args.tipo_termo || 'Documento Oficial';
 
-                // Card de Ação Interativa
+                // Dispara a abertura automática no modelo padrão oficial do Sisdepol
+                if (typeof window.abrirTermoNativoCopilot === 'function') {
+                    window.abrirTermoNativoCopilot(tipoTermo, pessoaId, papelEnvolvido, nomeEnvolvido);
+                }
+
+                // Card de Ação Interativa com botão direto para abrir/reabrir
+                const nomeExibicao = nomeEnvolvido ? ` para <strong>${nomeEnvolvido}</strong>` : '';
                 const cardHtml = `
-                    <div class="mb-1">${formatarTextoMarkdown(textoInformativo || 'Documento identificado:')}</div>
-                    <div class="copilot-action-card d-flex align-items-center justify-content-between mt-2">
+                    <div class="mb-1">${formatarTextoMarkdown(textoInformativo || 'Documento Oficial do Sisdepol:')}</div>
+                    <div class="copilot-action-card d-flex align-items-center justify-content-between mt-2" style="border-left: 3px solid #10b981;">
                         <div>
-                            <div class="fw-bold text-white fs-6"><i class="bi bi-file-earmark-text text-info me-1"></i>${tipoTermo}</div>
-                            <small class="text-muted">Ação processual autorizada</small>
+                            <div class="fw-bold text-white fs-6"><i class="bi bi-file-earmark-check text-success me-1"></i>${tipoTermo}</div>
+                            <small class="text-muted">Modelo Padrão Oficial${nomeExibicao}</small>
                         </div>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                            <i class="bi bi-check-circle me-1"></i>Abrindo...
-                        </span>
+                        <button type="button" class="btn btn-sm btn-success px-3 py-1" onclick="window.abrirTermoNativoCopilot('${tipoTermo.replace(/'/g, "\\'")}', '${pessoaId}', '${papelEnvolvido}', '${nomeEnvolvido.replace(/'/g, "\\'")}')">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Abrir Modelo Padrão
+                        </button>
                     </div>
                 `;
                 addMessage(cardHtml, false, true);
 
-                // Determinar papel da pessoa
-                let papelOriginal = '';
-                if (window.envolvidosChips) {
-                    for (const [papel, lista] of Object.entries(window.envolvidosChips)) {
-                        const encontrou = lista.find(p => String(p.id || p.pessoa_id) === String(pessoaId));
-                        if (encontrou) {
-                            papelOriginal = papel.charAt(0).toUpperCase() + papel.slice(1);
-                            if (papelOriginal.endsWith('s')) papelOriginal = papelOriginal.slice(0, -1);
-                            break;
-                        }
-                    }
-                }
-                if (!papelOriginal) papelOriginal = 'Outro';
-
-                const boe = (document.getElementById('inputBOE') ? document.getElementById('inputBOE').value : (document.getElementById('inputNrBOE') ? document.getElementById('inputNrBOE').value : ''));
-
-                // Execução real da abertura do documento
-                if (typeof window.abrirEditorOitiva === 'function') {
-                    window.abrirEditorOitiva(tipoTermo, boe, pessoaId, papelOriginal, '');
-                } else if (window.OcorrenciasApp && typeof window.OcorrenciasApp.abrirEditorOitiva === 'function') {
-                    window.OcorrenciasApp.abrirEditorOitiva(tipoTermo, boe, pessoaId, papelOriginal, '');
-                } else if (typeof rotasImpressaoInicio !== 'undefined' && rotasImpressaoInicio[tipoTermo] && window.OcorrenciasApp && typeof window.OcorrenciasApp.imprimirDocumentoInicio === 'function') {
-                    window.OcorrenciasApp.imprimirDocumentoInicio(tipoTermo);
-                } else if (typeof window.abrirDocumento === 'function') {
-                    window.abrirDocumento(tipoTermo, pessoaId);
-                } else {
-                    console.warn('⚠️ [Copilot] Nenhuma função compatível de abertura encontrada para:', tipoTermo);
-                }
             } catch (err) {
-                console.error('Erro ao executar toolCall:', err);
-                addMessage('⚠️ Erro ao acionar o documento: ' + err.message);
+                console.error('Erro ao executar toolCall abrir_editor:', err);
+                addMessage('⚠️ Erro ao acionar o documento padrão: ' + err.message);
             }
+            return;
+        }
+
+        // 🚀 Execução do Editor Inteligente Adaptado (com 1, 2 ou múltiplos envolvidos)
+        if (toolCall.name === 'abrir_editor_ia') {
+            try {
+                const args = JSON.parse(toolCall.arguments);
+                const titulo = args.titulo || 'Documento Policial Personalizado';
+                const url = args.url || ('/documento/editor-ia/' + args.uuid);
+                const envolvidos = args.envolvidos || [];
+                const numeroOficio = args.numero_oficio || '';
+
+                const cardHtml = `
+                    <div class="mb-1">${formatarTextoMarkdown(textoInformativo || 'Documento elaborado pelo Assistente Policial:')}</div>
+                    <div class="copilot-action-card d-flex align-items-center justify-content-between mt-2" style="border-left: 3px solid #0284c7;">
+                        <div>
+                            <div class="fw-bold text-white fs-6">
+                                <i class="bi bi-file-earmark-richtext-fill text-info me-1"></i>${titulo}
+                            </div>
+                            <small style="color: #94a3b8;">
+                                ${numeroOficio ? `<strong>Ofício:</strong> ${numeroOficio} &bull; ` : ''}
+                                ${envolvidos.length > 0 ? `<strong>Partes:</strong> ${envolvidos.join(', ')}` : 'Documento Institucional'}
+                            </small>
+                        </div>
+                        <a href="${url}" target="_blank" class="btn btn-sm btn-primary fw-bold shadow-sm d-flex align-items-center gap-1">
+                            <i class="bi bi-box-arrow-up-right"></i> Abrir Editor
+                        </a>
+                    </div>
+                `;
+                addMessage(cardHtml, false, true);
+
+                // Abre a aba do editor automaticamente
+                window.open(url, '_blank');
+
+            } catch (err) {
+                console.error('Erro ao processar abrir_editor_ia:', err);
+                addMessage('⚠️ Falha ao abrir o editor do documento: ' + err.message);
+            }
+            return;
+        }
+
+        // 🚀 Execução da abertura de formulários e telas do sistema
+        if (toolCall.name === 'abrir_formulario') {
+            try {
+                const args = JSON.parse(toolCall.arguments);
+                const titulo = args.titulo || 'Formulário do Sistema';
+                const url = args.url || '/inicio';
+                const termo = args.termo || '';
+
+                const cardHtml = `
+                    <div class="mb-1">${formatarTextoMarkdown(textoInformativo || 'Acesso à tela do sistema:')}</div>
+                    <div class="copilot-action-card d-flex align-items-center justify-content-between mt-2" style="border-left: 3px solid #10b981;">
+                        <div>
+                            <div class="fw-bold text-white fs-6">
+                                <i class="bi bi-person-vcard-fill text-success me-1"></i>${titulo}
+                            </div>
+                            <small style="color: #94a3b8;">
+                                ${termo ? `<strong>Registro:</strong> ${termo} &bull; ` : ''}Abrindo tela correspondente
+                            </small>
+                        </div>
+                        <a href="${url}" target="_blank" class="btn btn-sm btn-success fw-bold shadow-sm d-flex align-items-center gap-1">
+                            <i class="bi bi-box-arrow-up-right"></i> Abrir Tela
+                        </a>
+                    </div>
+                `;
+                addMessage(cardHtml, false, true);
+
+                // Abre a tela automaticamente em nova aba
+                window.open(url, '_blank');
+
+            } catch (err) {
+                console.error('Erro ao abrir formulário:', err);
+                addMessage('⚠️ Falha ao abrir a tela solicitada: ' + err.message);
+            }
+            return;
         }
     }
 });

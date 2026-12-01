@@ -8,6 +8,7 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👮</text></svg>">
 
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -20,16 +21,48 @@
     <!-- jQuery UI CSS -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css">
 
-    <!-- Dark Mode (tema escuro customizado) -->
+    <!-- CSS Unificado SISDEPOL & Dark Mode -->
     <link rel="stylesheet" href="{{ asset('css/dark_mode.css') }}?v={{ time() }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ time() }}_copilot">
 
     @stack('styles')
 
     <style>
+        body {
+            display: flex !important;
+            flex-direction: column !important;
+            min-height: 100vh;
+            background-color: #121212 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+        }
         .navbar-custom {
             background-color: #0f172a !important;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
             padding: 0.65rem 0;
+            width: 100% !important;
+            flex-shrink: 0;
+        }
+        .navbar-custom .container,
+        .navbar-custom .container-fluid {
+            background-color: transparent !important;
+            padding-left: 1rem !important;
+            padding-right: 1rem !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            border: none !important;
+        }
+        main.container {
+            flex: 1 0 auto;
+            width: 100%;
+            max-width: 1260px;
+            margin-left: auto !important;
+            margin-right: auto !important;
         }
         .navbar-brand {
             font-weight: 700;
@@ -130,10 +163,27 @@
 
                 </ul>
 
-                <!-- Ações Direita (Usuário + Sair) -->
+                <!-- Ações Direita (Assistente IA + Usuário + Sair) -->
                 <div class="d-flex align-items-center gap-3">
 
                     @auth
+                        @php
+                            $userApp = Auth::user();
+                            $permsApp = $userApp->permissions ?? [];
+                            $isSuperApp = in_array($userApp->username, ['vandeleys.silva', 'admin']) || (($userApp->nivel_acesso ?? '') === 'administrador');
+                            $canCopilotApp = $isSuperApp || (isset($permsApp['copilot_ia']) ? (bool)$permsApp['copilot_ia'] : true);
+                        @endphp
+
+                        @if($canCopilotApp)
+                            <button type="button" class="btn btn-sm btn-sidebar-ai d-flex align-items-center gap-2 px-3 py-1 shadow-sm"
+                                    data-bs-toggle="offcanvas" data-bs-target="#offcanvasCopilot" aria-controls="offcanvasCopilot"
+                                    style="border-radius: 8px; font-weight: 700; font-size: 0.82rem; height: 34px;"
+                                    title="Abrir Assistente Policial Inteligente (Copilot)">
+                                <i class="bi bi-robot" style="font-size: 1.05rem; color: #38bdf8;"></i>
+                                <span>Assistente IA</span>
+                            </button>
+                        @endif
+
                         <span class="nav-user-badge d-none d-md-inline">
                             <i class="bi bi-person-circle me-1 text-primary"></i> {{ Auth::user()->nome ?? Auth::user()->username }}
                         </span>
@@ -267,6 +317,13 @@
         });
 
     </script>
+
+    @auth
+        @if($canCopilotApp ?? false)
+            @include('components.copilot_offcanvas')
+            <script src="{{ asset('js/copilot.js') }}?v={{ time() }}"></script>
+        @endif
+    @endauth
 
 </body>
 

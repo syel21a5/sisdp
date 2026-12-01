@@ -242,6 +242,28 @@
         cursor: not-allowed;
     }
 
+    .btn-clear {
+        background: #f8fafc;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .btn-clear:hover:not(:disabled) {
+        background: #f1f5f9;
+        color: #0f172a;
+        border-color: #94a3b8;
+    }
+
+    .btn-clear:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        background: #f8fafc;
+        color: #94a3b8;
+        border-color: #e2e8f0;
+    }
+
     /* Abas de Busca */
     .nav-tabs-clean {
         border-bottom: 1.5px solid #e2e8f0;
@@ -555,8 +577,8 @@
             
             <!-- Box de Busca com Abas -->
             <div class="sync-card mb-0">
-                <div class="sync-card-header pb-0 border-0">
-                    <ul class="nav nav-tabs-clean w-100" role="tablist">
+                <div class="sync-card-header pb-0 border-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <ul class="nav nav-tabs-clean mb-0 flex-grow-1" role="tablist">
                         <li class="nav-item">
                             <button :class="['nav-link', modoBusca === 'nome' ? 'active' : '']" @click="modoBusca = 'nome'">
                                 <i class="bi bi-person-search me-1"></i> Busca por Envolvido & Período
@@ -568,6 +590,16 @@
                             </button>
                         </li>
                     </ul>
+
+                    <button v-if="temCamposPreenchidos" 
+                            type="button" 
+                            @click="limparFormulario" 
+                            :disabled="isSearching || isDownloading"
+                            class="btn btn-sm btn-link text-secondary text-decoration-none py-1 px-2 d-flex align-items-center gap-1 mb-2" 
+                            style="font-size: 0.78rem; font-weight: 600;" 
+                            title="Limpar todos os campos, filtros e resultados">
+                        <i class="bi bi-eraser-fill text-muted"></i> Limpar Tudo
+                    </button>
                 </div>
 
                 <div class="sync-card-body pt-1 pb-3">
@@ -793,7 +825,7 @@
                                 </div>
                             </div>
 
-                            <!-- Botões de Ação: Buscar e Parar Busca -->
+                            <!-- Botões de Ação: Buscar, Parar Busca e Limpar Formulário -->
                             <div class="col-xl-6 col-lg-6 d-flex gap-2">
                                 <button type="button" 
                                         @click="handleSearch" 
@@ -814,6 +846,18 @@
                                         title="Interromper pesquisa imediatamente sem recarregar a tela">
                                     <i class="bi bi-stop-circle-fill fs-5"></i>
                                     <span>PARAR BUSCA</span>
+                                </button>
+
+                                <!-- BOTÃO LIMPAR FORMULÁRIO -->
+                                <button v-if="!isSearching" 
+                                        type="button" 
+                                        @click="limparFormulario" 
+                                        :disabled="!temCamposPreenchidos || isDownloading" 
+                                        class="btn-action btn-clear d-flex align-items-center justify-content-center px-3"
+                                        style="height: 38px; white-space: nowrap;"
+                                        title="Limpar todos os campos, filtros e resultados da busca">
+                                    <i class="bi bi-eraser-fill me-1 text-secondary"></i>
+                                    <span>Limpar Formulário</span>
                                 </button>
                             </div>
                         </div>
@@ -855,7 +899,7 @@
                     <!-- MODO 2: Busca Direta por Número de BOE -->
                     <div v-if="modoBusca === 'numero'">
                         <div class="row g-2 align-items-end">
-                            <div class="col-md-9">
+                            <div class="col-md-7">
                                 <label class="form-label">Número do Boletim de Ocorrência (BOE)</label>
                                 <input type="text" 
                                        v-model="filtroNumeroBoe" 
@@ -863,14 +907,24 @@
                                        class="form-control text-uppercase font-monospace" 
                                        placeholder="EX: 24E0167000123 OU 23E0167000543">
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-5 d-flex gap-2">
                                 <button type="button" 
                                         @click="handleBuscarPorNumero" 
                                         :disabled="!filtroNumeroBoe || isBuscandoNumero || !isConnected" 
-                                        class="btn-action btn-search w-100 justify-content-center">
-                                    <i v-if="isBuscandoNumero" class="spinner-border spinner-border-sm"></i>
-                                    <i v-else class="bi bi-cloud-download"></i>
+                                        class="btn-action btn-search flex-grow-1 justify-content-center"
+                                        style="height: 38px;">
+                                    <i v-if="isBuscandoNumero" class="spinner-border spinner-border-sm me-1"></i>
+                                    <i v-else class="bi bi-cloud-download me-1"></i>
                                     <span>@{{ isBuscandoNumero ? 'Baixando...' : 'Buscar e Importar' }}</span>
+                                </button>
+                                <button type="button" 
+                                        @click="limparFormulario" 
+                                        :disabled="(!filtroNumeroBoe && results.length === 0) || isBuscandoNumero || isDownloading" 
+                                        class="btn-action btn-clear d-flex align-items-center justify-content-center px-3"
+                                        style="height: 38px; white-space: nowrap;"
+                                        title="Limpar formulário e resultados">
+                                    <i class="bi bi-eraser-fill me-1 text-secondary"></i>
+                                    <span>Limpar</span>
                                 </button>
                             </div>
                         </div>
@@ -1210,6 +1264,51 @@
             const limparDatas = () => {
                 filters.value.inicio = '';
                 filters.value.fim = '';
+            };
+
+            const temCamposPreenchidos = computed(() => {
+                return !!(
+                    (filters.value.nome && filters.value.nome.trim()) ||
+                    (filters.value.delegacia && filters.value.delegacia.trim()) ||
+                    (buscaDelegaciaTexto.value && buscaDelegaciaTexto.value.trim()) ||
+                    envolvimentosSelecionados.value.length > 0 ||
+                    filters.value.inicio ||
+                    filters.value.fim ||
+                    (filtroNumeroBoe.value && filtroNumeroBoe.value.trim()) ||
+                    results.value.length > 0
+                );
+            });
+
+            const limparFormulario = () => {
+                if (isSearching.value || isDownloading.value) return;
+
+                // 1. Limpa critérios de busca por envolvido
+                filters.value.nome = '';
+                limparDelegacia();
+                limparEnvolvimentos();
+                limparDatas();
+
+                // 2. Limpa critério de busca por número
+                filtroNumeroBoe.value = '';
+
+                // 3. Limpa resultados e seleções
+                results.value = [];
+                selectedIndices.value = [];
+                currentPage.value = 1;
+
+                if (isConnected.value) {
+                    currentStatus.value = 'Formulário limpo. Pronto para nova pesquisa.';
+                }
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Formulário limpo',
+                    text: 'Os campos e resultados foram redefinidos.',
+                    timer: 1500,
+                    showConfirmButton: false,
+                    toast: true,
+                    position: 'top-end'
+                });
             };
 
             const mascararCpf = (e) => {
@@ -1655,7 +1754,7 @@
                 envolvimentosSelecionados, isPresetInvestigacaoAtivo, togglePresetInvestigacao, limparEnvolvimentos,
                 isConnected, isConnecting, isSearching, isBuscandoNumero, isDownloading,
                 currentStatus, results, selectedIndices, downloadStatus, downloadPercent,
-                canSearch, currentPage, totalPages, paginatedResults, visiblePages, itemsPerPage,
+                canSearch, temCamposPreenchidos, limparFormulario, currentPage, totalPages, paginatedResults, visiblePages, itemsPerPage,
                 changePage, isSelected, toggleSelection, selectAllPage, clearSelection,
                 mascararCpf, copiarTexto, handleConnect, handleSearch, handleBuscarPorNumero, handleDownload, handlePararBusca,
                 listaCircunscricoes, buscaDelegaciaTexto, delegaciaSelecionadaObj, dropdownDelegaciaAberto,

@@ -23,25 +23,59 @@ class ProcedimentosExport implements FromView, ShouldAutoSize, WithTitle, WithCo
     {
         $query = DB::table('cadprincipal');
 
-        // Aplicar filtros (Mesma lógica do Controller)
-        if (!empty($this->filtros['ano'])) {
-            $query->whereYear('data', $this->filtros['ano']);
+        $ano = $this->filtros['ano'] ?? null;
+        $mes = $this->filtros['mes'] ?? null;
+        $status = $this->filtros['status'] ?? null;
+
+        $statusLike = null;
+        if ($status && mb_stripos($status, 'Remetido') !== false) {
+            $statusLike = 'Remetido%Just%';
+        } elseif ($status && mb_stripos($status, 'Conclu') !== false) {
+            $statusLike = 'Conclu%';
         }
 
-        if (!empty($this->filtros['mes'])) {
-            $query->whereMonth('data', $this->filtros['mes']);
-        }
+        $usarLogStatus = $status && \App\Services\StatusLogService::isStatusRastreado($status) && ($mes || $ano);
 
-        if (!empty($this->filtros['status'])) {
-            if ($this->filtros['status'] === 'sem_status' || $this->filtros['status'] === 'Sem Status' || $this->filtros['status'] === 'Não Definido') {
-                $query->where(function ($q) {
-                    $q->whereNull('status')
-                      ->orWhere('status', '')
-                      ->orWhere('status', 'Não Informado')
-                      ->orWhere('status', 'Nao Informado');
-                });
+        if ($usarLogStatus) {
+            $idsNoPeriodo = \App\Services\StatusLogService::buscarIdsPorPeriodo(
+                $status,
+                $mes ? (int) $mes : null,
+                $ano ? (int) $ano : null
+            );
+
+            if (count($idsNoPeriodo) > 0) {
+                $query->whereIn('id', $idsNoPeriodo);
             } else {
-                $query->where('status', $this->filtros['status']);
+                $query->whereRaw('1 = 0');
+            }
+
+            if ($statusLike) {
+                $query->where('status', 'LIKE', $statusLike);
+            } else {
+                $query->where('status', $status);
+            }
+        } else {
+            if (!empty($ano)) {
+                $query->whereYear('data', $ano);
+            }
+
+            if (!empty($mes)) {
+                $query->whereMonth('data', $mes);
+            }
+
+            if (!empty($status)) {
+                if ($status === 'sem_status' || $status === 'Sem Status' || $status === 'Não Definido') {
+                    $query->where(function ($q) {
+                        $q->whereNull('status')
+                          ->orWhere('status', '')
+                          ->orWhere('status', 'Não Informado')
+                          ->orWhere('status', 'Nao Informado');
+                    });
+                } elseif ($statusLike) {
+                    $query->where('status', 'LIKE', $statusLike);
+                } else {
+                    $query->where('status', $status);
+                }
             }
         }
 

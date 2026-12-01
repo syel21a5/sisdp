@@ -53,6 +53,7 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/excluir/{id}', [IntimacaoController::class, 'excluir'])->name('intimacao.excluir');
         Route::get('/controle-periodo', [IntimacaoController::class, 'controlePorPeriodo'])->name('intimacao.controle.periodo');
         Route::post('/importar-boe-texto', [IntimacaoController::class, 'importarBoeTexto'])->name('intimacao.importar_boe_texto');
+        Route::get('/buscar-dados-preenchimento', [IntimacaoController::class, 'buscarDadosPreenchimento'])->name('intimacao.buscar_dados_preenchimento');
     });
 
     // ✅✅✅ ROTAS PARA ADMINISTRATIVO (ADICIONADAS)
@@ -174,6 +175,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/exportar-excel', [VeiculoController::class, 'exportarExcel'])->name('veiculo.exportar.excel');
         Route::get('/exportar-pdf',   [VeiculoController::class, 'exportarPdf'])->name('veiculo.exportar.pdf');
         Route::post('/importar-boe-texto', [VeiculoController::class, 'importarBoeTexto'])->name('veiculo.importar_boe_texto');
+        Route::get('/puxar-dados-boe/{boe}', [VeiculoController::class, 'puxarDadosBoe'])->name('veiculo.puxar_dados_boe')->where('boe', '.*');
+        Route::post('/sincronizar-apreensao', [VeiculoController::class, 'sincronizarApreensao'])->name('veiculo.sincronizar_apreensao');
     });
 
     // ✅ ROTAS UNIFICADAS PARA VÍNCULOS (COMPLETAS)

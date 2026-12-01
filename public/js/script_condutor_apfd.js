@@ -394,25 +394,36 @@ $(document).ready(function () {
                     setTimeout(salvarVinculoBoeCondutor, 500);
 
                     // Atualizar grid
-                    const nome = ($('#inputNomeCondutor').val() || 'N/A').trim();
-                    const alcunha = ($('#inputAlcunha').val() || 'N/A').trim();
-                    const rg = ($('#inputRG').val() || 'N/A').trim();
-                    const cpfFormatado = ($('#inputCPF').val() || 'N/A').trim();
+                    const nome = ($('#inputNomeCondutor').val() || '').trim();
+                    const mae = ($('#inputMae').val() || '').trim();
+                    const alcunha = ($('#inputAlcunha').val() || '').trim();
+                    const rg = ($('#inputRG').val() || '').trim();
+                    const cpfFormatado = ($('#inputCPF').val() || '').trim();
                     const id = currentCondutorId;
                     const $tbody = $('#tabelaResultadosCondutor tbody');
 
+                    const maeHtml = mae ? `<span class="text-secondary" style="font-size: 0.83rem;">${mae}</span>` : '<span class="text-muted small">-</span>';
+                    const alcunhaHtml = alcunha ? `<span class="text-secondary" style="font-size: 0.83rem;">${alcunha}</span>` : '<span class="text-muted small">-</span>';
+                    const rgHtml = rg ? `<span class="badge-rg">${rg}</span>` : '<span class="text-muted small">-</span>';
+                    const cpfHtml = cpfFormatado ? `<span class="badge-cpf">${cpfFormatado}</span>` : '<span class="text-muted small">-</span>';
+
                     if (metodo === 'POST') {
-                        if ($tbody.find('td[colspan]').length || $tbody.text().includes('Nenhum')) {
+                        if ($tbody.find('td[colspan]').length || $tbody.text().includes('Nenhum') || $tbody.text().includes('Digite um termo')) {
                             $tbody.empty();
                         }
 
                         const $novaLinha = $(`
                             <tr class="table-success">
-                                <td>${nome}</td>
-                                <td>${alcunha}</td>
-                                <td>${rg}</td>
-                                <td>${cpfFormatado}</td>
-                                <td><button type="button" class="btn btn-sm btn-success btn-selecionar-condutor" data-id="${id}">Selecionar</button></td>
+                                <td><div class="fw-bold text-dark" style="font-size: 0.85rem;">${nome}</div></td>
+                                <td>${maeHtml}</td>
+                                <td>${alcunhaHtml}</td>
+                                <td>${rgHtml}</td>
+                                <td>${cpfHtml}</td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-sm btn-primary btn-selecionar-condutor px-2 py-1 shadow-xs fw-semibold" data-id="${id}" title="Selecionar e preencher este cadastro">
+                                        <i class="bi bi-check2-circle me-1"></i> Selecionar
+                                    </button>
+                                </td>
                             </tr>
                         `);
 
@@ -422,23 +433,29 @@ $(document).ready(function () {
                         const $btn = $(`button.btn-selecionar-condutor[data-id="${id}"]`);
                         if ($btn.length) {
                             const $tr = $btn.closest('tr');
-                            $tr.find('td').eq(0).text(nome);
-                            $tr.find('td').eq(1).text(alcunha);
-                            $tr.find('td').eq(2).text(rg);
-                            $tr.find('td').eq(3).text(cpfFormatado);
+                            $tr.find('td').eq(0).html(`<div class="fw-bold text-dark" style="font-size: 0.85rem;">${nome}</div>`);
+                            $tr.find('td').eq(1).html(maeHtml);
+                            $tr.find('td').eq(2).html(alcunhaHtml);
+                            $tr.find('td').eq(3).html(rgHtml);
+                            $tr.find('td').eq(4).html(cpfHtml);
                             $tr.addClass('table-success');
                             setTimeout(() => $tr.removeClass('table-success'), 2000);
                         } else {
-                            if ($tbody.find('td[colspan]').length || $tbody.text().includes('Nenhum')) {
+                            if ($tbody.find('td[colspan]').length || $tbody.text().includes('Nenhum') || $tbody.text().includes('Digite um termo')) {
                                 $tbody.empty();
                             }
                             const $novaLinha = $(`
                                 <tr class="table-success">
-                                    <td>${nome}</td>
-                                    <td>${alcunha}</td>
-                                    <td>${rg}</td>
-                                    <td>${cpfFormatado}</td>
-                                    <td><button type="button" class="btn btn-sm btn-success btn-selecionar-condutor" data-id="${id}">Selecionar</button></td>
+                                    <td><div class="fw-bold text-dark" style="font-size: 0.85rem;">${nome}</div></td>
+                                    <td>${maeHtml}</td>
+                                    <td>${alcunhaHtml}</td>
+                                    <td>${rgHtml}</td>
+                                    <td>${cpfHtml}</td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-primary btn-selecionar-condutor px-2 py-1 shadow-xs fw-semibold" data-id="${id}" title="Selecionar e preencher este cadastro">
+                                            <i class="bi bi-check2-circle me-1"></i> Selecionar
+                                        </button>
+                                    </td>
                                 </tr>
                             `);
                             $tbody.prepend($novaLinha);
@@ -583,7 +600,7 @@ $(document).ready(function () {
                             $(`button.btn-selecionar-condutor[data-id="${condutorId}"]`).closest('tr').remove();
 
                             if ($('#tabelaResultadosCondutor tbody tr').length === 0) {
-                                $('#tabelaResultadosCondutor tbody').html('<tr><td colspan="5" class="text-center">Nenhum condutor encontrado.</td></tr>');
+                                $('#tabelaResultadosCondutor tbody').html('<tr><td colspan="6" class="text-center">Nenhum condutor encontrado.</td></tr>');
                             }
 
                             if (termoPesquisa && $('#tabelaResultadosCondutor tbody tr td').text().includes('Nenhum')) {

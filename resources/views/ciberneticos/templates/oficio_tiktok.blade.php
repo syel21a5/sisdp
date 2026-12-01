@@ -1,0 +1,29 @@
+<p style="line-height: 1.6; margin-bottom: 14px;">Ofício nº <strong>{{ $numeroOficio ?? "______" }}</strong>	               {{ $dadosArray["cidade"] ?? "Afogados da Ingazeira" }} - PE, {{ date("d/m/Y") }}.</p>
+<p style="line-height: 1.6; margin-bottom: 14px;">Referência: <strong>BOE nº {{ $dadosArray["boe"] ?? "____________________" }}</strong></p>
+<p><br /></p>
+<p><br /></p>
+<p style="line-height: 1.6; margin-bottom: 14px;">De: <strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
+<p style="line-height: 1.6; margin-bottom: 14px;">Delegado(a) de Polícia Titular da {{ $dadosArray["delegacia"] ?? "167ª Circunscrição Policial de Afogados da Ingazeira" }}</p>
+<p><br /></p>
+<p style="line-height: 1.6; margin-bottom: 14px;">Para: <strong>TikTok Pte. Limited</strong><strong>, </strong><strong>1 Raffles Quay,</strong><strong> </strong><strong>#19-11, South Tower,</strong><strong> </strong><strong>SINGAPURA 048583</strong></p>
+<p><br /></p>
+<p><br /></p>
+<p><br /></p>
+<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Senhor(a) Diretor(a),</p>
+<p><br /></p>
+<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, pela Autoridade Policial subscritora, com fulcro no art. 10 §3º da lei Federal nº 12.965/2014 (<strong>Marco Civil</strong>), <strong>Art. 15, da Lei Federal nº 12.850/2013 (Lei sobre “Organizações Criminosas”)</strong>, e  do art 2º, da Lei nº 12.830/2013, vem por intermédio deste, REQUISITAR, os <strong>DADOS CADASTRAIS</strong>, incluindo e-mail, data de nascimento, telefone atual, endereço, data de criação da conta, e-mail de recuperação vinculado, números de telefones de recuperação vinculados a conta e log de criação da conta e dados de cartões de crédito, dos seguintes perfis, no período de <strong>XX/XX/XXXX</strong> a <strong>XX/XX/XXXX</strong>:</p>
+<p><br /></p>
+<p style="line-height: 1.6; margin-bottom: 14px;"><strong>https://www.tiktok.com/@xxxxxxxxxxxxxxxx</strong></p>
+<p style="line-height: 1.6; margin-bottom: 14px;"><strong>https://www.tiktok.com/@yyyyyyyyyyyyyyy</strong></p>
+<p><br /></p>
+<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Tal solicitação se faz necessária, uma vez que os usuários destes perfis são suspeitos de integrarem uma organização criminosa, responsável pela prática de homicídios em decorrência do tráfico de drogas, além de crimes patrimoniais.</p>
+<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Requisito, ainda, que os usuários das contas não sejam notificados a cerca desta solicitação, uma vez que se trata de procedimento sigiloso, sob pena de incorrer no crime previsto no Art. 2º, § 1º, da Lei nº 12.830/2013.</p>
+<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Em razão da necessária celeridade exigida pelo caso, <strong>SOLICITO </strong>ainda, que as informações sejam encaminhadas, no <strong>prazo de 72 horas</strong>, para o email funcional {{ $dadosArray["email_delegacia"] ?? "dp167circ.afogados@policiacivil.pe.gov.br" }}.</p>
+<p><br /></p>
+<p><br /></p>
+<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;">Atenciosamente,</p>
+<p><br /></p>
+<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
+<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>Delegado(a)</strong><strong> de Polícia</strong></p>
+<p><br /></p>
+<p><br /></p>

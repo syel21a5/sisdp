@@ -1,6 +1,27 @@
-@extends('layouts.app')
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>SisDP - Histórico Policial & Antecedentes</title>
+    <!-- Favicon Online - Emoji de Policial -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👮</text></svg>">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-@push('styles')
+    <!-- Bootstrap 5 e Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <!-- jQuery UI CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css">
+    
+    <!-- DataTables Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+
+    <!-- CSS Unificado SISDEPOL & Dark Mode -->
+    <link rel="stylesheet" href="{{ asset('css/dark_mode.css') }}?v={{ time() }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ time() }}_copilot">
+
 <style>
     /* ========== Fundo Externo Dark (Padrão APFD/IP) ========== */
     body {
@@ -13,6 +34,10 @@
     main.container {
         max-width: 1260px !important;
         width: 94% !important;
+        background-color: transparent !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
     }
 
     .consulta-container {
@@ -604,10 +629,19 @@
         }
     }
 </style>
-@endpush
+</head>
+<body>
+    <!-- 1. Menu Lateral Oficial SISDEPOL (Padrão IP | APFD) -->
+    @include('components.sidebar')
 
-@section('content')
-<div class="consulta-container">
+    <!-- Botão de controle móvel do menu -->
+    <button class="menu-collapse-btn" id="menuCollapseBtn">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <!-- 2. Área Principal de Trabalho -->
+    <div class="main-content">
+        <div class="consulta-container">
 
     <!-- Hero Search Card -->
     <div class="search-hero">
@@ -654,9 +688,11 @@
                 </div>
             </div>
 
-            <button type="button" class="btn-print" onclick="window.print()">
-                <i class="bi bi-printer"></i> Imprimir Ficha
-            </button>
+            <div>
+                <button type="button" class="btn-print" onclick="window.print()">
+                    <i class="bi bi-printer"></i> Imprimir Ficha
+                </button>
+            </div>
         </div>
 
         <!-- Dados Cadastrais -->
@@ -745,12 +781,23 @@
         <p class="text-secondary mb-0" style="font-size: 0.95rem;">
             Digite o nome, CPF, RG ou apelido no campo acima para carregar o histórico de inquéritos e procedimentos do indivíduo.
         </p>
-    </div>
+    </div> <!-- .empty-state -->
 
-</div>
-@endsection
+</div> <!-- .consulta-container -->
+</div> <!-- .main-content -->
 
-@push('scripts')
+<!-- Modal de Reconhecimento Fotográfico -->
+@include('partials.modal_reconhecimento')
+
+<!-- Offcanvas do Assistente IA Sisdepol (Copilot) -->
+@include('components.copilot_offcanvas')
+
+<!-- Scripts Essenciais (jQuery, Bootstrap 5, Menu Lateral, Copilot) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ asset('js/menu_lateral.js') }}?v={{ time() }}"></script>
+<script src="{{ asset('js/copilot.js') }}?v={{ time() }}"></script>
 <script>
 $(document).ready(function() {
     // Autocomplete
@@ -852,6 +899,39 @@ $(document).ready(function() {
             }
         }
     });
+
+    // Auto-carregamento de antecedentes via URL (?id=... ou ?termo=... ou ?cpf=...)
+    try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramId = urlParams.get('id');
+        const paramTermo = urlParams.get('termo') || urlParams.get('cpf') || urlParams.get('nome');
+
+        if (paramId) {
+            buscarDetalhes(paramId);
+        } else if (paramTermo && paramTermo.trim().length >= 2) {
+            const termoLimpo = paramTermo.trim();
+            $("#busca_pessoa").val(termoLimpo);
+            $("#busca_spinner").show();
+            $.ajax({
+                url: "{{ route('pessoa.search') }}",
+                dataType: "json",
+                data: { term: termoLimpo },
+                success: function(data) {
+                    $("#busca_spinner").hide();
+                    if (data && data.length >= 1) {
+                        let item = data[0];
+                        $("#busca_pessoa").val(item.nome || item.Nome);
+                        buscarDetalhes(item.id || item.IdCad);
+                    }
+                },
+                error: function() {
+                    $("#busca_spinner").hide();
+                }
+            });
+        }
+    } catch (e) {
+        console.warn('Erro ao processar parâmetros da URL em consulta_pessoa:', e);
+    }
 });
 
 function formatarNascimento(nascStr) {
@@ -1102,4 +1182,5 @@ function copiarTexto(elementId, btn) {
     });
 }
 </script>
-@endpush
+</body>
+</html>

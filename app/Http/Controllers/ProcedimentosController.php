@@ -50,6 +50,8 @@ class ProcedimentosController extends Controller
         $statusLike = null;
         if ($status && mb_stripos($status, 'Remetido') !== false) {
             $statusLike = 'Remetido%Just%';
+        } elseif ($status && mb_stripos($status, 'Conclu') !== false) {
+            $statusLike = 'Conclu%';
         }
 
         // ✅ Lógica especial para status rastreados (Remetido/Concluído):
@@ -218,6 +220,14 @@ class ProcedimentosController extends Controller
         $status = $filtros['status'] ?? null;
         $mes = $filtros['mes'] ?? null;
         $ano = $filtros['ano'] ?? null;
+
+        $statusLike = null;
+        if ($status && mb_stripos($status, 'Remetido') !== false) {
+            $statusLike = 'Remetido%Just%';
+        } elseif ($status && mb_stripos($status, 'Conclu') !== false) {
+            $statusLike = 'Conclu%';
+        }
+
         $usarLogStatus = $status && StatusLogService::isStatusRastreado($status) && ($mes || $ano);
 
         if ($usarLogStatus) {
@@ -232,7 +242,12 @@ class ProcedimentosController extends Controller
             } else {
                 $query->whereRaw('1 = 0');
             }
-            $query->where('status', $status);
+
+            if ($statusLike) {
+                $query->where('status', 'LIKE', $statusLike);
+            } else {
+                $query->where('status', $status);
+            }
         } else {
             if (!empty($ano)) {
                 $query->whereYear('data', $ano);
@@ -248,6 +263,8 @@ class ProcedimentosController extends Controller
                           ->orWhere('status', 'Não Informado')
                           ->orWhere('status', 'Nao Informado');
                     });
+                } elseif ($statusLike) {
+                    $query->where('status', 'LIKE', $statusLike);
                 } else {
                     $query->where('status', $status);
                 }

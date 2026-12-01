@@ -21,7 +21,16 @@ $(document).ready(function () {
             ultimos: cfgEl.getAttribute('data-route-ultimos'),
             exportarExcel: cfgEl.getAttribute('data-route-exportar-excel'),
             exportarPdf: cfgEl.getAttribute('data-route-exportar-pdf'),
-            seiVerificar: cfgEl.getAttribute('data-route-sei-verificar')
+            seiVerificar: cfgEl.getAttribute('data-route-sei-verificar'),
+            puxarDadosBoe: cfgEl.getAttribute('data-route-puxar-dados-boe') || '/veiculo/puxar-dados-boe',
+            sincronizarApreensao: cfgEl.getAttribute('data-route-sincronizar-apreensao') || '/veiculo/sincronizar-apreensao',
+            salvarSessao: cfgEl.getAttribute('data-route-salvar-sessao') || '/documentos/salvar-sessao',
+            urlAutoApreensao: cfgEl.getAttribute('data-url-auto-apreensao') || '/auto-apreensao',
+            urlTermoRestituicao: cfgEl.getAttribute('data-url-termo-restituicao') || '/documentos/termo-restituicao',
+            urlTermoGuarda: cfgEl.getAttribute('data-url-termo-guarda') || '/termo-guarda-veiculo',
+            urlPericiaVeiculo: cfgEl.getAttribute('data-url-pericia-veiculo') || '/pericia-em-veiculo',
+            urlConstatacao: cfgEl.getAttribute('data-url-constatacao') || '/auto-constatacao-veicular',
+            urlOficioPatio: cfgEl.getAttribute('data-url-oficio-patio') || '/oficio-encaminhar-veiculo'
         };
     }
 
@@ -170,18 +179,21 @@ $(document).ready(function () {
 
 
 
-    // === FUNÇÕES DE PESQUISA ===
-    function pesquisarVeiculos() {
-        const filtro = $('#filtroVeiculo').val();
-        const termo = $('#termoPesquisaVeiculo').val().trim();
+    // === FUNÇÕES DE PESQUISA & FILTRO POR STATUS ===
+    var statusFiltroAtual = 'TODOS';
 
-        if (!termo) {
-            // Se não há termo, mostra estado vazio e esconde tabela
-            $('#conteinerTabelaPesquisaVeiculo').hide();
-            $('#emptyStatePesquisaVeiculo').show();
-            $('#botoesExportarPesquisaVeiculo').hide();
-            return;
+    function pesquisarVeiculos(statusDesejado) {
+        if (typeof statusDesejado === 'string') {
+            statusFiltroAtual = statusDesejado;
+        } else if (typeof statusDesejado !== 'undefined' && typeof statusDesejado !== 'object') {
+            statusFiltroAtual = String(statusDesejado);
+        } else if (!statusFiltroAtual || typeof statusFiltroAtual !== 'string') {
+            statusFiltroAtual = 'TODOS';
         }
+
+        const filtro = $('#filtroVeiculo').val() || 'pessoa';
+        const termo = ($('#termoPesquisaVeiculo').val() || '').trim();
+        const statusParaEnvio = (typeof statusFiltroAtual === 'string' && statusFiltroAtual) ? statusFiltroAtual : 'TODOS';
 
         // Prepara visual para exibir resultados
         $('#emptyStatePesquisaVeiculo').hide();
@@ -189,25 +201,34 @@ $(document).ready(function () {
 
         // Mostrar loading
         const $tbody = $('#tabelaResultadosVeiculo tbody');
-        $tbody.html('<tr><td colspan="7" class="text-center">Pesquisando...</td></tr>');
+        $tbody.html('<tr><td colspan="7" class="text-center py-4 text-muted"><span class="spinner-border spinner-border-sm me-2 text-primary"></span>Carregando veículos...</td></tr>');
 
         $.ajax({
             url: rotasVeiculo.pesquisar,
             method: "GET",
             data: {
                 filtro: filtro,
-                termo: termo
+                termo: termo,
+                status: statusParaEnvio
             },
             success: function(response) {
                 if (response.success && response.data && response.data.length > 0) {
                     exibirResultadosPesquisa(response.data);
                 } else {
-                    $tbody.html('<tr><td colspan="7" class="text-center">Nenhum resultado encontrado</td></tr>');
+                    $tbody.html(`
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary opacity-50"></i>
+                                Nenhum veículo encontrado com os filtros selecionados.
+                            </td>
+                        </tr>
+                    `);
+                    $('#infoPaginacaoVeiculo').css('display', 'none');
                 }
             },
             error: function(xhr) {
                 console.error('Erro na pesquisa:', xhr);
-                $tbody.html('<tr><td colspan="7" class="text-center">Erro ao pesquisar</td></tr>');
+                $tbody.html('<tr><td colspan="7" class="text-center py-4 text-danger">Erro ao pesquisar veículos</td></tr>');
                 mostrarModalErro('Erro ao realizar pesquisa');
             }
         });
@@ -217,11 +238,6 @@ $(document).ready(function () {
         todosResultadosPesquisaVeiculo = dados;
         paginaAtualVeiculo = 1;
         renderizarTabelaPaginadaVeiculo();
-        if (dados.length > 0) {
-            $('#botoesExportarPesquisaVeiculo').css('display', 'flex');
-        } else {
-            $('#botoesExportarPesquisaVeiculo').css('display', 'none');
-        }
     }
 
     function renderizarTabelaPaginadaVeiculo() {
@@ -235,7 +251,7 @@ $(document).ready(function () {
         const paginaDados = dados.slice(inicio, fim);
 
         if (paginaDados.length === 0) {
-            $tbody.html('<tr><td colspan="7" class="text-center">Nenhum resultado encontrado</td></tr>');
+            $tbody.html('<tr><td colspan="7" class="text-center py-4 text-muted">Nenhum resultado encontrado</td></tr>');
             $('#infoPaginacaoVeiculo').css('display', 'none');
             return;
         }
@@ -249,19 +265,42 @@ $(document).ready(function () {
                 }
             }
 
-            const responsavelNome = item.responsavel ? item.responsavel.split(' ')[0] : '-'; // Pega só o primeiro nome
-            const statusBadge = item.status ? `<span class="badge bg-${getStatusColor(item.status)}">${item.status}</span>` : '-';
+            const responsavelNome = item.responsavel ? item.responsavel.split(' ')[0] : '-';
+            
+            let statusBadge = '-';
+            const st = (item.status || '').toUpperCase();
+            if (st === 'APREENDIDO') statusBadge = '<span class="badge bg-danger text-white px-2 py-1">🔴 APREENDIDO</span>';
+            else if (st === 'DEVOLVIDO' || st === 'RESTITUIDO' || st === 'RESTITUÍDO') statusBadge = '<span class="badge bg-success text-white px-2 py-1">🟢 DEVOLVIDO</span>';
+            else if (st === 'PERICIADO') statusBadge = '<span class="badge bg-warning text-dark px-2 py-1">🟡 PERICIADO</span>';
+            else if (item.status) statusBadge = `<span class="badge bg-secondary px-2 py-1">${item.status}</span>`;
+
+            const boeBadge = (displayBoe !== '-' && displayBoe !== 'NÃO INFORMADO') 
+                ? `<span class="badge bg-light text-primary border font-monospace fw-bold px-2 py-1">${displayBoe}</span>` 
+                : '<span class="text-muted small">-</span>';
+
+            const seiBadge = item.sei 
+                ? `<span class="font-monospace text-secondary small" title="${item.sei}"><i class="bi bi-archive me-1 text-warning"></i>${item.sei}</span>` 
+                : '<span class="text-muted small">Sem SEI</span>';
+
+            const veiculoTexto = item.veiculo ? `<div class="small text-muted text-truncate" style="max-width: 220px;" title="${item.veiculo}"><i class="bi bi-car-front text-secondary me-1"></i>${item.veiculo}</div>` : '';
+            const placaBadge = item.placa ? `<span class="badge bg-dark text-white font-monospace border px-2 py-1" style="font-size: 0.78rem;">${item.placa}</span>` : '<span class="text-muted small">Sem Placa</span>';
+
             const $linha = $(`
                 <tr>
-                    <td class="align-middle text-truncate" style="max-width: 350px;" title="${item.pessoa || '-'}">${item.pessoa || '-'}</td>
-                    <td class="align-middle" title="${item.sei || '-'}">${item.sei || '-'}</td>
-                    <td class="align-middle text-truncate" title="${displayBoe}">${displayBoe}</td>
-                    <td class="align-middle text-truncate" title="${item.placa || '-'}">${item.placa || '-'}</td>
+                    <td class="align-middle text-truncate" style="max-width: 240px;" title="${item.pessoa || '-'}">
+                        <i class="bi bi-person text-secondary me-1"></i><strong>${item.pessoa || '-'}</strong>
+                    </td>
+                    <td class="align-middle">${seiBadge}</td>
+                    <td class="align-middle">${boeBadge}</td>
+                    <td class="align-middle">
+                        ${placaBadge}
+                        ${veiculoTexto}
+                    </td>
                     <td class="align-middle">${statusBadge}</td>
                     <td class="align-middle text-truncate" title="${item.responsavel || '-'}"><span class="badge bg-light text-dark border"><i class="bi bi-person me-1"></i>${responsavelNome}</span></td>
                     <td class="align-middle text-center">
-                        <button type="button" class="btn btn-sm btn-primary btn-selecionar-veiculo shadow-sm" data-id="${item.id}" title="Selecionar registro" style="border-radius: 6px; padding: 4px 10px; transition: all 0.2s ease;">
-                            <i class="bi bi-eye-fill"></i>
+                        <button type="button" class="btn btn-sm btn-primary fw-semibold px-2 py-1 rounded-pill shadow-sm btn-selecionar-veiculo" data-id="${item.id}" title="Carregar e editar na Ficha">
+                            <i class="bi bi-box-arrow-up-right me-1"></i> Abrir
                         </button>
                     </td>
                 </tr>
@@ -269,7 +308,7 @@ $(document).ready(function () {
             $tbody.append($linha);
         });
 
-        $('#textoTotalVeiculo').text(`Exibindo ${inicio + 1}–${fim} de ${total} registros`);
+        $('#textoTotalVeiculo').text(`Exibindo ${inicio + 1}–${fim} de ${total} veículos`);
         const $pag = $('#paginacaoVeiculo').empty();
         if (totalPaginas > 1) {
             for (let p = 1; p <= totalPaginas; p++) {
@@ -281,11 +320,56 @@ $(document).ready(function () {
         $('#infoPaginacaoVeiculo').css('display', 'flex');
     }
 
+    // Ativar Filtro de Status pelas Pílulas
+    function ativarFiltroStatus(status) {
+        statusFiltroAtual = status;
+        
+        $('.btn-filtro-status-aba').each(function() {
+            const btnSt = $(this).data('status');
+            if (btnSt === status) {
+                $(this).removeClass('btn-light border text-dark').addClass('btn-primary active text-white shadow-sm');
+                if (btnSt === 'TODOS') {
+                    $(this).find('.badge').removeClass('bg-secondary text-white').addClass('bg-white text-dark');
+                }
+            } else {
+                $(this).removeClass('btn-primary active text-white shadow-sm').addClass('btn-light border text-dark');
+                if (btnSt === 'TODOS') {
+                    $(this).find('.badge').removeClass('bg-white text-dark').addClass('bg-secondary text-white');
+                }
+            }
+        });
+
+        pesquisarVeiculos(status);
+    }
+
+    // Limpar pesquisa, status selecionado e recolher a tabela (retorna ao estado limpo inicial)
+    function limparPesquisaEFiltros() {
+        statusFiltroAtual = '';
+        $('#termoPesquisaVeiculo').val('');
+        
+        // Reseta visual das pílulas para estado neutro
+        $('.btn-filtro-status-aba').each(function() {
+            $(this).removeClass('btn-primary active text-white shadow-sm').addClass('btn-light border text-dark');
+            if ($(this).data('status') === 'TODOS') {
+                $(this).find('.badge').removeClass('bg-white text-dark').addClass('bg-secondary text-white');
+            }
+        });
+
+        // Oculta a tabela e reexibe empty state
+        $('#conteinerTabelaPesquisaVeiculo').hide();
+        $('#emptyStatePesquisaVeiculo').show();
+        todosResultadosPesquisaVeiculo = [];
+    }
+
     function getStatusColor(status) {
-        switch(status) {
-            case 'APREENDIDO': return 'danger';
-            case 'DEVOLVIDO': return 'success';
-            case 'ANALISE': return 'warning';
+        switch((status || '').toUpperCase()) {
+            case 'APREENDIDO':
+            case 'EM PERÍCIA':
+            case 'EM PERICIA': return 'danger';
+            case 'DEVOLVIDO':
+            case 'RESTITUIDO':
+            case 'RESTITUÍDO': return 'success';
+            case 'ANALISE':
             case 'PERICIADO': return 'warning';
             case 'ARQUIVADO': return 'secondary';
             default: return 'info';
@@ -335,6 +419,7 @@ $(document).ready(function () {
         $('#inputChassiVeiculo').val(dados.chassi || '');
         $('#inputSeiVeiculo').val(dados.sei || '');
         $('#inputStatusVeiculo').val(dados.status || '');
+        $('#btnAcoesDocumentosVeiculo').prop('disabled', false);
 
         // === CONTROLE DE ACESSO (PERMISSÕES) ===
         const isOwner = (dados.user_id == window.currentUserId);
@@ -374,6 +459,9 @@ $(document).ready(function () {
             return;
         }
         const formData = new FormData(document.getElementById('formVeiculo'));
+        if ($('#checkSincronizarApreensao').length) {
+            formData.append('sincronizar_apreensao', $('#checkSincronizarApreensao').is(':checked') ? 1 : 0);
+        }
 
         $.ajax({
             url: rotasVeiculo.salvar,
@@ -384,6 +472,19 @@ $(document).ready(function () {
             success: function(response) {
                 if (response.success) {
                     mostrarModalSucesso('Veículo salvo com sucesso!');
+                    $('#btnAcoesDocumentosVeiculo').prop('disabled', false);
+
+                    // Verificar se há próximos veículos pendentes deste BOE
+                    if (window.veiculosPendentesMultiplos && window.veiculosPendentesMultiplos.length > 0) {
+                        const prox = window.veiculosPendentesMultiplos[0];
+                        const proxDesc = prox.veiculo || prox.marca_modelo || 'Veículo';
+                        const proxPlaca = prox.placa ? `(Placa: ${prox.placa})` : '';
+                        $('#textoVeiculoPendente').text(`Veículo salvo! Resta(m) ${window.veiculosPendentesMultiplos.length} veículo(s) do BOE.`);
+                        $('#subtextoVeiculoPendente').text(`Próximo para cadastro: ${proxDesc} ${proxPlaca}`);
+                        $('#bannerVeiculoPendente').fadeIn();
+                    } else {
+                        $('#bannerVeiculoPendente').fadeOut();
+                    }
                     
                     // ✅ NOVO: Remover o item salvo da lista de pendentes da IA
                     if (veiculosPendentesIA.length > 0) {
@@ -413,9 +514,9 @@ $(document).ready(function () {
                         if (boeLocal) {
                             $('#filtroVeiculo').val('boe');
                             $('#termoPesquisaVeiculo').val(boeLocal);
-                            $('#btnPesquisarVeiculo').click();
+                            pesquisarVeiculos('TODOS');
                         }
-                    }, 500);
+                    }, 300);
 
                 } else {
                     mostrarModalErro(response.message);
@@ -436,7 +537,7 @@ $(document).ready(function () {
                 mostrarModalErro(msg);
             },
             complete: function() {
-                $btn.prop('disabled', false).html('Salvar');
+                $btn.prop('disabled', false).html('<i class="bi bi-save me-1"></i> Salvar');
             }
         });
     }
@@ -470,9 +571,9 @@ $(document).ready(function () {
                         if (boeLocal) {
                             $('#filtroVeiculo').val('boe');
                             $('#termoPesquisaVeiculo').val(boeLocal);
-                            $('#btnPesquisarVeiculo').click();
+                            pesquisarVeiculos('TODOS');
                         }
-                    }, 500);
+                    }, 300);
 
                 } else {
                     mostrarModalErro(response.message);
@@ -484,7 +585,7 @@ $(document).ready(function () {
                 mostrarModalErro(msg);
             },
             complete: function() {
-                $btn.prop('disabled', false).html('Editar');
+                $btn.prop('disabled', false).html('<i class="bi bi-pencil-square me-1"></i> Editar');
             }
         });
     }
@@ -518,8 +619,8 @@ $(document).ready(function () {
                             $('#filtroVeiculo').val('boe');
                             $('#termoPesquisaVeiculo').val(boeLocal);
                         }
-                        $('#btnPesquisarVeiculo').click();
-                    }, 500);
+                        pesquisarVeiculos('TODOS');
+                    }, 300);
 
                 } else {
                     mostrarModalErro(response.message);
@@ -555,7 +656,7 @@ $(document).ready(function () {
 
         $('#veiculo_id').val('');
         $('#btnSalvarVeiculo').removeData('registro');
-        $('#btnSalvarVeiculo').prop('disabled', false);
+        $('#btnSalvarVeiculo').prop('disabled', false).html('<i class="bi bi-save me-1"></i> Salvar');
         $('#btnEditarVeiculo').prop('disabled', true).removeClass('btn-secondary').addClass('btn-warning').removeAttr('title');
         $('#btnExcluirVeiculo').prop('disabled', true).removeClass('btn-secondary').addClass('btn-danger').removeAttr('title');
 
@@ -638,12 +739,16 @@ $(document).ready(function () {
                 status: status
             };
 
-            switch(status) {
+            switch((status || '').toUpperCase()) {
                 case 'APREENDIDO':
+                case 'EM PERÍCIA':
+                case 'EM PERICIA':
                     contadorApreendido++;
                     veiculosPorStatus.APREENDIDO.push(veiculoData);
                     break;
                 case 'DEVOLVIDO':
+                case 'RESTITUIDO':
+                case 'RESTITUÍDO':
                     contadorDevolvido++;
                     veiculosPorStatus.DEVOLVIDO.push(veiculoData);
                     break;
@@ -667,6 +772,12 @@ $(document).ready(function () {
         $('#contador-devolvido').text(contadorDevolvido);
         $('#contador-analise').text(contadorAnalise);
         $('#contador-total').text(contadorTotal);
+
+        // Atualizar badges das pílulas na tela principal
+        $('#badgePillTotal').text(contadorTotal);
+        $('#badgePillApreendido').text(contadorApreendido);
+        $('#badgePillPericiado').text(contadorAnalise);
+        $('#badgePillDevolvido').text(contadorDevolvido);
 
         // ── Gráfico de rosca ──
         const ctxVeiculo = document.getElementById('graficoVeiculo');
@@ -749,9 +860,9 @@ $(document).ready(function () {
 
         // ── Resumo narrativo & Métrica de Restituição ──
         if (contadorTotal > 0) {
-            const taxa = Math.round((contadorDevolvido / contadorTotal) * 100);
-            $('#badgeTaxaDevolucaoVeiculo').text(`${taxa}%`);
-            $('#barraTaxaDevolucaoVeiculo').css('width', `${taxa}%`).attr('aria-valuenow', taxa);
+            const perc = ((contadorDevolvido / contadorTotal) * 100).toFixed(1).replace('.0', '');
+            $('#badgeTaxaDevolucaoVeiculo').text(`${perc}% (${contadorDevolvido} de ${contadorTotal})`);
+            $('#barraTaxaDevolucaoVeiculo').css('width', `${perc}%`).attr('aria-valuenow', perc);
 
             const texto = `No período analisado: <strong>${contadorApreendido}</strong> apreendido(s), <strong>${contadorDevolvido}</strong> devolvido(s), <strong>${contadorAnalise}</strong> em perícia e <strong>${contadorArquivado}</strong> arquivado(s). Volume total sob controle: <strong>${contadorTotal}</strong> veículos.`;
             $('#textoResumoNarrativoVeiculo').html(texto);
@@ -823,40 +934,51 @@ $(document).ready(function () {
 
     function processarDetalhesStatus(status, veiculos) {
         const veiculosDoStatus = status ? veiculos.filter(v => {
-            const s = v.status || 'OUTROS';
-            if (status === 'OUTROS') {
-                return !['APREENDIDO', 'DEVOLVIDO', 'PERICIADO', 'ANALISE', 'ARQUIVADO'].includes(s.toUpperCase());
+            const s = (v.status || 'OUTROS').toUpperCase();
+            const statusTarget = (status || '').toUpperCase();
+            if (statusTarget === 'OUTROS') {
+                return !['APREENDIDO', 'EM PERÍCIA', 'EM PERICIA', 'DEVOLVIDO', 'RESTITUIDO', 'RESTITUÍDO', 'PERICIADO', 'ANALISE', 'ARQUIVADO'].includes(s);
             }
-            return s.toUpperCase() === status.toUpperCase();
+            if (statusTarget === 'APREENDIDO') {
+                return s === 'APREENDIDO' || s === 'EM PERÍCIA' || s === 'EM PERICIA';
+            }
+            if (statusTarget === 'DEVOLVIDO') {
+                return s === 'DEVOLVIDO' || s === 'RESTITUIDO' || s === 'RESTITUÍDO';
+            }
+            return s === statusTarget;
         }) : veiculos;
 
         const tituloStatus = status ? status : 'TODOS';
         
         // Cores e ícones dinâmicos no cabeçalho do modal conforme o status
         const $modalHeader = $('#modalDetalhesStatusVeiculo .modal-header');
-        let badgeIcone = 'bi-car-front';
-        let gradienteHeader = 'linear-gradient(135deg, #1e293b 0%, #334155 100%)';
+        let badgeIcone = 'bi-car-front-fill';
+        let gradienteHeader = 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)';
+        let badgeHeaderClass = 'bg-secondary text-white';
 
         const statusNorm = tituloStatus.toUpperCase();
         if (statusNorm === 'APREENDIDO') {
-            gradienteHeader = 'linear-gradient(135deg, #991b1b 0%, #dc2626 100%)';
+            gradienteHeader = 'linear-gradient(135deg, #b91c1c 0%, #991b1b 100%)';
             badgeIcone = 'bi-shield-x';
+            badgeHeaderClass = 'bg-white text-danger';
         } else if (statusNorm === 'DEVOLVIDO') {
-            gradienteHeader = 'linear-gradient(135deg, #166534 0%, #16a34a 100%)';
+            gradienteHeader = 'linear-gradient(135deg, #15803d 0%, #166534 100%)';
             badgeIcone = 'bi-shield-check';
+            badgeHeaderClass = 'bg-white text-success';
         } else if (statusNorm === 'PERICIADO') {
-            gradienteHeader = 'linear-gradient(135deg, #b45309 0%, #d97706 100%)';
+            gradienteHeader = 'linear-gradient(135deg, #d97706 0%, #b45309 100%)';
             badgeIcone = 'bi-search';
+            badgeHeaderClass = 'bg-white text-dark';
         }
 
         $modalHeader.attr('style', `background: ${gradienteHeader} !important; border-bottom: none;`);
         
         $('#modalDetalhesStatusVeiculoTitulo').html(`
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
                 <i class="bi ${badgeIcone} fs-5 text-white"></i>
                 <span class="fw-bold text-white fs-6">Veículos Sob Custódia & Perícia</span>
-                <span class="badge bg-white text-dark fw-bold px-2 py-1 ms-2" style="font-size: 0.78rem;">${tituloStatus}</span>
-                <span class="badge bg-black bg-opacity-25 text-white fw-normal px-2 py-1" style="font-size: 0.78rem;">${veiculosDoStatus.length} veículos</span>
+                <span class="badge ${badgeHeaderClass} fw-bold px-2 py-1 ms-1 rounded-pill" style="font-size: 0.8rem; letter-spacing: 0.5px;">${tituloStatus}</span>
+                <span class="badge bg-white bg-opacity-25 text-white fw-semibold px-2 py-1 rounded-pill" style="font-size: 0.78rem;">${veiculosDoStatus.length} veículos</span>
             </div>
         `);
 
@@ -864,7 +986,7 @@ $(document).ready(function () {
 
         if (veiculosDoStatus.length === 0) {
             $conteudo.append(`
-                <div class="card border-0 shadow-sm p-5 text-center bg-white rounded-3">
+                <div class="card border-0 shadow-sm p-5 text-center bg-white rounded-4">
                     <i class="bi bi-car-front display-4 text-muted mb-3 opacity-50"></i>
                     <h5 class="fw-bold text-dark">Nenhum veículo encontrado</h5>
                     <p class="text-muted mb-0 small">Não constam veículos com o status <strong>${tituloStatus}</strong> no período filtrado.</p>
@@ -890,82 +1012,115 @@ $(document).ready(function () {
             });
 
             let chipsMarcasHtml = `
-                <button type="button" class="btn btn-sm btn-outline-primary active btn-filtro-marca-veiculo px-3 py-1 fw-bold rounded-pill" data-marca="">
+                <button type="button" class="btn btn-sm btn-primary active btn-filtro-marca-veiculo px-3 py-1 fw-bold rounded-pill shadow-sm" data-marca="">
                     Todos (${veiculosDoStatus.length})
                 </button>
             `;
             Object.keys(marcasCount).sort((a,b) => marcasCount[b] - marcasCount[a]).forEach(marca => {
                 chipsMarcasHtml += `
-                    <button type="button" class="btn btn-sm btn-outline-secondary btn-filtro-marca-veiculo px-2 py-1 small rounded-pill" data-marca="${marca}">
-                        ${marca} <span class="badge bg-light text-dark ms-1">${marcasCount[marca]}</span>
+                    <button type="button" class="btn btn-sm btn-light border btn-filtro-marca-veiculo px-3 py-1 fw-semibold rounded-pill text-dark" data-marca="${marca}">
+                        ${marca} <span class="badge bg-secondary-subtle text-secondary ms-1">${marcasCount[marca]}</span>
                     </button>
                 `;
             });
 
             const tabela = `
-            <div class="bg-light p-3 rounded-3 mb-3 border">
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
-                    <small class="text-muted fw-bold text-uppercase" style="font-size: 0.72rem; letter-spacing: 0.5px;">
-                        <i class="bi bi-funnel me-1"></i>Filtro Rápido por Fabricante / Marca:
-                    </small>
-                </div>
-                <div class="d-flex flex-wrap gap-1 align-items-center" id="chipsMarcasVeiculoContainer">
-                    ${chipsMarcasHtml}
+            <div class="filtro-marca-bar mb-3">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <span class="text-secondary small fw-bold text-uppercase d-flex align-items-center" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                            <i class="bi bi-funnel-fill text-primary me-1"></i> Fabricante:
+                        </span>
+                        <div class="d-flex flex-wrap gap-1 align-items-center" id="chipsMarcasVeiculoContainer">
+                            ${chipsMarcasHtml}
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="table-responsive rounded-3 border bg-white shadow-sm">
+            <div class="tabela-status-container table-responsive">
                 <table id="tabelaDetalhesModalVeiculo" class="table table-hover align-middle mb-0 w-100" style="font-size: 0.88rem;">
-                    <thead style="background-color: #0f172a; color: #f8fafc;">
+                    <thead>
                         <tr>
-                            <th style="width: 22%; padding: 12px 14px;">PROCEDIMENTO / DATA</th>
-                            <th style="width: 28%;">VEÍCULO & ESPECIFICAÇÃO</th>
+                            <th style="width: 22%;">PROCEDIMENTO / DATA</th>
+                            <th style="width: 28%;">VEÍCULO & CUSTÓDIA</th>
                             <th style="width: 20%;">PLACA & CHASSI</th>
-                            <th style="width: 22%;">PROPRIETÁRIO / CONDUTOR</th>
-                            <th style="width: 8%; text-align: center;">AÇÃO</th>
+                            <th style="width: 20%;">PROPRIETÁRIO / CONDUTOR</th>
+                            <th style="width: 10%; text-align: center;">AÇÃO</th>
                         </tr>
                     </thead>
                     <tbody>
                         ${veiculosDoStatus.map((v, i) => {
                             const dataFmt = formatarDataParaInput(v.data) || '-';
-                            const boeFmt = v.boe ? `<span class="fw-bold text-primary font-monospace">${v.boe}</span>` : '<span class="text-muted small">Sem BOE</span>';
-                            const seiFmt = v.sei ? `<div class="text-muted font-monospace" style="font-size: 0.76rem;"><i class="bi bi-archive me-1"></i>${v.sei}</div>` : '';
+                            const boeFmt = v.boe ? `
+                                <div class="d-flex align-items-center gap-1 mb-1">
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace px-2 py-1" style="font-size: 0.78rem;">${v.boe}</span>
+                                    <button type="button" class="btn btn-sm btn-light border py-0 px-1 btn-copiar-dado" data-valor="${v.boe}" title="Copiar BOE">
+                                        <i class="bi bi-copy" style="font-size: 0.72rem;"></i>
+                                    </button>
+                                </div>
+                            ` : '<span class="text-muted small">Sem BOE</span>';
+
+                            const ipFmt = v.ip ? `
+                                <div class="text-secondary small font-monospace mb-1" style="font-size: 0.74rem;">
+                                    <i class="bi bi-folder2-open text-primary me-1"></i>IP: ${v.ip}
+                                </div>
+                            ` : '';
+
+                            const seiFmt = v.sei ? `
+                                <div class="d-flex align-items-center gap-1">
+                                    <span class="text-secondary small font-monospace text-truncate" style="font-size: 0.73rem; max-width: 150px;" title="${v.sei}">
+                                        <i class="bi bi-archive text-warning me-1"></i>${v.sei}
+                                    </span>
+                                    <button type="button" class="btn btn-sm btn-light border py-0 px-1 btn-copiar-dado" data-valor="${v.sei}" title="Copiar SEI">
+                                        <i class="bi bi-copy" style="font-size: 0.70rem;"></i>
+                                    </button>
+                                </div>
+                            ` : '';
 
                             const placaFmt = v.placa ? `
                                 <div class="d-flex align-items-center gap-1 mb-1">
-                                    <span class="badge bg-dark text-white font-monospace border px-2 py-1">${v.placa}</span>
+                                    <span class="badge bg-dark text-white font-monospace border px-2 py-1" style="font-size: 0.8rem; letter-spacing: 0.5px;">${v.placa}</span>
                                     <button type="button" class="btn btn-sm btn-light border py-0 px-1 btn-copiar-dado" data-valor="${v.placa}" title="Copiar Placa">
-                                        <i class="bi bi-copy" style="font-size: 0.75rem;"></i>
+                                        <i class="bi bi-copy" style="font-size: 0.72rem;"></i>
                                     </button>
                                 </div>
-                            ` : '<span class="text-muted small d-block">Sem Placa</span>';
+                            ` : '<span class="text-muted small d-block mb-1">Sem Placa</span>';
 
                             const chassiFmt = v.chassi ? `
                                 <div class="d-flex align-items-center gap-1">
-                                    <span class="text-secondary font-monospace small text-truncate" style="max-width: 130px;" title="${v.chassi}"><i class="bi bi-upc me-1"></i>${v.chassi}</span>
+                                    <span class="text-secondary font-monospace small text-truncate" style="max-width: 130px; font-size: 0.76rem;" title="${v.chassi}"><i class="bi bi-upc me-1"></i>${v.chassi}</span>
                                     <button type="button" class="btn btn-sm btn-light border py-0 px-1 btn-copiar-dado" data-valor="${v.chassi}" title="Copiar Chassi">
-                                        <i class="bi bi-copy" style="font-size: 0.75rem;"></i>
+                                        <i class="bi bi-copy" style="font-size: 0.72rem;"></i>
                                     </button>
                                 </div>
                             ` : '<span class="text-muted small">Sem Chassi</span>';
 
-                            const nomesBadges = (v.pessoa || '-').split(' - ').map(nome => `<span class="badge bg-light border text-dark fw-normal me-1 mb-1" style="font-size: 0.78rem;"><i class="bi bi-person me-1"></i>${nome.trim()}</span>`).join('');
+                            let badgeStatusCor = 'bg-secondary text-white';
+                            const stV = (v.status || '').toUpperCase();
+                            if (stV === 'APREENDIDO') badgeStatusCor = 'bg-danger text-white';
+                            else if (stV === 'DEVOLVIDO' || stV === 'RESTITUIDO' || stV === 'RESTITUÍDO') badgeStatusCor = 'bg-success text-white';
+                            else if (stV === 'PERICIADO') badgeStatusCor = 'bg-warning text-dark';
+
+                            const nomesBadges = (v.pessoa || '-').split(' - ').map(nome => `
+                                <span class="badge bg-light border text-dark fw-normal me-1 mb-1" style="font-size: 0.78rem;">
+                                    <i class="bi bi-person me-1 text-secondary"></i>${nome.trim()}
+                                </span>
+                            `).join('');
 
                             return `
                             <tr>
-                                <td style="padding: 12px 14px;">
-                                    <div class="d-flex align-items-center gap-2 mb-1">
-                                        <i class="bi bi-file-earmark-text text-secondary"></i>
-                                        <div>${boeFmt}</div>
-                                    </div>
+                                <td>
+                                    ${boeFmt}
                                     <div class="small text-muted mb-1"><i class="bi bi-calendar-event me-1"></i>${dataFmt}</div>
+                                    ${ipFmt}
                                     ${seiFmt}
                                 </td>
                                 <td>
-                                    <div class="fw-bold text-dark mb-1">
-                                        <i class="bi bi-car-front text-primary me-1"></i>${v.veiculo || 'NÃO ESPECIFICADO'}
+                                    <div class="fw-bold text-dark fs-6 mb-1">
+                                        <i class="bi bi-car-front-fill text-primary me-1"></i>${v.veiculo || 'NÃO ESPECIFICADO'}
                                     </div>
-                                    <span class="badge bg-light text-secondary border" style="font-size: 0.72rem;">${v.status || 'OUTROS'}</span>
+                                    <span class="badge ${badgeStatusCor} border px-2 py-1" style="font-size: 0.72rem; letter-spacing: 0.3px;">${v.status || 'OUTROS'}</span>
                                 </td>
                                 <td>
                                     ${placaFmt}
@@ -975,8 +1130,8 @@ $(document).ready(function () {
                                     <div class="d-flex flex-wrap">${nomesBadges}</div>
                                 </td>
                                 <td class="text-center">
-                                    <button type="button" class="btn btn-sm btn-primary fw-semibold px-2 py-1 shadow-sm btn-abrir-veiculo-modal" data-id="${v.id}" title="Carregar na tela principal">
-                                        <i class="bi bi-box-arrow-up-right me-1"></i> Abrir
+                                    <button type="button" class="btn btn-sm btn-primary fw-bold px-3 py-1 rounded-pill shadow-sm btn-abrir-veiculo-modal" data-id="${v.id}" title="Carregar no Formulário Principal">
+                                        <i class="bi bi-pencil-square me-1"></i> Abrir Ficha
                                     </button>
                                 </td>
                             </tr>
@@ -1005,7 +1160,7 @@ $(document).ready(function () {
                             lengthMenu: "Exibir _MENU_ por página",
                             loadingRecords: "Carregando...",
                             processing: "Processando...",
-                            search: "Filtrar nesta lista:",
+                            search: "Buscar nesta lista:",
                             zeroRecords: "Nenhum veículo encontrado com esse critério",
                             paginate: {
                                 first: "«",
@@ -1023,11 +1178,10 @@ $(document).ready(function () {
                     // Handler para chips de marca
                     $('#modalDetalhesStatusVeiculo').off('click', '.btn-filtro-marca-veiculo').on('click', '.btn-filtro-marca-veiculo', function() {
                         const marca = $(this).data('marca') || '';
-                        $('.btn-filtro-marca-veiculo').removeClass('btn-primary active text-white').addClass('btn-outline-secondary');
-                        $(this).removeClass('btn-outline-secondary').addClass('btn-primary active text-white');
+                        $('.btn-filtro-marca-veiculo').removeClass('btn-primary active text-white shadow-sm').addClass('btn-light border text-dark');
+                        $(this).removeClass('btn-light border text-dark').addClass('btn-primary active text-white shadow-sm');
                         
                         if (marca === 'OUTROS') {
-                            // Se clicou em outros, busca termos que não são as montadoras principais
                             dtVeiculo.search('').columns().search('').draw();
                             dtVeiculo.column(1).search(marca).draw();
                         } else if (!marca) {
@@ -1051,27 +1205,36 @@ $(document).ready(function () {
         const id = $(this).data('id');
         if (!id) return;
 
-        // Fecha o modal de status
+        // 1. Fecha o modal de status
         const modalEl = document.getElementById('modalDetalhesStatusVeiculo');
         if (modalEl) {
             const m = bootstrap.Modal.getInstance(modalEl);
             if (m) m.hide();
         }
 
-        // Muda para a primeira aba (Cadastro / Dados do Veículo)
+        // 2. Muda para a primeira aba (Cadastro & Pesquisa)
         const subAbaBtn = document.querySelector('#subAbasVeiculo a[href="#dados-veiculo"]');
         if (subAbaBtn) {
             const tab = bootstrap.Tab.getOrCreateInstance(subAbaBtn);
             tab.show();
         }
 
-        // Carrega os dados do veículo pelo ID
-        carregarVeiculo(id);
+        // 3. Carrega os dados reais do veículo pelo ID (função correta)
+        carregarDadosVeiculo(id);
 
-        // Rolagem suave até o formulário
+        // 4. Rolagem suave até o formulário
         $('html, body').animate({
-            scrollTop: $('#formVeiculo').offset().top - 80
+            scrollTop: $('#formVeiculo').offset().top - 90
         }, 300);
+
+        // 5. Destaca visualmente o formulário
+        const $cardForm = $('#formVeiculo').closest('.card');
+        if ($cardForm.length) {
+            $cardForm.addClass('border-primary shadow');
+            setTimeout(() => {
+                $cardForm.removeClass('border-primary shadow');
+            }, 1800);
+        }
     });
 
     // Copiar Placa / Chassi com 1 clique no modal
@@ -1107,7 +1270,13 @@ $(document).ready(function () {
     });
 
     // Evento do botão pesquisar
-    $('#btnPesquisarVeiculo').click(pesquisarVeiculos);
+    $('#btnPesquisarVeiculo').off('click').on('click', function(e) {
+        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+        pesquisarVeiculos();
+    });
+
+    // Botão Limpar Pesquisa e Filtros (recolhe a tabela e volta ao estado limpo sem F5)
+    $('#btnLimparPesquisaVeiculo').click(limparPesquisaEFiltros);
 
     // Evento para pesquisa ao pressionar Enter no campo de pesquisa
     $('#termoPesquisaVeiculo').on('keypress', function(e) {
@@ -1119,7 +1288,26 @@ $(document).ready(function () {
     // Evento para selecionar veículo da tabela
     $(document).on('click', '.btn-selecionar-veiculo', function() {
         const id = $(this).data('id');
-        carregarDadosVeiculo(id);
+        if (id) {
+            carregarDadosVeiculo(id);
+            $('html, body').animate({
+                scrollTop: $('#formVeiculo').offset().top - 90
+            }, 300);
+            const $cardForm = $('#formVeiculo').closest('.card');
+            if ($cardForm.length) {
+                $cardForm.addClass('border-primary shadow');
+                setTimeout(() => {
+                    $cardForm.removeClass('border-primary shadow');
+                }, 1800);
+            }
+        }
+    });
+
+    // Clique nas Pílulas Rápidas de Status na tela principal
+    $(document).on('click', '.btn-filtro-status-aba', function(e) {
+        e.preventDefault();
+        const status = $(this).data('status') || 'TODOS';
+        ativarFiltroStatus(status);
     });
 
     // Evento de confirmação de exclusão
@@ -1170,14 +1358,48 @@ $(document).ready(function () {
     // === BOTÕES DE EXPORTAÇÃO — PESQUISA ===
     $('#btnExportarExcelPesquisaVeiculo, #btnExportarPdfPesquisaVeiculo').click(function () {
         const isPdf = $(this).attr('id').includes('Pdf');
-        const url = isPdf ? rotasVeiculo.exportarPdf : rotasVeiculo.exportarExcel;
+        let url = isPdf ? rotasVeiculo.exportarPdf : rotasVeiculo.exportarExcel;
+        const params = new URLSearchParams();
+        if (statusFiltroAtual && statusFiltroAtual !== 'TODOS') {
+            params.append('status', statusFiltroAtual);
+        }
+        const termo = $('#termoPesquisaVeiculo').val().trim();
+        const filtro = $('#filtroVeiculo').val();
+        if (termo) {
+            params.append('filtro', filtro);
+            params.append('termo', termo);
+        }
+        if ([...params].length) {
+            url += (url.includes('?') ? '&' : '?') + params.toString();
+        }
         window.location.href = url;
     });
 
-    // Ver detalhes de um status e Clique no Card de Resumo
-    $(document).on('click', '.btn-ver-detalhes-status, .card-status-clicavel', function() {
-        const status = $(this).data('status');
-        mostrarDetalhesStatus(status === 'TODOS' ? '' : status);
+    // Clique no Card de Resumo das Métricas (na aba Painel de Controle)
+    // Redireciona direto para a tabela ampla da primeira aba, sem abrir modal!
+    $(document).on('click', '.btn-ver-detalhes-status, .card-status-clicavel', function(e) {
+        e.preventDefault();
+        const status = $(this).data('status') || 'TODOS';
+
+        // 1. Muda para a primeira aba (Cadastro & Pesquisa)
+        const subAbaBtn = document.querySelector('#subAbasVeiculo a[href="#dados-veiculo"]');
+        if (subAbaBtn) {
+            const tab = bootstrap.Tab.getOrCreateInstance(subAbaBtn);
+            tab.show();
+        }
+
+        // 2. Aciona o filtro de status selecionado
+        ativarFiltroStatus(status);
+
+        // 3. Rola suavemente até o container da tabela ampla
+        setTimeout(() => {
+            const $card = $('#cardPesquisaVeiculo');
+            if ($card.length) {
+                $('html, body').animate({
+                    scrollTop: $card.offset().top - 70
+                }, 350);
+            }
+        }, 150);
     });
 
     // === carregarControleVeiculos atualizado para suportar status ===
@@ -1242,6 +1464,9 @@ $(document).ready(function () {
 
         // Configurar comunicação entre abas
         configurarComunicacaoEntreAbas();
+
+        // ✅ Carrega contadores das métricas e taxa de restituição nas pílulas
+        carregarControleVeiculos();
 
         // ✅ NOVO: Ouvir veículos extraídos pela IA
         $(document).on('veiculosExtraidosIA', function (event, lista) {
@@ -1561,9 +1786,9 @@ $(document).ready(function () {
                             if (boeIA) {
                                 $('#filtroVeiculo').val('boe');
                                 $('#termoPesquisaVeiculo').val(boeIA);
-                                $('#btnPesquisarVeiculo').click();
+                                pesquisarVeiculos('TODOS');
                             }
-                        }, 500);
+                        }, 300);
                     } else {
                         window.mostrarErro(response.message || 'Falha ao salvar linha do Lote.');
                         $btn.prop('disabled', false).html('<i class="bi bi-cloud-upload me-1"></i> Falhou. Tentar Novamente');
@@ -1688,6 +1913,398 @@ $(document).ready(function () {
             setTimeout(() => {
                 $('#inputVeiculoVeiculo, #inputPlacaVeiculo, #inputChassiVeiculo, #inputPessoaVeiculo').removeClass('is-valid');
             }, 3000);
+        }
+
+        // =========================================================================
+        // ⚡ PUXAR DADOS E VEÍCULOS DO BOE AUTOMATICAMENTE (1 CLIQUE / DIRETO)
+        // =========================================================================
+        window.veiculosPendentesMultiplos = [];
+        window.boeAtualMultiplo = '';
+
+        function puxarDadosBoeInteligente(boe) {
+            boe = (boe || $('#inputBoeVeiculo').val() || '').trim();
+            if (!boe) {
+                window.mostrarErro ? window.mostrarErro('Informe o número do BOE para puxar os dados.') : alert('Informe o número do BOE.');
+                return;
+            }
+
+            const $btn = $('#btnPuxarBoeVeiculo');
+            const originalHtml = $btn.html();
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Puxando...');
+
+            const url = (rotasVeiculo.puxarDadosBoe || '/veiculo/puxar-dados-boe') + '/' + encodeURIComponent(boe);
+
+            $.ajax({
+                url: url,
+                method: 'GET',
+                success: function (response) {
+                    $btn.prop('disabled', false).html(originalHtml);
+
+                    if (!response.success || !response.dados) {
+                        if (typeof window.mostrarAviso === 'function') {
+                            window.mostrarAviso('Nenhum dado pré-extraído encontrado para este BOE. Use as opções avançadas.');
+                        } else if (typeof mostrarModalErro === 'function') {
+                            mostrarModalErro('Nenhum dado pré-extraído encontrado para este BOE.');
+                        }
+                        return;
+                    }
+
+                    const dados = response.dados;
+
+                    // Preencher BOE, IP e Data
+                    if (dados.boe) $('#inputBoeVeiculo').val(dados.boe);
+                    if (dados.ip && !$('#inputIpVeiculo').val()) $('#inputIpVeiculo').val(dados.ip);
+                    if (dados.data_formatada && !$('#inputDataVeiculo').val()) {
+                        $('#inputDataVeiculo').val(dados.data_formatada);
+                        if (document.querySelector('#inputDataVeiculo') && document.querySelector('#inputDataVeiculo')._flatpickr) {
+                            document.querySelector('#inputDataVeiculo')._flatpickr.setDate(dados.data_formatada);
+                        }
+                    }
+
+                    const veiculos = dados.veiculos || [];
+                    window.boeAtualMultiplo = dados.boe;
+
+                    if (veiculos.length === 0) {
+                        if (dados.pessoas && dados.pessoas.length > 0 && !$('#inputPessoaVeiculo').val()) {
+                            $('#inputPessoaVeiculo').val(dados.pessoas[0]);
+                        }
+                        if (typeof window.mostrarSucesso === 'function') {
+                            window.mostrarSucesso('Dados do procedimento importados! (Nenhum veículo catalogado no BOE)');
+                        } else if (typeof mostrarModalSucesso === 'function') {
+                            mostrarModalSucesso('Dados do procedimento importados! (Nenhum veículo catalogado no BOE)');
+                        }
+                        return;
+                    }
+
+                    if (veiculos.length === 1) {
+                        // 1 VEÍCULO DETECTADO - APLICA DIRETO
+                        aplicarVeiculoNoFormulario(veiculos[0], dados.boe, dados.ip, dados.data_formatada);
+                        $('#bannerVeiculoPendente').hide();
+                        if (typeof window.mostrarSucesso === 'function') {
+                            window.mostrarSucesso('Veículo e dados do procedimento carregados com sucesso!');
+                        } else if (typeof mostrarModalSucesso === 'function') {
+                            mostrarModalSucesso('Veículo e dados do procedimento carregados com sucesso!');
+                        }
+                    } else {
+                        // MÚLTIPLOS VEÍCULOS (2 OU MAIS)
+                        window.veiculosPendentesMultiplos = veiculos;
+                        exibirModalSeletorMultiplos(veiculos, dados.boe, dados.ip, dados.data_formatada);
+                    }
+                },
+                error: function (xhr) {
+                    $btn.prop('disabled', false).html(originalHtml);
+                    const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'BOE não encontrado na base ou ainda não processado.';
+                    if (typeof window.mostrarAviso === 'function') {
+                        window.mostrarAviso('ℹ️ ' + msg + ' Clique no botão de engrenagem para colar o texto ou consultar no Infopol.');
+                    } else if (typeof mostrarModalErro === 'function') {
+                        mostrarModalErro('ℹ️ ' + msg);
+                    }
+                }
+            });
+        }
+
+        function aplicarVeiculoNoFormulario(veic, boe, ip, dataFormatada) {
+            if (boe) $('#inputBoeVeiculo').val(boe);
+            if (ip && !$('#inputIpVeiculo').val()) $('#inputIpVeiculo').val(ip);
+            if (dataFormatada && !$('#inputDataVeiculo').val()) {
+                $('#inputDataVeiculo').val(dataFormatada);
+                if (document.querySelector('#inputDataVeiculo') && document.querySelector('#inputDataVeiculo')._flatpickr) {
+                    document.querySelector('#inputDataVeiculo')._flatpickr.setDate(dataFormatada);
+                }
+            }
+
+            $('#inputVeiculoVeiculo').val(veic.veiculo || veic.marca_modelo || '');
+            $('#inputPlacaVeiculo').val(veic.placa || '');
+            $('#inputChassiVeiculo').val(veic.chassi || '');
+            if (veic.pessoa) $('#inputPessoaVeiculo').val(veic.pessoa);
+            if (!$('#inputStatusVeiculo').val()) $('#inputStatusVeiculo').val('APREENDIDO');
+
+            $('#btnAcoesDocumentosVeiculo').prop('disabled', false);
+
+            $('#inputVeiculoVeiculo, #inputPlacaVeiculo, #inputChassiVeiculo, #inputPessoaVeiculo').addClass('is-valid');
+            setTimeout(() => {
+                $('#inputVeiculoVeiculo, #inputPlacaVeiculo, #inputChassiVeiculo, #inputPessoaVeiculo').removeClass('is-valid');
+            }, 3000);
+        }
+
+        function exibirModalSeletorMultiplos(veiculos, boe, ip, dataFormatada) {
+            const $lista = $('#listaCardsMultiplosVeiculos');
+            $lista.empty();
+
+            $('#subtituloModalMultiplosVeiculos').text(`Foram encontrados ${veiculos.length} veículos no BOE ${boe}.`);
+
+            veiculos.forEach((v, idx) => {
+                const desc = v.veiculo || v.marca_modelo || `Veículo #${idx + 1}`;
+                const isMoto = /MOTO|HONDA|YAMAHA|BIZ|FAN|TITAN|POP|XRE|FAZER|CROSSER/i.test(desc);
+                const icone = isMoto ? 'bi-bicycle' : 'bi-car-front-fill';
+
+                const placaBadge = v.placa ? `<span class="badge bg-primary px-2 py-1"><i class="bi bi-card-heading me-1"></i>${v.placa}</span>` : `<span class="badge bg-secondary px-2 py-1">SEM PLACA</span>`;
+                const chassiBadge = v.chassi ? `<span class="badge bg-light text-dark border px-2 py-1 font-monospace" style="font-size: 0.75rem;"><i class="bi bi-upc-scan me-1"></i>${v.chassi}</span>` : '';
+                const corBadge = v.cor ? `<span class="badge bg-light text-secondary border px-2 py-1"><i class="bi bi-palette me-1"></i>COR: ${v.cor}</span>` : '';
+
+                const cardHtml = `
+                    <div class="col-md-6">
+                        <div class="card h-100 border shadow-sm rounded-3">
+                            <div class="card-header bg-white py-2 px-3 border-bottom d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="bi ${icone} text-primary fs-5"></i>
+                                    <span class="fw-bold text-dark text-truncate" style="max-width: 180px;">Veículo #${idx + 1}</span>
+                                </div>
+                                ${placaBadge}
+                            </div>
+                            <div class="card-body p-3">
+                                <h6 class="fw-bold text-dark mb-2">${desc}</h6>
+                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                    ${chassiBadge}
+                                    ${corBadge}
+                                </div>
+                                <div class="small text-muted mb-3">
+                                    <i class="bi bi-person me-1"></i><strong>Envolvido:</strong> ${v.pessoa || 'Não especificado'}
+                                </div>
+                                <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold btn-selecionar-veiculo-multiplo" data-idx="${idx}">
+                                    <i class="bi bi-box-arrow-in-down me-1"></i> Carregar no Formulário
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                $lista.append(cardHtml);
+            });
+
+            // Bind do clique nos cards
+            $('.btn-selecionar-veiculo-multiplo').off('click').on('click', function () {
+                const idx = parseInt($(this).data('idx'), 10);
+                const selecionado = veiculos[idx];
+
+                aplicarVeiculoNoFormulario(selecionado, boe, ip, dataFormatada);
+
+                // Remove o selecionado da lista de pendentes
+                window.veiculosPendentesMultiplos = veiculos.filter((_, i) => i !== idx);
+
+                $('#modalSeletorMultiplosVeiculos').modal('hide');
+
+                if (window.veiculosPendentesMultiplos.length > 0) {
+                    const prox = window.veiculosPendentesMultiplos[0];
+                    const proxDesc = prox.veiculo || prox.marca_modelo || 'Veículo';
+                    const proxPlaca = prox.placa ? `(Placa: ${prox.placa})` : '';
+                    $('#textoVeiculoPendente').text(`Veículo #${idx + 1} carregado! Resta(m) ${window.veiculosPendentesMultiplos.length} veículo(s) deste BOE.`);
+                    $('#subtextoVeiculoPendente').text(`Próximo para cadastro: ${proxDesc} ${proxPlaca}`);
+                    $('#bannerVeiculoPendente').fadeIn();
+                } else {
+                    $('#bannerVeiculoPendente').fadeOut();
+                }
+
+                if (typeof window.mostrarSucesso === 'function') {
+                    window.mostrarSucesso(`Veículo #${idx + 1} carregado no formulário! Clique em "Salvar Veículo" para registrar.`);
+                } else if (typeof mostrarModalSucesso === 'function') {
+                    mostrarModalSucesso(`Veículo #${idx + 1} carregado no formulário! Clique em "Salvar Veículo" para registrar.`);
+                }
+            });
+
+            $('#modalSeletorMultiplosVeiculos').modal('show');
+        }
+
+        // Botão para carregar o próximo veículo pendente
+        $('#btnCarregarProximoVeiculo').off('click').on('click', function () {
+            if (!window.veiculosPendentesMultiplos || window.veiculosPendentesMultiplos.length === 0) {
+                $('#bannerVeiculoPendente').fadeOut();
+                return;
+            }
+
+            const prox = window.veiculosPendentesMultiplos.shift();
+            const boe = window.boeAtualMultiplo || $('#inputBoeVeiculo').val();
+            const ip = $('#inputIpVeiculo').val();
+            const dataVal = $('#inputDataVeiculo').val();
+
+            // Limpa campos específicos do veículo mas preserva o vínculo
+            $('#veiculo_id').val('');
+            currentVeiculoId = null;
+            $('#btnSalvarVeiculo').removeData('registro').prop('disabled', false);
+            $('#btnEditarVeiculo').prop('disabled', true).addClass('btn-warning');
+            $('#btnExcluirVeiculo').prop('disabled', true).addClass('btn-danger');
+
+            aplicarVeiculoNoFormulario(prox, boe, ip, dataVal);
+
+            if (window.veiculosPendentesMultiplos.length > 0) {
+                const seguinte = window.veiculosPendentesMultiplos[0];
+                const segDesc = seguinte.veiculo || seguinte.marca_modelo || 'Veículo';
+                const segPlaca = seguinte.placa ? `(Placa: ${seguinte.placa})` : '';
+                $('#textoVeiculoPendente').text(`Próximo veículo carregado! Ainda resta(m) ${window.veiculosPendentesMultiplos.length} deste BOE.`);
+                $('#subtextoVeiculoPendente').text(`A seguir: ${segDesc} ${segPlaca}`);
+            } else {
+                $('#bannerVeiculoPendente').fadeOut();
+            }
+
+            if (typeof window.mostrarSucesso === 'function') {
+                window.mostrarSucesso('Próximo veículo carregado! Confirme os dados e clique em "Salvar Veículo".');
+            } else if (typeof mostrarModalSucesso === 'function') {
+                mostrarModalSucesso('Próximo veículo carregado! Confirme os dados e clique em "Salvar Veículo".');
+            }
+        });
+
+        $('#btnDescartarPendentes').off('click').on('click', function () {
+            window.veiculosPendentesMultiplos = [];
+            $('#bannerVeiculoPendente').fadeOut();
+        });
+
+        // Eventos para o botão ⚡ Puxar e tecla Enter no BOE
+        $('#btnPuxarBoeVeiculo').off('click').on('click', function () {
+            puxarDadosBoeInteligente();
+        });
+
+        $('#inputBoeVeiculo').on('keypress', function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                puxarDadosBoeInteligente();
+            }
+        });
+
+        // Sincronizar Agora com Apreensão do IP
+        $('#btnForcarSincronizarApreensao').off('click').on('click', function () {
+            const boe = ($('#inputBoeVeiculo').val() || '').trim();
+            const veiculo = ($('#inputVeiculoVeiculo').val() || '').trim();
+            const placa = ($('#inputPlacaVeiculo').val() || '').trim();
+            const chassi = ($('#inputChassiVeiculo').val() || '').trim();
+
+            if (!boe) {
+                if (typeof window.mostrarErro === 'function') window.mostrarErro('Informe o número do BOE antes de sincronizar.');
+                return;
+            }
+            if (!veiculo && !placa) {
+                if (typeof window.mostrarErro === 'function') window.mostrarErro('Preencha ao menos a descrição ou placa do veículo.');
+                return;
+            }
+
+            const $btn = $(this);
+            const orig = $btn.html();
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Gravando...');
+
+            $.ajax({
+                url: rotasVeiculo.sincronizarApreensao || '/veiculo/sincronizar-apreensao',
+                method: 'POST',
+                data: {
+                    boe: boe,
+                    veiculo: veiculo,
+                    placa: placa,
+                    chassi: chassi
+                },
+                success: function (resp) {
+                    $btn.prop('disabled', false).html(orig);
+                    if (resp.success) {
+                        if (typeof window.mostrarSucesso === 'function') {
+                            window.mostrarSucesso(resp.message || 'Apreensão do procedimento atualizada com sucesso!');
+                        } else if (typeof mostrarModalSucesso === 'function') {
+                            mostrarModalSucesso(resp.message || 'Apreensão do procedimento atualizada com sucesso!');
+                        }
+                    } else {
+                        if (typeof window.mostrarAviso === 'function') window.mostrarAviso(resp.message);
+                    }
+                },
+                error: function (xhr) {
+                    $btn.prop('disabled', false).html(orig);
+                    const msg = (xhr.responseJSON && xhr.responseJSON.message) || 'Erro ao sincronizar com o procedimento.';
+                    if (typeof window.mostrarErro === 'function') window.mostrarErro(msg);
+                }
+            });
+        });
+
+        // =========================================================================
+        // 📄 GERAÇÃO RÁPIDA DE PEÇAS E PERÍCIAS CARTORÁRIAS (1 CLIQUE)
+        // =========================================================================
+        function abrirPecaVeiculo(urlBase, tipoPeca) {
+            const boe = ($('#inputBoeVeiculo').val() || '').trim();
+            const veiculo = ($('#inputVeiculoVeiculo').val() || '').trim();
+            const placa = ($('#inputPlacaVeiculo').val() || '').trim();
+            const chassi = ($('#inputChassiVeiculo').val() || '').trim();
+            const pessoa = ($('#inputPessoaVeiculo').val() || '').trim();
+            const ip = ($('#inputIpVeiculo').val() || '').trim();
+            const dataFato = ($('#inputDataVeiculo').val() || '').trim();
+
+            if (!veiculo && !placa) {
+                if (typeof window.mostrarErro === 'function') {
+                    window.mostrarErro('Preencha os dados do veículo (Marca/Modelo ou Placa) antes de gerar o documento.');
+                } else if (typeof mostrarModalErro === 'function') {
+                    mostrarModalErro('Preencha os dados do veículo antes de gerar o documento.');
+                }
+                return;
+            }
+
+            const descPartes = [];
+            if (veiculo) descPartes.push(veiculo);
+            if (placa && placa !== 'SPLACA') descPartes.push('PLACA ' + placa);
+            if (chassi && chassi !== 'SCHASSI') descPartes.push(chassi.includes('SUPRIMIDO') ? chassi : 'CHASSI ' + chassi);
+            const descCompleta = descPartes.join(', ');
+
+            const payload = {
+                boe: boe,
+                ip: ip,
+                data_fato: dataFato,
+                nome: pessoa,
+                pessoa: pessoa,
+                veiculo_descricao: veiculo,
+                veiculo: veiculo,
+                placa: placa,
+                chassi: chassi,
+                apreensao: descCompleta,
+                restituicao: descCompleta,
+                objeto_pericia: descCompleta,
+                tipo_documento: tipoPeca
+            };
+
+            const $btn = $('#btnAcoesDocumentosVeiculo');
+            $btn.prop('disabled', true);
+
+            $.ajax({
+                url: rotasVeiculo.salvarSessao || '/documentos/salvar-sessao',
+                method: 'POST',
+                data: payload,
+                success: function (resp) {
+                    $btn.prop('disabled', false);
+                    if (resp.success && resp.uuid) {
+                        window.open(urlBase + '/' + resp.uuid, '_blank');
+                    } else {
+                        if (typeof window.mostrarErro === 'function') window.mostrarErro('Erro ao inicializar sessão temporária do documento.');
+                    }
+                },
+                error: function () {
+                    $btn.prop('disabled', false);
+                    if (typeof window.mostrarErro === 'function') window.mostrarErro('Erro de conexão ao gerar documento.');
+                }
+            });
+        }
+
+        $('#acaoGerarApreensao').off('click').on('click', function () {
+            abrirPecaVeiculo(rotasVeiculo.urlAutoApreensao || '/auto-apreensao', 'Auto de Apreensão');
+        });
+
+        $('#acaoGerarRestituicao').off('click').on('click', function () {
+            abrirPecaVeiculo(rotasVeiculo.urlTermoRestituicao || '/documentos/termo-restituicao', 'Termo de Restituição');
+        });
+
+        $('#acaoGerarGuarda').off('click').on('click', function () {
+            abrirPecaVeiculo(rotasVeiculo.urlTermoGuarda || '/termo-guarda-veiculo', 'Termo de Fiel Depositário');
+        });
+
+        $('#acaoGerarPericiaVeiculo').off('click').on('click', function () {
+            abrirPecaVeiculo(rotasVeiculo.urlPericiaVeiculo || '/pericia-em-veiculo', 'Perícia no Veículo (IC)');
+        });
+
+        $('#acaoGerarConstatacao').off('click').on('click', function () {
+            abrirPecaVeiculo(rotasVeiculo.urlConstatacao || '/auto-constatacao-veicular', 'Auto de Constatação Veicular');
+        });
+
+        $('#acaoGerarOficioPatio').off('click').on('click', function () {
+            abrirPecaVeiculo(rotasVeiculo.urlOficioPatio || '/oficio-encaminhar-veiculo', 'Ofício de Encaminhamento ao Pátio');
+        });
+
+        // Carregar BOE se vier por parâmetro na URL (?boe=...)
+        const urlParamsVeiculo = new URLSearchParams(window.location.search);
+        const boeUrl = urlParamsVeiculo.get('boe');
+        if (boeUrl) {
+            $('#inputBoeVeiculo').val(boeUrl);
+            setTimeout(() => {
+                puxarDadosBoeInteligente(boeUrl);
+            }, 500);
         }
 
         console.log('✅ VeiculoApp inicializada com sucesso!');

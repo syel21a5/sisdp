@@ -561,6 +561,10 @@
     <script src="{{ asset('js/script_intimacao.js') }}?v={{ time() }}_fixModalExclusao"></script>
     <script src="{{ asset('js/menu_lateral.js') }}?v={{ time() }}"></script>
 
+    <!-- Offcanvas do Assistente IA Sisdepol -->
+    @include('components.copilot_offcanvas')
+    <script src="{{ asset('js/copilot.js') }}?v={{ time() }}"></script>
+
 </body>
 </html>
 

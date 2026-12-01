@@ -27,11 +27,18 @@ class StatusLogService
     ];
 
     /**
-     * Normaliza o status para comparação (remove acentos de "à" -> "a").
+     * Normaliza o status para comparação (remove acentos e converte para minúsculas).
      */
-    private static function normalizarStatus(string $status): string
+    public static function normalizarStatus(string $status): string
     {
-        return str_replace('à', 'a', $status);
+        $s = mb_strtolower(trim($status));
+        $s = str_replace(['à', 'á', 'â', 'ã'], 'a', $s);
+        $s = str_replace(['é', 'ê'], 'e', $s);
+        $s = str_replace(['í'], 'i', $s);
+        $s = str_replace(['ó', 'ô', 'õ'], 'o', $s);
+        $s = str_replace(['ú'], 'u', $s);
+        $s = str_replace(['ç'], 'c', $s);
+        return $s;
     }
 
     /**
@@ -126,7 +133,13 @@ class StatusLogService
      */
     public static function isStatusRastreado(string $status): bool
     {
-        return in_array($status, self::STATUS_RASTREADOS);
+        $sNorm = self::normalizarStatus($status);
+        foreach (self::STATUS_RASTREADOS as $st) {
+            if (self::normalizarStatus($st) === $sNorm) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -147,25 +160,55 @@ class StatusLogService
     }
 
     /**
+     * Retorna o caminho do arquivo de log, compatível com Laravel 10 e Laravel 11 (storage/app/private).
+     */
+    public static function getFilePath(): string
+    {
+        $privatePath = storage_path('app/private/' . self::LOG_FILE);
+        if (file_exists($privatePath)) {
+            return $privatePath;
+        }
+
+        $appPath = storage_path('app/' . self::LOG_FILE);
+        if (file_exists($appPath)) {
+            return $appPath;
+        }
+
+        return is_dir(storage_path('app/private')) ? $privatePath : $appPath;
+    }
+
+    /**
      * Carrega os logs do arquivo JSON.
      */
-    private static function carregarLogs(): array
+    public static function carregarLogs(): array
     {
-        if (!Storage::exists(self::LOG_FILE)) {
+        $filePath = self::getFilePath();
+        if (!file_exists($filePath)) {
             return [];
         }
 
-        $conteudo = Storage::get(self::LOG_FILE);
+        $conteudo = file_get_contents($filePath);
         $dados = json_decode($conteudo, true);
 
         return is_array($dados) ? $dados : [];
     }
 
     /**
-     * Salva os logs no arquivo JSON.
+     * Salva os logs no arquivo JSON e sincroniza nas pastas do storage.
      */
     private static function salvarLogs(array $logs): void
     {
-        Storage::put(self::LOG_FILE, json_encode($logs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        $filePath = self::getFilePath();
+        $json = json_encode($logs, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        file_put_contents($filePath, $json);
+
+        // Garante sincronização mútua entre storage/app e storage/app/private
+        $outro = (str_contains($filePath, 'private'))
+            ? storage_path('app/' . self::LOG_FILE)
+            : storage_path('app/private/' . self::LOG_FILE);
+
+        if (is_dir(dirname($outro))) {
+            @file_put_contents($outro, $json);
+        }
     }
 }

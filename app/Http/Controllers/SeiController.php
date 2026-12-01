@@ -60,11 +60,13 @@ class SeiController extends Controller
             'status' => 'nullable|string|max:50',
             'limit' => 'nullable|integer|min:1|max:1000',
             'tipo' => 'nullable|string|in:veiculo,celular',
+            'apenas_pendentes' => 'nullable|string',
         ]);
 
-        $limit = (int) ($request->limit ?? 200);
+        $limit = (int) ($request->limit ?? 400);
         $status = $request->status;
         $tipo = $request->tipo ?? 'veiculo';
+        $apenasPendentes = $request->input('apenas_pendentes', '1') == '1';
 
         if ($tipo === 'celular') {
             $query = DB::table('cadcelular')
@@ -75,6 +77,8 @@ class SeiController extends Controller
 
             if ($status) {
                 $query->where('cadcelular.status', $status);
+            } elseif ($apenasPendentes) {
+                $query->whereNotIn(DB::raw('UPPER(cadcelular.status)'), ['PERICIADO', 'DEVOLVIDO', 'RESTITUIDO', 'ARQUIVADO']);
             }
 
             $items = $query->limit($limit)->get([
@@ -95,6 +99,8 @@ class SeiController extends Controller
 
             if ($status) {
                 $query->where('cadveiculo.status', $status);
+            } elseif ($apenasPendentes) {
+                $query->whereNotIn(DB::raw('UPPER(cadveiculo.status)'), ['PERICIADO', 'DEVOLVIDO', 'RESTITUIDO', 'ARQUIVADO']);
             }
 
             $items = $query->limit($limit)->get([
@@ -112,6 +118,52 @@ class SeiController extends Controller
         return \response()->json([
             'success' => true,
             'data' => $items,
+            'total' => count($items),
+            'filtro' => $apenasPendentes ? 'pendentes' : 'todos'
+        ]);
+    }
+
+    public function atualizarStatus(Request $request)
+    {
+        $request->validate([
+            'seis' => 'required|array',
+            'seis.*' => 'required|string',
+            'status' => 'nullable|string|max:50',
+            'tipo' => 'nullable|string|in:veiculo,celular',
+        ]);
+
+        $seis = array_values(array_filter(array_map('trim', $request->seis)));
+        $novoStatus = strtoupper(trim($request->status ?? 'PERICIADO'));
+        $tipo = $request->tipo ?? 'veiculo';
+
+        if (empty($seis)) {
+            return \response()->json([
+                'success' => false,
+                'message' => 'Nenhum processo SEI informado.',
+            ], 422);
+        }
+
+        if ($tipo === 'celular') {
+            $afetados = DB::table('cadcelular')
+                ->whereIn('processo', $seis)
+                ->update([
+                    'status' => $novoStatus,
+                    'updated_at' => now(),
+                ]);
+        } else {
+            $afetados = DB::table('cadveiculo')
+                ->whereIn('sei', $seis)
+                ->update([
+                    'status' => $novoStatus,
+                    'updated_at' => now(),
+                ]);
+        }
+
+        return \response()->json([
+            'success' => true,
+            'message' => "{$afetados} registro(s) atualizado(s) com sucesso para o status '{$novoStatus}'.",
+            'afetados' => $afetados,
+            'novo_status' => $novoStatus,
         ]);
     }
 
