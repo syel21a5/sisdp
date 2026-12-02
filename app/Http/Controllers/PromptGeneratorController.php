@@ -71,14 +71,30 @@ class PromptGeneratorController extends Controller
 
             $fontesTexto = [];
 
+            $historicoReconstruido = false;
+
             if ($incluirBoe) {
                 $textoRaw = $this->buscarTextoBoeCache($boe);
-                // Fallback: cache sem texto bruto (gerado por caminho legado) -> usa o texto importado na tela.
+
+                // Fallback 1: texto importado na tela nesta sessao (PDF colado/enviado agora).
                 if (!$textoRaw) {
                     $textoRaw = trim((string) $request->input('texto_boe_raw', ''));
                 }
+
+                // Fallback 2: reconstruir dos dados estruturados. Cerca de 55% dos caches
+                // em storage/app/boe_cache nao tem texto_raw (gravados por caminhos que so
+                // persistem os campos extraidos). Sem isso o BOE marcado na tela vira
+                // "nenhuma fonte selecionada", porque o toggle aponta para um texto inexistente.
+                if (!$textoRaw) {
+                    $textoRaw = $this->reconstruirHistoricoBoe($boe, $cadprincipal);
+                    $historicoReconstruido = !empty($textoRaw);
+                }
+
                 if ($textoRaw) {
-                    $fontesTexto[] = "--- HISTÓRICO ORIGINAL DO BOE ({$boe}) ---\n" . $this->limparTextoOitiva($textoRaw);
+                    $rotulo = $historicoReconstruido
+                        ? "--- HISTÓRICO DO BOE ({$boe}) RECONSTRUÍDO A PARTIR DOS DADOS EXTRAÍDOS (o texto integral não está armazenado no sistema; use como referência factual e NÃO mencione este aviso na peça) ---"
+                        : "--- HISTÓRICO ORIGINAL DO BOE ({$boe}) ---";
+                    $fontesTexto[] = $rotulo . "\n" . $this->limparTextoOitiva($textoRaw);
                 }
             }
 
@@ -294,6 +310,7 @@ class PromptGeneratorController extends Controller
                 'is_transito' => $isTransito,
                 'is_pm' => $isPM,
                 'tem_historico' => !empty($textoHistoricoCruzado),
+                'historico_reconstruido' => $historicoReconstruido,
                 'oitivas_disponiveis' => $oitivasSalvasDisponiveis,
                 'templates_disponiveis' => $templatesList,
             ]);
@@ -316,8 +333,9 @@ class PromptGeneratorController extends Controller
      * "sem filtro" (= todas as oitivas) justamente quando o policial pediu "nenhuma".
      *
      * Retorno:
-     *  - array  -> escolha explicita (vazio = cruzar nenhuma oitiva)
-     *  - null   -> campo ausente (requisicao legada) => incluir todas, por compatibilidade
+     *  - array  -> escolha explicita ("[]" = cruzar nenhuma, "[...]" = somente as marcadas)
+     *  - null   -> campo ausente OU string vazia (modal abrindo, checkboxes nao renderizados)
+     *              => incluir todas, que e exatamente o estado exibido na tela
      *
      * @return array<int, string>|null
      */
@@ -326,12 +344,16 @@ class PromptGeneratorController extends Controller
         $param = $request->input('oitivas_ids', null);
 
         if (is_string($param)) {
+            if (trim($param) === '') {
+                // String vazia = modal abrindo, checkboxes ainda nao renderizados.
+                // Tratar como "sem filtro" (todas), que e o que a tela exibe: as oitivas
+                // aparecem todas marcadas na primeira carga.
+                return null;
+            }
+
             $decoded = json_decode($param, true);
             if (is_array($decoded)) {
                 $param = $decoded;
-            } elseif (trim($param) === '') {
-                // Formato antigo (campo vazio) => nenhuma oitiva selecionada.
-                $param = [];
             } else {
                 // CSV por compatibilidade com integracoes antigas.
                 $param = array_map('trim', explode(',', $param));
@@ -343,6 +365,130 @@ class PromptGeneratorController extends Controller
         }
 
         return array_values(array_map('strval', $param));
+    }
+
+    /**
+     * Reconstrói um histórico factual do BOE quando o texto integral não existe no sistema.
+     *
+     * 656 dos 1174 caches em storage/app/boe_cache foram gravados sem a chave texto_raw
+     * (caminhos que só persistem os campos estruturados: BoeExtractorService,
+     * BoeVincularController, IntimacaoController). O toggle "Incluir Histórico Bruto"
+     * apontava para esse texto inexistente e o prompt saía com "nenhuma fonte selecionada"
+     * mesmo com o BOE marcado. Aqui montamos o resumo factual a partir do que existe:
+     * cache estruturado + colunas textuais de cadprincipal.
+     */
+    private function reconstruirHistoricoBoe(string $boe, $cadprincipal = null): ?string
+    {
+        $boeLimpo = preg_replace('/[^A-Za-z0-9]/', '', $boe);
+        $cacheDir = storage_path('app/boe_cache');
+
+        $dados = null;
+        foreach (['boe_pcpe_', 'boe_pm_', 'boe_'] as $prefixo) {
+            foreach (['apfd', 'ia'] as $sufixo) {
+                $arquivo = $cacheDir . "/{$prefixo}{$boeLimpo}_{$sufixo}.json";
+                if (file_exists($arquivo)) {
+                    $tmp = json_decode(file_get_contents($arquivo), true);
+                    if (is_array($tmp)) {
+                        $dados = $tmp;
+                        break 2;
+                    }
+                }
+            }
+        }
+
+        $linhas = [];
+
+        if ($dados) {
+            $campo = function ($k) use ($dados) {
+                return (isset($dados[$k]) && is_scalar($dados[$k])) ? trim((string) $dados[$k]) : '';
+            };
+
+            if ($n = $campo('natureza'))   $linhas[] = "Natureza: {$n}";
+            if ($campo('ip'))              $linhas[] = 'IP: ' . $campo('ip');
+            if ($campo('boe_pm'))          $linhas[] = 'BO PM: ' . $campo('boe_pm');
+
+            $dataFato = $campo('data_fato');
+            $horaFato = $campo('hora_fato');
+            if ($dataFato || $horaFato)    $linhas[] = 'Data/hora do fato: ' . trim("{$dataFato} {$horaFato}");
+            if ($end = $campo('end_fato')) $linhas[] = "Local do fato: {$end}";
+
+            $detalhes = (isset($dados['envolvidos_detalhes']) && is_array($dados['envolvidos_detalhes']))
+                ? $dados['envolvidos_detalhes'] : [];
+
+            $qualificacao = ['cpf' => 'CPF', 'rg' => 'RG', 'nascimento' => 'Nasc.', 'mae' => 'Mãe',
+                             'pai' => 'Pai', 'profissao' => 'Profissão', 'telefone' => 'Telefone',
+                             'endereco' => 'Endereço'];
+
+            foreach (['condutor' => 'CONDUTOR', 'autores' => 'AUTOR', 'vitimas' => 'VÍTIMA',
+                      'testemunhas' => 'TESTEMUNHA', 'outros' => 'OUTRO'] as $grupo => $rotulo) {
+                if (empty($dados[$grupo]) || !is_array($dados[$grupo])) continue;
+
+                foreach ($dados[$grupo] as $p) {
+                    $nome = is_array($p) ? ($p['nome'] ?? '') : (string) $p;
+                    $nome = trim((string) $nome);
+                    if ($nome === '' || strtoupper($nome) === 'NAO SE APLICA') continue;
+
+                    $fonte = (isset($detalhes[$nome]) && is_array($detalhes[$nome])) ? $detalhes[$nome]
+                           : (is_array($p) ? $p : []);
+
+                    $q = [];
+                    foreach ($qualificacao as $k => $lab) {
+                        if (!empty($fonte[$k])) $q[] = "{$lab}: {$fonte[$k]}";
+                    }
+
+                    $linhas[] = "{$rotulo}: {$nome}" . ($q ? ' — ' . implode('; ', $q) : '');
+                }
+            }
+
+            if (!empty($dados['veiculos']) && is_array($dados['veiculos'])) {
+                foreach ($dados['veiculos'] as $v) {
+                    if (!is_array($v)) continue;
+                    $partes = [];
+                    foreach (['marca_modelo' => 'Marca/Modelo', 'placa' => 'Placa', 'chassi' => 'Chassi',
+                              'cor' => 'Cor', 'proprietario' => 'Proprietário'] as $k => $lab) {
+                        if (!empty($v[$k])) $partes[] = "{$lab}: {$v[$k]}";
+                    }
+                    if ($partes) $linhas[] = 'Veículo: ' . implode(', ', $partes);
+                }
+            }
+
+            if (!empty($dados['celulares']) && is_array($dados['celulares'])) {
+                foreach ($dados['celulares'] as $c) {
+                    if (!is_array($c)) continue;
+                    $partes = [];
+                    foreach (['marca_modelo' => 'Aparelho', 'imei1' => 'IMEI1', 'imei2' => 'IMEI2',
+                              'proprietario' => 'Proprietário'] as $k => $lab) {
+                        if (!empty($c[$k])) $partes[] = "{$lab}: {$c[$k]}";
+                    }
+                    if ($partes) $linhas[] = 'Celular: ' . implode(', ', $partes);
+                }
+            }
+
+            if (!empty($dados['objetos_apreendidos'])) {
+                $obj = is_array($dados['objetos_apreendidos'])
+                    ? implode('; ', $dados['objetos_apreendidos'])
+                    : trim((string) $dados['objetos_apreendidos']);
+                if ($obj !== '') $linhas[] = "Objetos apreendidos: {$obj}";
+            }
+        }
+
+        if ($cadprincipal) {
+            foreach ([
+                'incidencia_penal' => 'Tipificação penal',
+                'Apreensao'        => 'Apreensão registrada',
+                'meios_empregados' => 'Meios empregados',
+                'motivacao'        => 'Motivação registrada',
+            ] as $col => $lab) {
+                $val = isset($cadprincipal->$col) ? trim((string) $cadprincipal->$col) : '';
+                if ($val !== '') $linhas[] = "{$lab}: {$val}";
+            }
+        }
+
+        if (empty($linhas)) {
+            return null;
+        }
+
+        return "RESUMO FACTUAL DO PROCEDIMENTO (reconstruído dos dados extraídos do BOE):\n- " . implode("\n- ", $linhas);
     }
 
     /**
