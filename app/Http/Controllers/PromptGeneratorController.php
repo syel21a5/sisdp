@@ -65,8 +65,7 @@ class PromptGeneratorController extends Controller
             // 3. Montar Fontes de Informação Cruzadas (BOE + Oitivas Realizadas)
             $incluirBoe = $request->input('incluir_boe', true);
             $oitivasIdsSelecionadas = $this->resolverFiltroOitivas($request);
-            // null  = requisicao sem o campo -> inclui todas (compatibilidade);
-            // array = escolha explicita do policial -> inclui SOMENTE as marcadas (vazio = nenhuma).
+            // Sempre array: inclui SOMENTE as oitivas marcadas (vazio/ausente = nenhuma).
             $filtroOitivasAtivo = is_array($oitivasIdsSelecionadas);
 
             $fontesTexto = [];
@@ -345,10 +344,9 @@ class PromptGeneratorController extends Controller
 
         if (is_string($param)) {
             if (trim($param) === '') {
-                // String vazia = modal abrindo, checkboxes ainda nao renderizados.
-                // Tratar como "sem filtro" (todas), que e o que a tela exibe: as oitivas
-                // aparecem todas marcadas na primeira carga.
-                return null;
+                // Regra do negocio: a IA so cruza o que o policial MARCOU.
+                // Vazio/ausente nunca significa "todas" -> nenhuma oitiva.
+                return [];
             }
 
             $decoded = json_decode($param, true);
@@ -361,7 +359,8 @@ class PromptGeneratorController extends Controller
         }
 
         if (!is_array($param)) {
-            return null;
+            // Campo ausente: nao cruzar oitiva nenhuma (antes incluia todas = vazamento).
+            return [];
         }
 
         return array_values(array_map('strval', $param));

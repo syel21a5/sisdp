@@ -6201,6 +6201,11 @@ $(document).ready(function () {
         $('#avisoHistoricoFaltando').hide();
         $('#btnCopiarPrompt').prop('disabled', true);
 
+        // Reinicia as fontes a cada abertura: BOE ligado e NENHUMA oitiva marcada.
+        // Sem isso, checkboxes de um envolvido/BOE anterior ficavam no modal e eram reaproveitados.
+        $('#chkPromptIncluirBoe').prop('checked', true);
+        $('#containerOitivasDisponiveis').html('<small class="text-muted italic"><i class="bi bi-info-circle"></i> Carregando oitivas realizadas...</small>');
+
         // Armazena dados atuais pra requisições de change/regeneration
         $('#modalPromptGenerator').data('current-boe', numeroBo)
                                  .data('current-nome', nome)
@@ -6244,7 +6249,9 @@ $(document).ready(function () {
     }
 
     // Função para chamar o endpoint
+    let promptRequestSeq = 0;
     function gerarPromptApi(boe, nome, papel, tipoPrompt) {
+        const meuSeq = ++promptRequestSeq; // descarta respostas antigas que cheguem fora de ordem
         const incluirBoe = $('#chkPromptIncluirBoe').is(':checked');
 
         // Lista EXPLICITA de oitivas marcadas. Vai como JSON string porque o jQuery descarta
@@ -6301,12 +6308,15 @@ $(document).ready(function () {
                 papel: papel,
                 tipo_prompt: tipoPrompt,
                 incluir_boe: incluirBoe ? 1 : 0,
-                oitivas_ids: checkboxesRenderizados ? JSON.stringify(oitivasSelecionadas) : '',
+                // SEMPRE explicito: a IA so cruza o que esta marcado. Na abertura do modal
+                // (checkboxes ainda nao renderizados) vai "[]" = somente o BOE.
+                oitivas_ids: JSON.stringify(oitivasSelecionadas),
                 texto_boe_raw: (window.OcorrenciasApp && window.OcorrenciasApp.textoBoeImportado)
                     ? window.OcorrenciasApp.textoBoeImportado : '',
                 oitivas_locais: JSON.stringify(oitivasLocais)
             },
             success: function(resp) {
+                if (meuSeq !== promptRequestSeq) return; // resposta obsoleta
                 if(resp.success) {
                     $('#textareaPromptGerado').val(resp.prompt);
                     $('#btnCopiarPrompt').prop('disabled', false).html('<i class="bi bi-clipboard"></i> Copiar Prompt').removeClass('btn-success').addClass('btn-primary');
@@ -6330,12 +6340,16 @@ $(document).ready(function () {
                         } else {
                             resp.oitivas_disponiveis.forEach(o => {
                                 const chave = o.chave;
-                                const jáEstavaMarcado = !$('#containerOitivasDisponiveis').find('.chk-oitiva-fonte').length || $(`#chk_oitiva_${chave}`).is(':checked');
-                                const checkedAttr = (jáEstavaMarcado !== false) ? 'checked' : '';
+                                // Padrao DESMARCADO: so permanece marcada a oitiva que o policial marcou.
+                                const jaEstavaMarcado = $('#containerOitivasDisponiveis .chk-oitiva-fonte')
+                                    .filter(function() { return this.value === String(chave); })
+                                    .is(':checked');
+                                const checkedAttr = jaEstavaMarcado ? 'checked' : '';
+                                const idChk = 'chk_oitiva_' + String(chave).replace(/[^A-Za-z0-9_-]/g, '_');
                                 htmlOitivas += `
                                     <div class="form-check form-check-inline mb-1 me-3">
-                                        <input class="form-check-input chk-oitiva-fonte" type="checkbox" id="chk_oitiva_${chave}" value="${chave}" ${checkedAttr}>
-                                        <label class="form-check-label small fw-semibold" for="chk_oitiva_${chave}">
+                                        <input class="form-check-input chk-oitiva-fonte" type="checkbox" id="${idChk}" value="${chave}" ${checkedAttr}>
+                                        <label class="form-check-label small fw-semibold" for="${idChk}">
                                             🟢 <strong>${o.nome}</strong> (${o.papel})
                                         </label>
                                     </div>
@@ -6357,6 +6371,7 @@ $(document).ready(function () {
                 }
             },
             error: function(xhr) {
+                if (meuSeq !== promptRequestSeq) return; // resposta obsoleta
                 let msg = 'Erro desconhecido';
                 if(xhr.responseJSON && xhr.responseJSON.message) msg = xhr.responseJSON.message;
                 $('#textareaPromptGerado').val("ERRO AO GERAR: " + msg);
