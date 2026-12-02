@@ -28,7 +28,7 @@ class PromptGeneratorController extends Controller
             'papel' => 'required|string|in:CONDUTOR,VITIMA,AUTOR,TESTEMUNHA,OUTRO',
             'tipo_prompt' => 'nullable|string',
             'incluir_boe' => 'nullable|boolean',
-            'oitivas_ids' => 'nullable|array',
+            'oitivas_ids' => 'nullable',
             'texto_boe_raw' => 'nullable|string',
         ]);
         // Verifica permissão (se existir a regra)
@@ -64,9 +64,9 @@ class PromptGeneratorController extends Controller
 
             // 3. Montar Fontes de Informação Cruzadas (BOE + Oitivas Realizadas)
             $incluirBoe = $request->input('incluir_boe', true);
-            // null = o frontend ainda nao renderizou os checkboxes -> incluir TODAS as oitivas.
-            // array = filtro explicito do usuario -> incluir somente as marcadas.
-            $oitivasIdsSelecionadas = $request->input('oitivas_ids', null);
+            $oitivasIdsSelecionadas = $this->resolverFiltroOitivas($request);
+            // null  = requisicao sem o campo -> inclui todas (compatibilidade);
+            // array = escolha explicita do policial -> inclui SOMENTE as marcadas (vazio = nenhuma).
             $filtroOitivasAtivo = is_array($oitivasIdsSelecionadas);
 
             $fontesTexto = [];
@@ -130,7 +130,10 @@ class PromptGeneratorController extends Controller
                 $files = glob($dirOitivas . '/*.json');
                 foreach ($files as $file) {
                     $jsonContent = json_decode(file_get_contents($file), true);
-                    if ($jsonContent && !empty($jsonContent['interrogatorio'])) {
+                    // O arquivo grava a chave 'conteudo' (salvarOitivaArquivo); 'interrogatorio'
+                    // e o nome da coluna no banco. Ler so uma das duas devolve vazio sem erro.
+                    $textoArquivo = $jsonContent['conteudo'] ?? $jsonContent['interrogatorio'] ?? '';
+                    if ($jsonContent && trim((string) $textoArquivo) !== '') {
                         $filename = basename($file, '.json'); // ex: 1234_AUTOR
                         $parts = explode('_', $filename);
                         $pId = $parts[0] ?? 0;
@@ -154,7 +157,7 @@ class PromptGeneratorController extends Controller
                             ];
 
                             if (!$filtroOitivasAtivo || in_array($chaveOitiva, $oitivasIdsSelecionadas)) {
-                                $textoLimpoOitiva = $this->limparTextoOitiva($jsonContent['interrogatorio']);
+                                $textoLimpoOitiva = $this->limparTextoOitiva($textoArquivo);
                                 if (trim($textoLimpoOitiva)) {
                                     $fontesTexto[] = "--- OITIVA REALIZADA DE {$nomePessoaOitada} ({$pPapel}) ---\n" . trim($textoLimpoOitiva);
                                 }
@@ -302,6 +305,44 @@ class PromptGeneratorController extends Controller
                 'message' => 'Erro ao gerar prompt: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    /**
+     * Resolve a lista de oitivas marcadas na tela do Gerador de Prompt.
+     *
+     * O campo chega como JSON string ("[]" quando o policial desmarca todas, '["12_AUTOR"]'
+     * quando marca alguma) porque o jQuery DESCARTA arrays vazios ao serializar o $.ajax:
+     * enviar array nativo faz o parametro sumir da requisicao e o backend passa a entender
+     * "sem filtro" (= todas as oitivas) justamente quando o policial pediu "nenhuma".
+     *
+     * Retorno:
+     *  - array  -> escolha explicita (vazio = cruzar nenhuma oitiva)
+     *  - null   -> campo ausente (requisicao legada) => incluir todas, por compatibilidade
+     *
+     * @return array<int, string>|null
+     */
+    private function resolverFiltroOitivas(Request $request): ?array
+    {
+        $param = $request->input('oitivas_ids', null);
+
+        if (is_string($param)) {
+            $decoded = json_decode($param, true);
+            if (is_array($decoded)) {
+                $param = $decoded;
+            } elseif (trim($param) === '') {
+                // Formato antigo (campo vazio) => nenhuma oitiva selecionada.
+                $param = [];
+            } else {
+                // CSV por compatibilidade com integracoes antigas.
+                $param = array_map('trim', explode(',', $param));
+            }
+        }
+
+        if (!is_array($param)) {
+            return null;
+        }
+
+        return array_values(array_map('strval', $param));
     }
 
     /**

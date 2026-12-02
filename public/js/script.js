@@ -6247,9 +6247,10 @@ $(document).ready(function () {
     function gerarPromptApi(boe, nome, papel, tipoPrompt) {
         const incluirBoe = $('#chkPromptIncluirBoe').is(':checked');
 
-        // So monta filtro explicito de oitivas se os checkboxes ja foram renderizados.
-        // Na 1a chamada (modal abrindo) o container ainda nao tem checkboxes: enviar array
-        // vazio fazia o backend concluir que nenhuma oitiva estava marcada -> aviso indevido.
+        // Lista EXPLICITA de oitivas marcadas. Vai como JSON string porque o jQuery descarta
+        // array vazio na serializacao do $.ajax: "desmarquei todas" chegaria como campo ausente
+        // e o backend nao conseguiria distinguir de "ainda nao renderizou os checkboxes".
+        // Campo ausente = todas (compatibilidade); "[]" = nenhuma marcada.
         const checkboxesRenderizados = $('#containerOitivasDisponiveis').find('.chk-oitiva-fonte').length > 0;
         const oitivasSelecionadas = [];
         if (checkboxesRenderizados) {
@@ -6300,7 +6301,7 @@ $(document).ready(function () {
                 papel: papel,
                 tipo_prompt: tipoPrompt,
                 incluir_boe: incluirBoe ? 1 : 0,
-                oitivas_ids: oitivasSelecionadas,
+                oitivas_ids: checkboxesRenderizados ? JSON.stringify(oitivasSelecionadas) : '',
                 texto_boe_raw: (window.OcorrenciasApp && window.OcorrenciasApp.textoBoeImportado)
                     ? window.OcorrenciasApp.textoBoeImportado : '',
                 oitivas_locais: JSON.stringify(oitivasLocais)
