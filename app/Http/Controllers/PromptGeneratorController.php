@@ -212,8 +212,14 @@ class PromptGeneratorController extends Controller
 
             $textoHistoricoCruzado = implode("\n\n", $fontesTexto);
 
-            // 4. Buscar lista de envolvidos
+            // 4. Buscar lista de envolvidos (chips vinculados ao procedimento)
+            //    Fonte OPCIONAL: so entra no prompt se o policial marcar "Incluir lista de envolvidos".
+            //    Padrao = incluir (comportamento anterior preservado).
             $listaEnvolvidos = $this->montarListaEnvolvidos($boe);
+            $incluirEnvolvidos = filter_var($request->input('incluir_envolvidos', true), FILTER_VALIDATE_BOOLEAN);
+            $blocoEnvolvidos = $incluirEnvolvidos && trim($listaEnvolvidos) !== ''
+                ? "Envolvidos na Ocorrência:\n" . $listaEnvolvidos
+                : '';
 
             // 5. Detectar se é crime de trânsito
             $isTransito = $this->detectarTransito($cadprincipal);
@@ -258,7 +264,9 @@ class PromptGeneratorController extends Controller
                 '{{ESCRIVAO}}' => $cadprincipal->escrivao ?? '',
                 '{{POLICIAL_1}}' => $cadprincipal->policial_1 ?? '',
                 '{{POLICIAL_2}}' => $cadprincipal->policial_2 ?? '',
+                '{{BLOCO_ENVOLVIDOS}}' => $blocoEnvolvidos,
                 '{{LISTA_ENVOLVIDOS}}' => $listaEnvolvidos,
+                '{{PAPEL}}' => $papel,
                 '{{HISTORICO_BOE}}' => $textoHistoricoCruzado ?: '[NENHUMA FONTE DE DADOS DISPONÍVEL OU SELECIONADA]',
             ];
 
@@ -551,7 +559,12 @@ class PromptGeneratorController extends Controller
         foreach ($vinculos as $v) {
             $pessoa = $pessoas->get($v->pessoa_id);
             $nome = $pessoa ? ($pessoa->Nome ?? 'Desconhecido') : 'Desconhecido';
-            $linhas[] = "- {$nome} ({$v->tipo_vinculo})";
+
+            // Placeholders de cadastro ("NAO SE APLICA", vazio, etc.) nao sao pessoa:
+            // nao entram na lista do prompt.
+            if (!preg_match('/^(NÃO|NAO)\s+SE\s+APLICA|^SEM\s+IDENTIFICA|^N[ÃA]O\s+INFORMAD/iu', trim($nome))) {
+                $linhas[] = "- {$nome} ({$v->tipo_vinculo})";
+            }
         }
 
         return implode("\n", $linhas);

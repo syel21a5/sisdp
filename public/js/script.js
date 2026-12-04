@@ -6204,6 +6204,7 @@ $(document).ready(function () {
         // Reinicia as fontes a cada abertura: BOE ligado e NENHUMA oitiva marcada.
         // Sem isso, checkboxes de um envolvido/BOE anterior ficavam no modal e eram reaproveitados.
         $('#chkPromptIncluirBoe').prop('checked', true);
+        $('#chkPromptIncluirEnvolvidos').prop('checked', true);
         $('#containerOitivasDisponiveis').html('<small class="text-muted italic"><i class="bi bi-info-circle"></i> Carregando oitivas realizadas...</small>');
 
         // Armazena dados atuais pra requisições de change/regeneration
@@ -6218,7 +6219,7 @@ $(document).ready(function () {
     });
 
     // Quando o usuário alterna fontes de informação ou tipo de prompt
-    $(document).on('change', '#selectTipoPrompt, #chkPromptIncluirBoe, .chk-oitiva-fonte', function() {
+    $(document).on('change', '#selectTipoPrompt, #chkPromptIncluirBoe, #chkPromptIncluirEnvolvidos, .chk-oitiva-fonte', function() {
         dispararRegeracaoPrompt();
     });
 
@@ -6308,6 +6309,8 @@ $(document).ready(function () {
                 papel: papel,
                 tipo_prompt: tipoPrompt,
                 incluir_boe: incluirBoe ? 1 : 0,
+                // Lista de envolvidos vinculados (chips): fonte opcional, ligada por padrao.
+                incluir_envolvidos: $('#chkPromptIncluirEnvolvidos').is(':checked') ? 1 : 0,
                 // SEMPRE explicito: a IA so cruza o que esta marcado. Na abertura do modal
                 // (checkboxes ainda nao renderizados) vai "[]" = somente o BOE.
                 oitivas_ids: JSON.stringify(oitivasSelecionadas),

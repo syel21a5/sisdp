@@ -2722,6 +2722,13 @@
                                         </label>
                                     </div>
 
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="chkPromptIncluirEnvolvidos" checked>
+                                        <label class="form-check-label fw-semibold" for="chkPromptIncluirEnvolvidos">
+                                            👥 Incluir lista de envolvidos vinculados (chips)
+                                        </label>
+                                    </div>
+
                                     <div class="mt-2 pt-2 border-top">
                                         <div class="d-flex align-items-center justify-content-between mb-2">
                                             <span class="fw-bold text-secondary small">🟢 Oitivas Concluídas no Cartório (Selecione quais cruzar):</span>

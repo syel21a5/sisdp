@@ -26,7 +26,9 @@
  *   {{DELEGADO}}          - Nome do delegado
  *   {{ESCRIVAO}}          - Nome do escrivão
  *   {{HISTORICO_BOE}}     - Texto bruto completo do BOE
- *   {{LISTA_ENVOLVIDOS}}  - Lista de todos os envolvidos com papéis
+ *   {{BLOCO_ENVOLVIDOS}}  - Bloco "Envolvidos na Ocorrência" + lista (vazio se a fonte estiver desmarcada)
+ *   {{LISTA_ENVOLVIDOS}}  - Lista crua (legado)
+ *   {{PAPEL}}             - Papel da pessoa no procedimento
  *   {{POLICIAL_1}}        - Nome do policial 1
  *   {{POLICIAL_2}}        - Nome do policial 2
  */
@@ -53,8 +55,7 @@ Dados do Procedimento:
 Dados do Condutor:
 - Nome: {{NOME}}
 
-Envolvidos na Ocorrência:
-{{LISTA_ENVOLVIDOS}}
+{{BLOCO_ENVOLVIDOS}}
 
 1. Redação do Depoimento do Policial Responsável pela Apresentação da Ocorrência:
 Redija o depoimento do apresentador da ocorrência, iniciando com a palavra "QUE", e organize o texto em parágrafos claros e concisos. Use o cabeçalho: ### **TERMO DE DEPOIMENTO DE {{NOME}}**.
@@ -98,8 +99,7 @@ Dados do Procedimento:
 Dados da Testemunha Policial:
 - Nome: {{NOME}}
 
-Envolvidos na Ocorrência:
-{{LISTA_ENVOLVIDOS}}
+{{BLOCO_ENVOLVIDOS}}
 
 2. Redação do Depoimento da Primeira Testemunha:
 Redija o depoimento da testemunha policial, iniciando com a palavra "QUE", e organize o texto de forma similar ao do condutor. Use o cabeçalho: ### **TERMO DE DEPOIMENTO DE {{NOME}}**.
@@ -140,8 +140,7 @@ Dados do Procedimento:
 - Natureza/Incidência: {{INCIDENCIA_PENAL}}
 - Delegacia: {{DELEGACIA}}
 
-Envolvidos na Ocorrência:
-{{LISTA_ENVOLVIDOS}}
+{{BLOCO_ENVOLVIDOS}}
 
 Você é um assistente especializado na elaboração, revisão e formatação de documentos policiais formais utilizados em procedimentos de polícia judiciária.
 Sua tarefa é analisar o BOLETIM DE OCORRÊNCIA fornecido e produzir:
@@ -219,8 +218,7 @@ Dados da Vítima:
 - Naturalidade: {{NATURALIDADE}}
 - Profissão: {{PROFISSAO}}
 
-Envolvidos na Ocorrência:
-{{LISTA_ENVOLVIDOS}}
+{{BLOCO_ENVOLVIDOS}}
 
 Crie um depoimento formal e estruturado para a vítima de uma ocorrência policial, assegurando que o relato siga os padrões jurídicos e seja redigido com clareza e precisão. (mencione TERMO DE DECLARAÇÃO DA VÍTIMA):
 
@@ -265,8 +263,7 @@ Dados da Testemunha:
 - Mãe: {{MAE}}
 - Nascimento: {{NASCIMENTO}}
 
-Envolvidos na Ocorrência:
-{{LISTA_ENVOLVIDOS}}
+{{BLOCO_ENVOLVIDOS}}
 
 Crie um depoimento formal e estruturado para a testemunha de uma ocorrência policial, assegurando que o relato siga os padrões jurídicos e seja redigido com clareza e precisão. (mencione DEPOIMENTO DA TESTEMUNHA):
 
@@ -342,8 +339,7 @@ Dados do Procedimento:
 Dados do Autor/Investigado:
 - Nome: {{NOME}}
 
-Envolvidos na Ocorrência:
-{{LISTA_ENVOLVIDOS}}
+{{BLOCO_ENVOLVIDOS}}
 
 3) PERGUNTAS ESTRATÉGICAS PARA O INTERROGATÓRIO
 Você é um Delegado de Polícia experiente. Analise o Boletim de Ocorrência e elabore entre 10 e 15 perguntas **estratégicas de mérito e técnica investigativa** para o interrogatório de **{{NOME}}**.
@@ -379,8 +375,7 @@ Dados do Procedimento:
 Dados do Condutor:
 - Nome: {{NOME}}
 
-Envolvidos na Ocorrência:
-{{LISTA_ENVOLVIDOS}}
+{{BLOCO_ENVOLVIDOS}}
 
 Você é um assistente especializado na redação de documentos policiais formais.
 Sua tarefa é analisar o BOLETIM DE OCORRÊNCIA fornecido e elaborar UNICAMENTE o:
@@ -441,8 +436,7 @@ Dados do Procedimento:
 Dados da Testemunha:
 - Nome: {{NOME}}
 
-Envolvidos na Ocorrência:
-{{LISTA_ENVOLVIDOS}}
+{{BLOCO_ENVOLVIDOS}}
 
 Você é um assistente especializado na redação de documentos policiais formais.
 Sua tarefa é analisar o BOLETIM DE OCORRÊNCIA fornecido e elaborar UNICAMENTE o:
@@ -532,8 +526,7 @@ Dados do Procedimento:
 - Natureza/Incidência: {{INCIDENCIA_PENAL}}
 - Delegacia: {{DELEGACIA}}
 
-Envolvidos na Ocorrência:
-{{LISTA_ENVOLVIDOS}}
+{{BLOCO_ENVOLVIDOS}}
 
 Você é um assistente especializado na elaboração, revisão e formatação de documentos policiais formais utilizados em procedimentos de polícia judiciária.
 Sua tarefa é analisar o BOLETIM DE OCORRÊNCIA fornecido e produzir:
@@ -610,7 +603,7 @@ Dados do Procedimento:
 
 Qualificação da Pessoa a ser Inquirida:
 - Nome: {{NOME}}
-- Papel no Procedimento: {{LISTA_ENVOLVIDOS}}
+- Papel no Procedimento: {{PAPEL}}
 
 Você é um Assistente Investigativo da Polícia Civil (Especialista em Oitivas e Técnica de Interrogatório).
 Sua tarefa é analisar rigorosamente todo o acervo fático (BOE e/ou depoimentos anteriores colhidos no cartório) e ELABORAR UM ROTEIRO DE PERGUNTAS E QUESTIONAMENTOS ESTRATÉGICOS para serem feitos durante a oitiva de {{NOME}}.
@@ -644,7 +637,7 @@ Dados do Procedimento:
 
 Pessoa Qualificada / Oitada:
 - Nome: {{NOME}}
-- Papel no Procedimento: {{LISTA_ENVOLVIDOS}}
+- Papel no Procedimento: {{PAPEL}}
 
 Você é um Especialista em Inteligência Policial e Direito Processual Penal (Auditor Investigativo).
 Sua missão é realizar uma ANÁLISE CRÍTICA E REVISÃO DE CONSISTÊNCIA do termo/depoimento fornecido abaixo, cruzando-o com os dados do BOE e demais oitivas do procedimento.
