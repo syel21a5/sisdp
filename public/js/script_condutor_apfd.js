@@ -388,6 +388,7 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                     currentCondutorId = response.id || currentCondutorId;
+                    $('#condutor_id').val(currentCondutorId || '');
                     mostrarSucesso(metodo === 'PUT' ? 'Condutor atualizado com sucesso!' : 'Condutor salvo com sucesso!');
 
                     // ✅ SALVAR VÍNCULO APÓS SALVAR/EDITAR CONDUTOR

@@ -502,6 +502,7 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                     currentAutor1Id = response.id || currentAutor1Id;
+                    $('#autor1_id').val(currentAutor1Id || '');
                     mostrarSucesso(metodo === 'PUT' ? 'Autor atualizado com sucesso!' : 'Autor salvo com sucesso!');
 
                     // ✅ SALVAR VÍNCULO APÓS SALVAR/EDITAR AUTOR1

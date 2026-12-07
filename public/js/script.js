@@ -51,6 +51,9 @@ window.OcorrenciasApp = {
                     if (currentBoe && currentBoe === event.data.boe) {
                         console.log('📡 [Broadcast] Oitiva salva em outra aba. Atualizando chips...');
                         this.carregarVinculosDoBoe(currentBoe);
+                        if (window.TarefasAndamento && this.currentId) {
+                            window.TarefasAndamento.carregar(this.currentId);
+                        }
                     }
                 }
             };
@@ -5044,6 +5047,9 @@ window.OcorrenciasApp = {
             if (this.currentId && boeAtual !== valBOEInicial) {
                 console.log('⚠️ [script] BOE PC principal alterado manualmente. Resetando currentId para evitar sobreposição.');
                 this.currentId = null;
+                if (window.TarefasAndamento && typeof window.TarefasAndamento.limpar === 'function') {
+                    window.TarefasAndamento.limpar();
+                }
                 this.atualizarEstadoBotoes();
             }
         });
@@ -5392,6 +5398,11 @@ window.OcorrenciasApp = {
                     // ✅ Carregar todos vínculos para chips (vitimas/autores/testemunhas)
                     this.carregarVinculosDoBoe(boeValue);
 
+                    // ✅ Tarefas e Andamento (% de completude do procedimento)
+                    if (window.TarefasAndamento) {
+                        window.TarefasAndamento.carregar(id);
+                    }
+
                     // ✅ Fallback: se não houver BOE, conciliar nomes com base de dados
                     if (!boeValue) {
                         this.conciliarEnvolvidosBD(['vitimas', 'autores', 'testemunhas', 'condutores']);
@@ -5693,6 +5704,10 @@ window.OcorrenciasApp = {
                         this.carregarVinculosDoBoe(boePos);
                     }
 
+                    if (window.TarefasAndamento && this.currentId) {
+                        window.TarefasAndamento.carregar(this.currentId);
+                    }
+
                     // === ADICIONA O NOVO REGISTRO NA GRID ===
                     const boe = $('#inputBOE').val().trim() || '';
                     const boePm = $('#inputBOEPM').val().trim() || '-';
@@ -5803,6 +5818,9 @@ window.OcorrenciasApp = {
                     this.mostrarSucesso('Registro atualizado com sucesso!');
                     this.carregarGrid();
                     this.atualizarEstadoBotoes(); // ✅ Sincroniza estado
+                    if (window.TarefasAndamento && this.currentId) {
+                        window.TarefasAndamento.carregar(this.currentId);
+                    }
                     $btn.html(originalHtml);
                 } else {
                     this.mostrarErro(response.message);
@@ -6032,6 +6050,10 @@ window.OcorrenciasApp = {
             // Fallback de emergência
             const hoje = new Date().toLocaleDateString('pt-BR');
             $('#inputData').val(hoje);
+        }
+
+        if (window.TarefasAndamento && typeof window.TarefasAndamento.limpar === 'function') {
+            window.TarefasAndamento.limpar();
         }
 
         console.log('✨ Limpeza concluída.');

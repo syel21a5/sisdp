@@ -309,6 +309,7 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                     currentOutroId = response.id || currentOutroId;
+                    $('#outro_id').val(currentOutroId || '');
                     mostrarSucesso(metodo === 'PUT' ? 'Registro atualizado com sucesso!' : 'Registro salvo com sucesso!');
 
                     // ✅ SALVAR VÍNCULO APÓS SALVAR/EDITAR

@@ -62,18 +62,55 @@ class InicioController extends Controller
         $pendencias = $query->orderBy('updated_at', 'asc')
             ->get(['id', 'BOE', 'IP', 'updated_at', 'prioridade', 'status', 'data_fato']);
 
-        $pendencias->transform(function ($item) {
+        // Percentual de completude (Tarefas e Andamento). Fonte unica: o service
+        // que a tela tambem usa, para o sino e o card nunca discordarem.
+        $completude = app(\App\Services\TarefasProcedimentoService::class)
+            ->resumosPorBoe($pendencias->pluck('BOE')->filter()->unique()->values()->all());
+
+        $pendencias->transform(function ($item) use ($completude) {
             $item->dias_parado = (int) Carbon::parse($item->updated_at)->diffInDays(now());
             $item->data_ult_mov = Carbon::parse($item->updated_at)->format('d/m/Y');
             $item->data_fato = isset($item->data_fato) ? Carbon::parse($item->data_fato)->format('d/m/Y') : '-';
+
+            $c = $completude[$item->BOE] ?? null;
+            $item->percentual   = $c['percentual'] ?? null;
+            $item->faixa        = $c['faixa'] ?? 'sem_tarefas';
+            $item->tarefas_total = $c['total'] ?? 0;
+            $item->tarefas_feitas = $c['concluidas'] ?? 0;
+            $item->oitivas_feitas = $c['oitivas_feitas'] ?? 0;
+            $item->oitivas_total  = $c['oitivas_total'] ?? 0;
             return $item;
         });
 
+        // Quase prontos e prontos sobem para o topo: sao o caso que o cartorio esquece,
+        // muito trabalho feito e o procedimento parado.
+        $ordenadas = $pendencias->sortBy([
+            fn($a, $b) => $this->pesoFaixa($b->faixa) <=> $this->pesoFaixa($a->faixa),
+            fn($a, $b) => $b->dias_parado <=> $a->dias_parado,
+        ])->values();
+
+        $quaseProntos = $ordenadas->filter(fn($p) => in_array($p->faixa, ['pronto', 'quase_pronto'], true))->count();
+        $prontos = $ordenadas->filter(fn($p) => $p->faixa === 'pronto')->count();
+
         return response()->json([
-            'success' => true,
-            'data' => $pendencias,
-            'count' => $pendencias->count()
+            'success'             => true,
+            'data'                => $ordenadas,
+            'count'               => $ordenadas->count(),
+            'quase_prontos'       => $quaseProntos,
+            'prontos'             => $prontos,
         ]);
+    }
+
+    /** Peso para ordenar as faixas no topo da lista de pendências. */
+    private function pesoFaixa(string $faixa): int
+    {
+        return match ($faixa) {
+            'pronto'        => 4,
+            'quase_pronto'  => 3,
+            'em_andamento'  => 2,
+            'iniciando'     => 1,
+            default         => 0,
+        };
     }
 
     public function pesquisar(Request $request)

@@ -261,19 +261,47 @@ class BoeVincularController extends Controller
     {
         $request->validate([
             'boe' => 'required|string',
-            'pessoa_id' => 'required|integer',
+            'pessoa_id' => 'nullable|integer',
+            'nome' => 'nullable|string',
             'tipo' => 'required|string|in:CONDUTOR,VITIMA,AUTOR,TESTEMUNHA,OUTRO'
         ]);
 
         try {
-            // Verifica se já existe este vínculo exato para evitar duplicatas
-            $existe = BoePessoaVinculo::where('boe', $request->boe)
-                ->where('pessoa_id', $request->pessoa_id)
-                ->where('tipo_vinculo', $request->tipo)
-                ->exists();
+            $pessoaId = $request->input('pessoa_id') ? (int) $request->input('pessoa_id') : null;
+            $nomeInformado = trim((string) $request->input('nome', ''));
 
-            if ($existe) {
-                return response()->json(['success' => false, 'message' => 'Esta pessoa já está vinculada com este papel.']);
+            if (!$pessoaId && $nomeInformado !== '') {
+                $nomeUpper = mb_strtoupper($nomeInformado, 'UTF-8');
+                if (in_array(self::normalizarNome($nomeUpper), self::NOMES_PLACEHOLDER, true)) {
+                    return response()->json(['success' => false, 'message' => 'Nome-placeholder não pode virar vínculo.'], 422);
+                }
+                $pessoa = self::buscarPessoaPorNomeNormalizado($nomeUpper);
+                $pessoaId = $pessoa ? (int) $pessoa->IdCad : (int) DB::table('cadpessoa')->insertGetId([
+                    'Nome' => $nomeUpper,
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ]);
+            }
+
+            if (!$pessoaId) {
+                return response()->json(['success' => false, 'message' => 'Informe a pessoa para vincular.'], 422);
+            }
+
+            // Verifica se já existe este vínculo exato para evitar duplicatas
+            $vinculoExistente = BoePessoaVinculo::where('boe', $request->boe)
+                ->where('pessoa_id', $pessoaId)
+                ->where('tipo_vinculo', $request->tipo)
+                ->first();
+
+            if ($vinculoExistente) {
+                return response()->json([
+                    'success' => true,
+                    'already_exists' => true,
+                    'message' => 'Esta pessoa já está vinculada com este papel.',
+                    'vinculo_id' => $vinculoExistente->id,
+                    'pessoa_id' => $pessoaId,
+                    'status_aprovacao' => $vinculoExistente->status_aprovacao
+                ]);
             }
 
             // ✅ FIX (17/08/2026): Hierarquia estrita — uma pessoa tem UM papel por BOE.
@@ -281,7 +309,7 @@ class BoeVincularController extends Controller
             // (ex: pessoa estava em OUTRO e agora virou AUTOR → remove o OUTRO).
             // Isso evita a duplicação AUTOR+OUTRO no mesmo procedimento.
             BoePessoaVinculo::where('boe', $request->boe)
-                ->where('pessoa_id', $request->pessoa_id)
+                ->where('pessoa_id', $pessoaId)
                 ->where('tipo_vinculo', '!=', $request->tipo)
                 ->delete();
 
@@ -301,7 +329,7 @@ class BoeVincularController extends Controller
 
             $vinculo = BoePessoaVinculo::create([
                 'boe' => $request->boe,
-                'pessoa_id' => $request->pessoa_id,
+                'pessoa_id' => $pessoaId,
                 'tipo_vinculo' => $request->tipo,
                 'status_aprovacao' => $statusAprovacao,
                 'criado_por' => $user ? $user->id : null
@@ -315,6 +343,7 @@ class BoeVincularController extends Controller
                 'success' => true,
                 'message' => $message,
                 'vinculo_id' => $vinculo->id,
+                'pessoa_id' => $pessoaId,
                 'status_aprovacao' => $statusAprovacao
             ]);
 

@@ -127,14 +127,18 @@ window.salvarVinculoAutomatico = function(tipoEnum, tipoArray, pessoa_id, nome) 
         });
 
         // SALVAMENTO IMEDIATO no banco de dados!
-        if (boeSelecionado && boeSelecionado !== 'N/A' && pessoa_id && parseInt(pessoa_id) < 1000000000000) {
+        const idValido = (pessoa_id && parseInt(pessoa_id, 10) > 0 && parseInt(pessoa_id, 10) < 1000000000000)
+            ? parseInt(pessoa_id, 10)
+            : '';
+        if (boeSelecionado && boeSelecionado !== 'N/A' && (idValido || (nome && window.OcorrenciasApp.isOwner !== false))) {
             console.log('🔄 Salvando vínculo automaticamente do botão + Add...', tipoEnum);
             $.ajax({
                 url: '/boe/vinculos/adicionar',
                 method: 'POST',
                 data: {
                     boe: boeSelecionado,
-                    pessoa_id: pessoa_id,
+                    pessoa_id: idValido,
+                    nome: nome,
                     tipo: tipoEnum,
                     _token: $('meta[name="csrf-token"]').attr('content')
                 },

@@ -315,6 +315,7 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                     currentTestemunha1Id = response.id || currentTestemunha1Id;
+                    $('#testemunha1_id').val(currentTestemunha1Id || '');
                     mostrarSucesso(metodo === 'PUT' ? 'Testemunha atualizada com sucesso!' : 'Testemunha salva com sucesso!');
 
                     // ✅ SALVAR VÍNCULO APÓS SALVAR/EDITAR TESTEMUNHA1

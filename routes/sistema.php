@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GeralController;
 use App\Http\Controllers\InicioController;
+use App\Http\Controllers\TarefasProcedimentoController;
 use App\Http\Controllers\CondutorController;
 use App\Http\Controllers\CondutorAPFDController;
 use App\Http\Controllers\Vitima1Controller;
@@ -85,6 +86,15 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/salvar', [InicioController::class, 'salvar'])->name('inicio.salvar');
         Route::put('/atualizar/{id}', [InicioController::class, 'atualizar'])->name('inicio.atualizar');
         Route::delete('/excluir/{id}', [InicioController::class, 'excluir'])->name('inicio.excluir');
+    });
+
+    // Tarefas e Andamento do procedimento (% de completude do IP/APFD)
+    Route::prefix('tarefas')->group(function () {
+        Route::get('/{cadprincipalId}', [TarefasProcedimentoController::class, 'index'])->name('tarefas.index');
+        Route::post('/{cadprincipalId}', [TarefasProcedimentoController::class, 'store'])->name('tarefas.store');
+        Route::patch('/item/{tarefaId}/concluir', [TarefasProcedimentoController::class, 'concluir'])->name('tarefas.concluir');
+        Route::patch('/item/{tarefaId}/dispensar', [TarefasProcedimentoController::class, 'dispensar'])->name('tarefas.dispensar');
+        Route::delete('/item/{tarefaId}', [TarefasProcedimentoController::class, 'destroy'])->name('tarefas.destroy');
     });
 
     // Rotas para CONDUTOR

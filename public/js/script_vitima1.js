@@ -315,6 +315,7 @@ $(document).ready(function () {
             success: function (response) {
                 if (response.success) {
                     currentVitima1Id = response.id || currentVitima1Id;
+                    $('#vitima1_id').val(currentVitima1Id || '');
                     mostrarSucesso(metodo === 'PUT' ? 'Vítima atualizada com sucesso!' : 'Vítima salva com sucesso!');
 
                     // ✅ SALVAR VÍNCULO APÓS SALVAR/EDITAR VITIMA1

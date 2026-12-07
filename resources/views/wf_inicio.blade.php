@@ -393,6 +393,54 @@
                                 </div>
                                 <!-- Fim da Seção de Envolvidos -->
 
+                                <!-- 4b. CARD: TAREFAS E ANDAMENTO (percentual de completude do IP) -->
+                                <div class="card border-0 shadow-sm mb-3 d-none" id="cardTarefasAndamento">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                        <span class="fw-bold text-dark fs-6">
+                                            <i class="bi bi-list-check text-success me-2"></i>Tarefas e Andamento
+                                            <span class="badge bg-light text-dark border ms-2" id="badgeTarefasContagem" style="font-size:0.72rem;">—</span>
+                                        </span>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="badge bg-secondary" id="badgeTarefasFaixa" style="font-size:0.72rem;">—</span>
+                                            <span class="fw-bold" id="tarefasPercentual" style="font-size:1.05rem; color:#6c757d;">—%</span>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-2">
+                                        <div class="progress mb-3" style="height:14px; border-radius:8px;">
+                                            <div class="progress-bar bg-success" id="barraTarefas" role="progressbar" style="width:0%; transition: width .4s ease;"></div>
+                                        </div>
+
+                                        <div id="listaTarefas" class="mb-2" style="max-height:280px; overflow-y:auto;">
+                                            <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Carregue um procedimento para ver as tarefas.</small>
+                                        </div>
+
+                                        <div class="border-top pt-2 mt-2">
+                                            <div class="input-group input-group-sm mb-1">
+                                                <input type="text" class="form-control" id="inputNovaTarefa" maxlength="200"
+                                                       placeholder="+ Ex: Laudo do IML, perícia do veículo, ofício ao BACEN...">
+                                                <button class="btn btn-success fw-semibold" type="button" id="btnAddTarefa">
+                                                    <i class="bi bi-plus-lg"></i> Adicionar
+                                                </button>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-3 flex-wrap">
+                                                <div class="form-check form-check-inline mb-0">
+                                                    <input class="form-check-input" type="radio" name="tipoNovaTarefa" id="tipoTarefaPendencia" value="pendencia" checked>
+                                                    <label class="form-check-label small" for="tipoTarefaPendencia">Pendência minha</label>
+                                                </div>
+                                                <div class="form-check form-check-inline mb-0">
+                                                    <input class="form-check-input" type="radio" name="tipoNovaTarefa" id="tipoTarefaTerceiro" value="terceiro">
+                                                    <label class="form-check-label small" for="tipoTarefaTerceiro">Aguardando terceiro</label>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-1" id="wrapDataPrevista" style="display:none !important;">
+                                                    <label class="small text-muted mb-0" for="inputDataPrevistaTarefa">previsto p/</label>
+                                                    <input type="date" class="form-control form-control-sm" id="inputDataPrevistaTarefa" style="width:150px;">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Fim do card de Tarefas e Andamento -->
+
                                 <!-- 5. CARD: PESQUISA RÁPIDA DE PROCEDIMENTOS NO SISTEMA -->
                                 <div class="card shadow-sm border-0 mb-3 mt-4 bg-white">
                                     <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
@@ -2466,10 +2514,13 @@
                 <div class="modal-dialog modal-xl">
                     <div class="modal-content">
                         <div class="modal-header bg-warning">
-                            <h5 class="modal-title text-dark" id="modalPendenciasLabel"><i class="bi bi-exclamation-triangle-fill"></i> Alerta de Procedimentos sem Movimentação</h5>
+                            <h5 class="modal-title text-dark" id="modalPendenciasLabel"><i class="bi bi-exclamation-triangle-fill"></i> Alerta de Procedimentos sem Movimentação <span class="fw-normal small">· ordenados por andamento</span></h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
+                            <!-- Banner: quase prontos para concluir (70%+), geralmente esquecidos -->
+                            <div class="alert alert-warning d-none align-items-center" id="bannerQuaseProntos" role="alert"></div>
+
                             <!-- Legenda de Prazos -->
                             <div class="alert alert-light border-warning shadow-sm mb-3" role="alert">
                                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -2506,13 +2557,14 @@
                                 <table class="table table-striped table-hover rounded" id="tabelaPendencias">
                                     <thead class="table-dark">
                                         <tr>
-                                            <th style="width: 14%">Prioridade</th>
-                                            <th class="text-center" style="width: 12%">Data do Fato</th>
-                                            <th class="text-center" style="width: 19%">BOE</th>
-                                            <th class="text-center" style="width: 20%">IP</th>
-                                            <th class="text-center" style="width: 12%">Última Mov.</th>
-                                            <th class="text-center" style="width: 13%">Dias sem Mov.</th>
-                                            <th class="text-center" style="width: 10%">Ação</th>
+                                            <th style="width: 13%">Prioridade</th>
+                                            <th class="text-center" style="width: 10%">Data do Fato</th>
+                                            <th class="text-center" style="width: 17%">BOE</th>
+                                            <th class="text-center" style="width: 18%">IP</th>
+                                            <th class="text-center" style="width: 11%">Última Mov.</th>
+                                            <th class="text-center" style="width: 11%">Dias sem Mov.</th>
+                                            <th class="text-center" style="width: 15%">Andamento</th>
+                                            <th class="text-center" style="width: 9%">Ação</th>
                                         </tr>
                                     </thead>
                                     <tbody id="listaPendencias">
@@ -2958,6 +3010,9 @@
                 atualizar: "{{ url('/inicio/atualizar') }}",
                 excluir: "{{ url('/inicio/excluir') }}"
             },
+            tarefas: {
+                base: "{{ url('/tarefas') }}"
+            },
             condutor: {
                 pesquisar: "{{ route('condutor.apfd.pesquisar') }}",
                 salvar: "{{ route('condutor.apfd.salvar') }}",
@@ -3007,6 +3062,7 @@
     <script src="{{ asset('js/vinculos_boe_simples.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/vinculos_completo.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/script.js') }}?v={{ time() }}_legibilidadeResultados"></script>
+    <script src="{{ asset('js/tarefas_andamento.js') }}?v={{ time() }}_tarefasAndamento"></script>
     <script src="{{ asset('js/menu_lateral.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/config_pessoais.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/script_apfd.js') }}?v={{ time() }}_fix3"></script>
@@ -3169,7 +3225,21 @@
                     
                     if (response.success && response.count > 0) {
                         $('#btnAlertas').show();
+                        // Badge mostra o total; se houver quase-prontos, indica no titulo
                         $('#badgeAlertas').text(response.count);
+                        if (response.quase_prontos > 0) {
+                            $('#btnAlertas').attr('title', response.quase_prontos + ' quase pronto(s) para finalizar');
+                        }
+                        // Banner de alerta no topo do modal
+                        if (response.quase_prontos > 0) {
+                            $('#bannerQuaseProntos').html(
+                                '<i class="bi bi-bell-fill me-1"></i><strong>' + response.quase_prontos +
+                                ' procedimento(s)</strong> com 70%+ de andamento (prontos: ' + response.prontos +
+                                ') — provavelmente esquecidos. Estao no topo da lista.'
+                            ).removeClass('d-none');
+                        } else {
+                            $('#bannerQuaseProntos').addClass('d-none');
+                        }
                         todasPendencias = response.data;
                         pendenciasFiltradas = [...todasPendencias];
                         
@@ -3247,6 +3317,36 @@
                 renderizarPendencias();
             }
 
+            // ── Coluna de Andamento (%) com o percentual de completude ─────
+            function colunaAndamento(item) {
+                if (item.percentual === null || item.percentual === undefined) {
+                    return '<span class="text-muted small">—</span>';
+                }
+                const pct = item.percentual;
+                let cor = 'bg-danger', faixaTxt = 'Iniciando';
+                if (pct >= 100)       { cor = 'bg-success';  faixaTxt = 'Pronto!'; }
+                else if (pct >= 70)   { cor = 'bg-warning';  faixaTxt = 'Quase pronto'; }
+                else if (pct >= 40)   { cor = 'bg-info';     faixaTxt = 'Em andamento'; }
+
+                const oit = (item.oitivas_total > 0)
+                    ? `<div class="text-muted" style="font-size:0.68rem;">${item.oitivas_feitas}/${item.oitivas_total} oitivas</div>`
+                    : '';
+
+                const alerta = (pct >= 70)
+                    ? '<i class="bi bi-bell-fill text-warning ms-1" title="Pouco para concluir"></i>'
+                    : '';
+
+                return `
+                    <div class="d-flex flex-column align-items-center">
+                        <span class="fw-bold" style="font-size:0.85rem;">${pct}%${alerta}</span>
+                        <div class="progress w-100 mt-1" style="height:5px; border-radius:4px;">
+                            <div class="progress-bar ${cor}" role="progressbar" style="width:${pct}%"></div>
+                        </div>
+                        <div class="text-muted" style="font-size:0.68rem;">${faixaTxt}</div>
+                        ${oit}
+                    </div>`;
+            }
+
             function renderizarPendencias() {
                 const inicio = (paginaAtual - 1) * itensPorPagina;
                 const fim = inicio + itensPorPagina;
@@ -3254,7 +3354,7 @@
 
                 let html = '';
                 if (itensPagina.length === 0) {
-                    html = '<tr><td colspan="7" class="text-center text-muted py-4">Nenhum procedimento encontrado.</td></tr>';
+                    html = '<tr><td colspan="8" class="text-center text-muted py-4">Nenhum procedimento encontrado.</td></tr>';
                 } else {
                     itensPagina.forEach(function(item) {
                         let badgeClass = 'bg-secondary';
@@ -3274,6 +3374,9 @@
                                     <div class="progress mt-1" style="height: 4px;">
                                         <div class="progress-bar ${item.dias_parado > 50 ? 'bg-danger' : 'bg-warning'}" role="progressbar" style="width: ${Math.min(item.dias_parado, 100)}%"></div>
                                     </div>
+                                </td>
+                                <td class="text-center align-middle">
+                                    ${colunaAndamento(item)}
                                 </td>
                                 <td class="text-center align-middle">
                                     <button class="btn btn-sm btn-outline-primary btn-carregar-pendencia shadow-sm" data-id="${item.id}">
