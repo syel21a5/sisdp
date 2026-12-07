@@ -110,7 +110,7 @@ def main():
             # ============================================================
             if args.action == 'login':
                 send_msg(True, "Acessando portal para login...", "logging_in")
-                page.goto("https://security.sds.pe.gov.br/pernambuco/", timeout=90000, wait_until="domcontentloaded")
+                page.goto("https://infopol.sds.pe.gov.br/pernambuco/", timeout=90000, wait_until="domcontentloaded")
                 
                 usr_clean = re.sub(r'\D', '', str(config.get("usuario", "")))
                 page.locator("input[name='usr'], input[type='text'], input[name='j_username'], input[name*='Login']").first.fill(usr_clean)
@@ -147,7 +147,7 @@ def main():
             # AÇÃO: SEARCH_NUMBER (BUSCA DIRETA POR NÚMERO DO BOE)
             # ============================================================
             if args.action == 'list_unidades':
-                page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+                page.goto("https://infopol.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
                 opts = page.locator("select[name='tpUnidadeOperacional'] option").all()
                 unidades = []
                 for opt in opts:
@@ -171,7 +171,7 @@ def main():
                     browser.close()
                     return
 
-                page.goto("https://security.sds.pe.gov.br/pernambuco/", timeout=40000, wait_until="domcontentloaded")
+                page.goto("https://infopol.sds.pe.gov.br/pernambuco/", timeout=40000, wait_until="domcontentloaded")
                 
                 # Se estiver na página de login, realiza autenticação
                 if "Login.do" in page.url or page.locator("input[type='password']").count() > 0:
@@ -184,7 +184,7 @@ def main():
                     except Exception:
                         pass
 
-                page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+                page.goto("https://infopol.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
 
                 # Preencher o número do BOE no campo de número
                 page.locator("input[name='numBO']").fill(numero_boe_alvo)
@@ -227,7 +227,7 @@ def main():
             if args.action == 'search':
                 send_msg(True, "Navegando para pesquisa...", "searching")
                 try:
-                    page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+                    page.goto("https://infopol.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
                 except Exception:
                     try:
                         menu_proc = page.get_by_text("PROCEDIMENTOS")
@@ -244,7 +244,7 @@ def main():
                     if not config or not config.get("usuario") or not config.get("senha"):
                         config = load_config()
                     if config and config.get("usuario") and config.get("senha"):
-                        page.goto("https://security.sds.pe.gov.br/pernambuco/", timeout=40000, wait_until="domcontentloaded")
+                        page.goto("https://infopol.sds.pe.gov.br/pernambuco/", timeout=40000, wait_until="domcontentloaded")
                         usr_clean = re.sub(r'\D', '', str(config.get("usuario", "")))
                         page.locator("input[name='usr'], input[type='text'], input[name='j_username'], input[name*='Login']").first.fill(usr_clean)
                         page.locator("input[name='pwd'], input[type='password'], input[name='j_password']").first.fill(config["senha"])
@@ -259,7 +259,7 @@ def main():
                                 context.storage_state(path=session_file)
                             except Exception:
                                 pass
-                        page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+                        page.goto("https://infopol.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
                     else:
                         send_msg(False, "Sessão expirada. Por favor, conecte-se novamente.", "expired")
                         browser.close()
@@ -300,7 +300,7 @@ def main():
 
                     # Se for a 2ª iteração ou posterior, navega de volta para PesquisaBO.do
                     if idx_c > 0:
-                        page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+                        page.goto("https://infopol.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
 
                     # Preencher Nome
                     try:
@@ -430,7 +430,7 @@ def main():
             # ============================================================
             if args.action == 'download':
                 # Re-executa a pesquisa para chegar na lista (necessário pois o INFOPOL é stateful)
-                page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+                page.goto("https://infopol.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
                 if "Login.do" in page.url or page.locator("input[name='pwd'], input[type='password']").count() > 0:
                     send_msg(True, "Sessão na SDS expirou. Reautenticando para download...", "reauthenticating")
                     if not config or not config.get("usuario") or not config.get("senha"):
@@ -444,7 +444,7 @@ def main():
                                 page.locator("input[type='submit'], button:has-text('Entrar'), #btnEntrar").first.click()
                         except Exception:
                             pass
-                        page.goto("https://security.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+                        page.goto("https://infopol.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
                 
                 # Preencher e pesquisar novamente (resumido)
                 label_nome = page.get_by_text("Nome do envolvido:", exact=False).first

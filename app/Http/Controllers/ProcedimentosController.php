@@ -54,53 +54,28 @@ class ProcedimentosController extends Controller
             $statusLike = 'Conclu%';
         }
 
-        // ✅ Lógica especial para status rastreados (Remetido/Concluído):
-        // Quando filtrar por mês/ano + status rastreado, usa o log JSON
-        // para pegar os IDs dos procedimentos que mudaram de status naquele período.
-        $usarLogStatus = $status && StatusLogService::isStatusRastreado($status) && ($mes || $ano);
-
-        if ($usarLogStatus) {
-            // Busca IDs no log JSON pelo período
-            $idsNoPeriodo = StatusLogService::buscarIdsPorPeriodo(
-                $status,
-                $mes ? (int) $mes : null,
-                $ano ? (int) $ano : null
-            );
-
-            if (count($idsNoPeriodo) > 0) {
-                $query->whereIn('id', $idsNoPeriodo);
-            } else {
-                // Nenhum registro no log para esse período, retorna vazio
-                $query->whereRaw('1 = 0');
-            }
-
-            // Aplica o filtro de status no banco (com LIKE para variações de acento)
-            if ($statusLike) {
+        // Filtro de status — SEMPRE direto no banco (garante que o contador dos cards
+        // e a lista batam). Antes, status "Remetido"/"Concluído" eram filtrados por um
+        // log JSON (status_log.json) que NÃO é sincronizado entre bases: um procedimento
+        // remetido aparecia no card (banco) e sumia da lista (log = 0 no mês).
+        if ($ano) {
+            $query->whereYear('data', $ano);
+        }
+        if ($mes) {
+            $query->whereMonth('data', $mes);
+        }
+        if ($status) {
+            if ($status === 'sem_status' || $status === 'Sem Status' || $status === 'Não Definido') {
+                $query->where(function ($q) {
+                    $q->whereNull('status')
+                      ->orWhere('status', '')
+                      ->orWhere('status', 'Não Informado')
+                      ->orWhere('status', 'Nao Informado');
+                });
+            } elseif ($statusLike) {
                 $query->where('status', 'LIKE', $statusLike);
             } else {
                 $query->where('status', $status);
-            }
-        } else {
-            // Lógica padrão: filtra por data do procedimento
-            if ($ano) {
-                $query->whereYear('data', $ano);
-            }
-            if ($mes) {
-                $query->whereMonth('data', $mes);
-            }
-            if ($status) {
-                if ($status === 'sem_status' || $status === 'Sem Status' || $status === 'Não Definido') {
-                    $query->where(function ($q) {
-                        $q->whereNull('status')
-                          ->orWhere('status', '')
-                          ->orWhere('status', 'Não Informado')
-                          ->orWhere('status', 'Nao Informado');
-                    });
-                } elseif ($statusLike) {
-                    $query->where('status', 'LIKE', $statusLike);
-                } else {
-                    $query->where('status', $status);
-                }
             }
         }
 
@@ -228,46 +203,26 @@ class ProcedimentosController extends Controller
             $statusLike = 'Conclu%';
         }
 
-        $usarLogStatus = $status && StatusLogService::isStatusRastreado($status) && ($mes || $ano);
-
-        if ($usarLogStatus) {
-            $idsNoPeriodo = StatusLogService::buscarIdsPorPeriodo(
-                $status,
-                $mes ? (int) $mes : null,
-                $ano ? (int) $ano : null
-            );
-
-            if (count($idsNoPeriodo) > 0) {
-                $query->whereIn('id', $idsNoPeriodo);
-            } else {
-                $query->whereRaw('1 = 0');
-            }
-
-            if ($statusLike) {
+        // Filtro de status direto no banco (mesmo comportamento da lista/tela).
+        // Não usa mais o log JSON, que não é sincronizado entre bases.
+        if (!empty($ano)) {
+            $query->whereYear('data', $ano);
+        }
+        if (!empty($mes)) {
+            $query->whereMonth('data', $mes);
+        }
+        if (!empty($status)) {
+            if ($status === 'sem_status' || $status === 'Sem Status' || $status === 'Não Definido') {
+                $query->where(function ($q) {
+                    $q->whereNull('status')
+                      ->orWhere('status', '')
+                      ->orWhere('status', 'Não Informado')
+                      ->orWhere('status', 'Nao Informado');
+                });
+            } elseif ($statusLike) {
                 $query->where('status', 'LIKE', $statusLike);
             } else {
                 $query->where('status', $status);
-            }
-        } else {
-            if (!empty($ano)) {
-                $query->whereYear('data', $ano);
-            }
-            if (!empty($mes)) {
-                $query->whereMonth('data', $mes);
-            }
-            if (!empty($status)) {
-                if ($status === 'sem_status' || $status === 'Sem Status' || $status === 'Não Definido') {
-                    $query->where(function ($q) {
-                        $q->whereNull('status')
-                          ->orWhere('status', '')
-                          ->orWhere('status', 'Não Informado')
-                          ->orWhere('status', 'Nao Informado');
-                    });
-                } elseif ($statusLike) {
-                    $query->where('status', 'LIKE', $statusLike);
-                } else {
-                    $query->where('status', $status);
-                }
             }
         }
 

@@ -34,48 +34,28 @@ class ProcedimentosExport implements FromView, ShouldAutoSize, WithTitle, WithCo
             $statusLike = 'Conclu%';
         }
 
-        $usarLogStatus = $status && \App\Services\StatusLogService::isStatusRastreado($status) && ($mes || $ano);
+        // Filtro de status direto no banco (mesmo comportamento da lista/tela).
+        // Não usa mais o log JSON, que não é sincronizado entre bases.
+        if (!empty($ano)) {
+            $query->whereYear('data', $ano);
+        }
 
-        if ($usarLogStatus) {
-            $idsNoPeriodo = \App\Services\StatusLogService::buscarIdsPorPeriodo(
-                $status,
-                $mes ? (int) $mes : null,
-                $ano ? (int) $ano : null
-            );
+        if (!empty($mes)) {
+            $query->whereMonth('data', $mes);
+        }
 
-            if (count($idsNoPeriodo) > 0) {
-                $query->whereIn('id', $idsNoPeriodo);
-            } else {
-                $query->whereRaw('1 = 0');
-            }
-
-            if ($statusLike) {
+        if (!empty($status)) {
+            if ($status === 'sem_status' || $status === 'Sem Status' || $status === 'Não Definido') {
+                $query->where(function ($q) {
+                    $q->whereNull('status')
+                      ->orWhere('status', '')
+                      ->orWhere('status', 'Não Informado')
+                      ->orWhere('status', 'Nao Informado');
+                });
+            } elseif ($statusLike) {
                 $query->where('status', 'LIKE', $statusLike);
             } else {
                 $query->where('status', $status);
-            }
-        } else {
-            if (!empty($ano)) {
-                $query->whereYear('data', $ano);
-            }
-
-            if (!empty($mes)) {
-                $query->whereMonth('data', $mes);
-            }
-
-            if (!empty($status)) {
-                if ($status === 'sem_status' || $status === 'Sem Status' || $status === 'Não Definido') {
-                    $query->where(function ($q) {
-                        $q->whereNull('status')
-                          ->orWhere('status', '')
-                          ->orWhere('status', 'Não Informado')
-                          ->orWhere('status', 'Nao Informado');
-                    });
-                } elseif ($statusLike) {
-                    $query->where('status', 'LIKE', $statusLike);
-                } else {
-                    $query->where('status', $status);
-                }
             }
         }
 
