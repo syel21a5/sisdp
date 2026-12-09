@@ -23,6 +23,7 @@
             $canRelatorios = isset($userPermissions['relatorios']) ? $userPermissions['relatorios'] : true;
             $isSuperAdmin = Auth::check() && (in_array(Auth::user()->username, ['vandeleys.silva', 'admin']) || (Auth::user()->nivel_acesso ?? '') === 'administrador');
             $canCopilotIa = $isSuperAdmin || (isset($userPermissions['copilot_ia']) ? (bool)$userPermissions['copilot_ia'] : true);
+            $canArquivosOffline = $isSuperAdmin || !empty($userPermissions['arquivos_offline']);
             $currentRoute = Route::currentRouteName() ?? '';
         @endphp
     </div>
@@ -134,12 +135,14 @@
         @endif
         @endif
 
+        @if($canArquivosOffline)
         <li>
             <a href="#" id="btnDocumentosLocais" class="d-flex align-items-center justify-content-between" title="Pesquisar e abrir arquivos PDF/DOCX no seu computador (Agente Local)">
                 <span><i class="bi bi-pc-display" style="color: #a7f3d0;"></i> Arquivos Offline (PC)</span>
                 <span class="badge bg-secondary ms-1" id="badgeAgenteLocalStatus" style="font-size: 0.65rem;">Offline</span>
             </a>
         </li>
+        @endif
 
         <!-- BOTÃO ASSISTENTE IA (Exibido para usuários com permissão habilitada) -->
         @if($canCopilotIa)
@@ -162,6 +165,7 @@
     </div>
 </div>
 
+@if($canArquivosOffline)
 <!-- Modal Arquivos Offline (Agente Local PC) -->
 <div class="modal fade" id="modalDocumentosLocais" tabindex="-1" aria-labelledby="modalDocumentosLocaisLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
@@ -251,3 +255,4 @@
     </div>
 </div>
 <script defer src="{{ asset('js/documentos_locais.js') }}?v={{ time() }}"></script>
+@endif
