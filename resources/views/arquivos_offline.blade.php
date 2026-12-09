@@ -100,7 +100,7 @@
         .ext-other { background: #f1f5f9; color: #475569; }
 
         .preview-frame-box {
-            height: 580px;
+            height: 360px;
             background: #f8fafc;
             border: 1px dashed #cbd5e1;
             border-radius: 8px;
@@ -245,7 +245,7 @@
                             </span>
                             <span class="small text-muted">Clique em um PDF/imagem para pré-visualizar</span>
                         </div>
-                        <div class="table-responsive" style="max-height: 590px; overflow-y: auto;">
+                        <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
                             <table class="table table-sm table-hover align-middle mb-0">
                                 <thead class="bg-primary text-white" style="position: sticky; top: 0; z-index: 2;">
                                     <tr style="font-size: 0.78rem; letter-spacing: 0.3px;">
