@@ -134,6 +134,13 @@
         @endif
         @endif
 
+        <li>
+            <a href="#" id="btnDocumentosLocais" class="d-flex align-items-center justify-content-between" title="Pesquisar e abrir arquivos PDF/DOCX no seu computador (Agente Local)">
+                <span><i class="bi bi-pc-display" style="color: #a7f3d0;"></i> Arquivos Offline (PC)</span>
+                <span class="badge bg-secondary ms-1" id="badgeAgenteLocalStatus" style="font-size: 0.65rem;">Offline</span>
+            </a>
+        </li>
+
         <!-- BOTÃO ASSISTENTE IA (Exibido para usuários com permissão habilitada) -->
         @if($canCopilotIa)
         <li class="mt-3 mb-2" style="padding: 0 4px;">
@@ -154,3 +161,93 @@
         </form>
     </div>
 </div>
+
+<!-- Modal Arquivos Offline (Agente Local PC) -->
+<div class="modal fade" id="modalDocumentosLocais" tabindex="-1" aria-labelledby="modalDocumentosLocaisLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white py-2">
+                <h6 class="modal-title fw-bold mb-0" id="modalDocumentosLocaisLabel">
+                    <i class="bi bi-pc-display me-2"></i>Arquivos Offline (Computador Local)
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+            <div class="modal-body text-dark">
+                <div id="alertaAgenteOffline" class="alert alert-secondary border mb-0">
+                    <div class="d-flex align-items-start gap-3">
+                        <i class="bi bi-plug fs-3 text-muted"></i>
+                        <div class="flex-grow-1">
+                            <h6 class="fw-bold mb-1">Mini-Agente Local não detectado neste computador</h6>
+                            <p class="small text-muted mb-2">
+                                Para buscar e abrir PDFs, DOCs e pastas do seu PC direto pelo navegador, execute o agente local
+                                (<code>scripts/agente_local/iniciar_agente.bat</code> ou <code>SysDP_AgenteLocal.exe</code>) em <code>127.0.0.1:18765</code>.
+                            </p>
+                            <button type="button" class="btn btn-sm btn-primary" id="btnReconectarAgente">
+                                <i class="bi bi-arrow-clockwise me-1"></i> Tentar Reconectar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="conteudoAgenteOnline" class="d-none">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small fw-bold text-secondary text-uppercase">Pastas-Mãe Autorizadas</span>
+                            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" id="btnAdicionarPastaMae">
+                                <i class="bi bi-folder-plus me-1"></i> Adicionar Pasta
+                            </button>
+                        </div>
+                        <div id="listaPastasMaeAgente"></div>
+                    </div>
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-7">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                <input type="text" class="form-control" id="inputBuscaDocsLocais" placeholder="Buscar por BOE, IP, nome ou arquivo...">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select form-select-sm" id="selectExtDocsLocais">
+                                <option value="">Todos os tipos</option>
+                                <option value="pdf">Somente PDF</option>
+                                <option value="word">Word (.doc / .docx)</option>
+                                <option value="planilha">Excel (.xls / .xlsx)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-grid">
+                            <button type="button" class="btn btn-sm btn-primary fw-semibold" id="btnBuscarDocsLocais">Buscar</button>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <div class="d-flex flex-wrap gap-1">
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 d-none" id="btnQuickBuscaBoeLocal"></button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 d-none" id="btnQuickBuscaIpLocal"></button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" id="btnQuickListarRecentesLocal">
+                                <i class="bi bi-clock-history me-1"></i>Mais recentes
+                            </button>
+                        </div>
+                        <span class="small text-muted" id="infoResultadosDocsLocais"></span>
+                    </div>
+
+                    <div class="table-responsive border rounded" style="max-height: 340px; overflow-y: auto;">
+                        <table class="table table-sm table-hover mb-0">
+                            <tbody id="tbodyResultadosDocsLocais">
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4 small">
+                                        Digite um termo ou clique em Buscar.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer py-2 bg-light">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script defer src="{{ asset('js/documentos_locais.js') }}?v={{ time() }}"></script>

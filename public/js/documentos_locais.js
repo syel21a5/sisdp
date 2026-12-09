@@ -1,13 +1,17 @@
 /**
  * Integração com o Mini-Agente Local Windows (http://127.0.0.1:18765)
- * Permite localizar e abrir documentos (.pdf, .doc, .docx, etc.) e pastas locais.
+ * Funciona em qualquer página que inclua o menu lateral (sidebar).
  */
-(function (window, $) {
+(function (window, document) {
     'use strict';
 
     const AGENT_BASE = 'http://127.0.0.1:18765';
     let agentOnline = false;
     let currentRoots = [];
+
+    function $(id) {
+        return document.getElementById(id);
+    }
 
     function escapeHtml(str) {
         return String(str || '')
@@ -26,8 +30,10 @@
     }
 
     function getProcedimentoAtivo() {
-        const boe = ($('#inputBOE').val() || $('#inputBOEPM').val() || '').trim();
-        const ip = ($('#inputIP').val() || '').trim();
+        const boeEl = $('inputBOE') || $('inputBOEPM');
+        const ipEl = $('inputIP');
+        const boe = boeEl && boeEl.value ? boeEl.value.trim() : '';
+        const ip = ipEl && ipEl.value ? ipEl.value.trim() : '';
         return { boe, ip };
     }
 
@@ -35,7 +41,7 @@
         const opts = Object.assign({ method: 'GET' }, options || {});
         const controller = new AbortController();
         const timeoutMs = path.indexOf('/roots/pick') === 0 ? 60000 : 8000;
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        const timer = setTimeout(function () { controller.abort(); }, timeoutMs);
         opts.signal = controller.signal;
 
         try {
@@ -49,54 +55,54 @@
 
     function updateStatusBadge(online) {
         agentOnline = !!online;
-        const $badge = $('#badgeAgenteLocalStatus');
-        if (!$badge.length) return;
+        const badge = $('badgeAgenteLocalStatus');
+        if (!badge) return;
+        badge.classList.remove('bg-secondary', 'bg-success', 'bg-danger');
         if (agentOnline) {
-            $badge.removeClass('bg-secondary bg-danger').addClass('bg-success').text('Online');
+            badge.classList.add('bg-success');
+            badge.textContent = 'Online';
         } else {
-            $badge.removeClass('bg-success bg-danger').addClass('bg-secondary').text('Offline');
+            badge.classList.add('bg-secondary');
+            badge.textContent = 'Offline';
         }
     }
 
     function renderRoots(roots) {
         currentRoots = Array.isArray(roots) ? roots : [];
-        const $box = $('#listaPastasMaeAgente');
-        if (!$box.length) return;
+        const box = $('listaPastasMaeAgente');
+        if (!box) return;
 
         if (!currentRoots.length) {
-            $box.html(
+            box.innerHTML =
                 '<div class="alert alert-warning py-2 px-3 mb-0 small">' +
                 '<i class="bi bi-folder-x me-1"></i> Nenhuma pasta-mãe configurada neste PC. ' +
                 'Clique em <strong>+ Adicionar Pasta</strong> para escolher onde estão seus PDFs e DOCXs.' +
-                '</div>'
-            );
+                '</div>';
             return;
         }
 
-        const html = currentRoots.map(function (r) {
+        box.innerHTML = currentRoots.map(function (r) {
             const existsBadge = r.exists
                 ? ''
                 : ' <span class="badge bg-danger ms-1">Não encontrada</span>';
             const encoded = encodeURIComponent(r.path);
             return (
                 '<div class="d-flex align-items-center justify-content-between bg-light border rounded px-2 py-1 mb-1">' +
-                '<div class="text-truncate small me-2" title="' + escapeHtml(r.path) + '">' +
+                '<div class="text-truncate small me-2 text-dark" title="' + escapeHtml(r.path) + '">' +
                 '<i class="bi bi-folder-fill text-warning me-1"></i>' +
-                '<code>' + escapeHtml(r.path) + '</code>' + existsBadge +
+                '<code class="text-dark">' + escapeHtml(r.path) + '</code>' + existsBadge +
                 '</div>' +
                 '<div class="d-flex gap-1 flex-shrink-0">' +
-                '<button type="button" class="btn btn-xs btn-outline-secondary py-0 px-2 btn-abrir-pasta-mae" data-path="' + encoded + '" title="Abrir pasta no Windows Explorer">' +
+                '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 btn-abrir-pasta-mae" data-path="' + encoded + '" title="Abrir pasta no Windows Explorer">' +
                 '<i class="bi bi-box-arrow-up-right"></i>' +
                 '</button>' +
-                '<button type="button" class="btn btn-xs btn-outline-danger py-0 px-2 btn-remover-pasta-mae" data-path="' + encoded + '" title="Remover pasta">' +
+                '<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 btn-remover-pasta-mae" data-path="' + encoded + '" title="Remover pasta">' +
                 '<i class="bi bi-x"></i>' +
                 '</button>' +
                 '</div>' +
                 '</div>'
             );
         }).join('');
-
-        $box.html(html);
     }
 
     function iconForExt(ext) {
@@ -112,24 +118,23 @@
     }
 
     function renderResults(data) {
-        const $tbody = $('#tbodyResultadosDocsLocais');
-        const $info = $('#infoResultadosDocsLocais');
-        if (!$tbody.length) return;
+        const tbody = $('tbodyResultadosDocsLocais');
+        const info = $('infoResultadosDocsLocais');
+        if (!tbody) return;
 
         const items = (data && Array.isArray(data.items)) ? data.items : [];
         const msgTrunc = (data && data.truncated) ? ' (exibindo os mais recentes)' : '';
-        $info.text(items.length + ' arquivo(s) encontrado(s)' + msgTrunc);
+        if (info) info.textContent = items.length + ' arquivo(s) encontrado(s)' + msgTrunc;
 
         if (!items.length) {
-            $tbody.html(
+            tbody.innerHTML =
                 '<tr><td colspan="4" class="text-center text-muted py-4 small">' +
                 'Nenhum documento encontrado com esse filtro nas pastas-mãe configuradas.' +
-                '</td></tr>'
-            );
+                '</td></tr>';
             return;
         }
 
-        const rows = items.map(function (item) {
+        tbody.innerHTML = items.map(function (item) {
             const encPath = encodeURIComponent(item.path);
             const isPdf = (item.ext || '').toLowerCase() === 'pdf';
             const btnViewPdf = isPdf
@@ -163,43 +168,48 @@
                 '</tr>'
             );
         }).join('');
-
-        $tbody.html(rows);
     }
 
-    async function checkHealth(silent) {
+    async function checkHealth() {
+        const alerta = $('alertaAgenteOffline');
+        const conteudo = $('conteudoAgenteOnline');
         try {
             const res = await agentFetch('/health');
             if (res.ok && res.data && res.data.ok) {
                 updateStatusBadge(true);
                 renderRoots(res.data.roots || []);
-                $('#alertaAgenteOffline').addClass('d-none');
-                $('#conteudoAgenteOnline').removeClass('d-none');
+                if (alerta) alerta.classList.add('d-none');
+                if (conteudo) conteudo.classList.remove('d-none');
                 return true;
             }
         } catch (e) {
-            if (!silent) {
-                // fallback tratado abaixo
-            }
+            // offline
         }
         updateStatusBadge(false);
-        $('#alertaAgenteOffline').removeClass('d-none');
-        $('#conteudoAgenteOnline').addClass('d-none');
+        if (alerta) alerta.classList.remove('d-none');
+        if (conteudo) conteudo.classList.add('d-none');
         return false;
     }
 
     async function buscar(termoManual) {
         if (!agentOnline) {
-            const ok = await checkHealth(true);
+            const ok = await checkHealth();
             if (!ok) return;
         }
-        const q = (typeof termoManual === 'string' ? termoManual : $('#inputBuscaDocsLocais').val() || '').trim();
-        const ext = ($('#selectExtDocsLocais').val() || '').trim();
-        $('#tbodyResultadosDocsLocais').html(
-            '<tr><td colspan="4" class="text-center text-muted py-4 small">' +
-            '<span class="spinner-border spinner-border-sm me-2"></span>Buscando nas pastas-mãe...' +
-            '</td></tr>'
-        );
+        const input = $('inputBuscaDocsLocais');
+        const selectExt = $('selectExtDocsLocais');
+        const tbody = $('tbodyResultadosDocsLocais');
+
+        const q = (typeof termoManual === 'string' ? termoManual : (input ? input.value : '') || '').trim();
+        const ext = (selectExt ? selectExt.value : '').trim();
+
+        if (tbody) {
+            tbody.innerHTML =
+                '<tr><td colspan="4" class="text-center text-muted py-4 small">' +
+                '<span class="spinner-border spinner-border-sm me-2"></span>Buscando nas pastas-mãe...' +
+                '</td></tr>';
+        }
+
         try {
             const url = '/search?q=' + encodeURIComponent(q) + '&ext=' + encodeURIComponent(ext) + '&limit=120';
             const res = await agentFetch(url);
@@ -207,155 +217,204 @@
                 renderResults(res.data);
             }
         } catch (e) {
-            $('#tbodyResultadosDocsLocais').html(
-                '<tr><td colspan="4" class="text-center text-danger py-3 small">' +
-                'Falha ao consultar o Agente Local.' +
-                '</td></tr>'
-            );
+            if (tbody) {
+                tbody.innerHTML =
+                    '<tr><td colspan="4" class="text-center text-danger py-3 small">' +
+                    'Falha ao consultar o Agente Local.' +
+                    '</td></tr>';
+            }
         }
     }
 
     function atualizarAtalhosProcedimento() {
         const proc = getProcedimentoAtivo();
-        const $btnBoe = $('#btnQuickBuscaBoeLocal');
-        const $btnIp = $('#btnQuickBuscaIpLocal');
+        const btnBoe = $('btnQuickBuscaBoeLocal');
+        const btnIp = $('btnQuickBuscaIpLocal');
 
-        if (proc.boe) {
-            $btnBoe.removeClass('d-none').data('q', proc.boe).html('<i class="bi bi-search me-1"></i>BOE: ' + escapeHtml(proc.boe));
-        } else {
-            $btnBoe.addClass('d-none');
+        if (btnBoe) {
+            if (proc.boe) {
+                btnBoe.classList.remove('d-none');
+                btnBoe.dataset.q = proc.boe;
+                btnBoe.innerHTML = '<i class="bi bi-search me-1"></i>BOE: ' + escapeHtml(proc.boe);
+            } else {
+                btnBoe.classList.add('d-none');
+            }
         }
-        if (proc.ip) {
-            $btnIp.removeClass('d-none').data('q', proc.ip).html('<i class="bi bi-search me-1"></i>IP: ' + escapeHtml(proc.ip));
-        } else {
-            $btnIp.addClass('d-none');
+
+        if (btnIp) {
+            if (proc.ip) {
+                btnIp.classList.remove('d-none');
+                btnIp.dataset.q = proc.ip;
+                btnIp.innerHTML = '<i class="bi bi-search me-1"></i>IP: ' + escapeHtml(proc.ip);
+            } else {
+                btnIp.classList.add('d-none');
+            }
         }
     }
 
-    $(document).ready(function () {
-        // Ping silencioso inicial
-        checkHealth(true);
+    function init() {
+        checkHealth();
 
-        $('#btnDocumentosLocais').on('click', async function () {
-            atualizarAtalhosProcedimento();
-            const modalEl = document.getElementById('modalDocumentosLocais');
-            if (!modalEl) return;
-            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-            modal.show();
-
-            const ok = await checkHealth(false);
-            if (ok && currentRoots.length > 0) {
-                const proc = getProcedimentoAtivo();
-                const inicial = proc.boe || proc.ip || '';
-                $('#inputBuscaDocsLocais').val(inicial);
-                buscar(inicial);
-            }
-        });
-
-        $('#btnReconectarAgente').on('click', async function () {
-            const ok = await checkHealth(false);
-            if (ok && currentRoots.length > 0) {
-                buscar();
-            }
-        });
-
-        $('#btnBuscarDocsLocais').on('click', function () {
-            buscar();
-        });
-
-        $('#inputBuscaDocsLocais').on('keydown', function (e) {
-            if (e.key === 'Enter') {
+        const btnAbrirModal = $('btnDocumentosLocais');
+        if (btnAbrirModal) {
+            btnAbrirModal.addEventListener('click', async function (e) {
                 e.preventDefault();
-                buscar();
-            }
-        });
+                atualizarAtalhosProcedimento();
+                const modalEl = $('modalDocumentosLocais');
+                if (!modalEl || !window.bootstrap) return;
+                window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
 
-        $('#selectExtDocsLocais').on('change', function () {
-            buscar();
-        });
-
-        $('#btnQuickBuscaBoeLocal, #btnQuickBuscaIpLocal').on('click', function () {
-            const q = $(this).data('q') || '';
-            $('#inputBuscaDocsLocais').val(q);
-            buscar(q);
-        });
-
-        $('#btnQuickListarRecentesLocal').on('click', function () {
-            $('#inputBuscaDocsLocais').val('');
-            buscar('');
-        });
-
-        $('#btnAdicionarPastaMae').on('click', async function () {
-            const $btn = $(this);
-            $btn.prop('disabled', true);
-            try {
-                const res = await agentFetch('/roots/pick', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: '{}'
-                });
-                if (res.data && Array.isArray(res.data.roots)) {
-                    renderRoots(res.data.roots);
-                    if (res.data.ok) {
-                        buscar();
-                    }
+                const ok = await checkHealth();
+                if (ok && currentRoots.length > 0) {
+                    const proc = getProcedimentoAtivo();
+                    const inicial = proc.boe || proc.ip || '';
+                    const input = $('inputBuscaDocsLocais');
+                    if (input) input.value = inicial;
+                    buscar(inicial);
                 }
-            } catch (e) {
-                // ignore
-            } finally {
-                $btn.prop('disabled', false);
-            }
-        });
+            });
+        }
 
-        $(document).on('click', '.btn-remover-pasta-mae', async function () {
-            const path = decodeURIComponent($(this).data('path') || '');
-            if (!path) return;
-            try {
-                const res = await agentFetch('/roots/remove', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ path })
-                });
-                if (res.data && Array.isArray(res.data.roots)) {
-                    renderRoots(res.data.roots);
+        const btnReconectar = $('btnReconectarAgente');
+        if (btnReconectar) {
+            btnReconectar.addEventListener('click', async function () {
+                const ok = await checkHealth();
+                if (ok && currentRoots.length > 0) {
                     buscar();
                 }
-            } catch (e) {
-                // ignore
-            }
-        });
+            });
+        }
 
-        $(document).on('click', '.btn-abrir-pasta-mae, .btn-abrir-doc-local', async function () {
-            const path = decodeURIComponent($(this).data('path') || '');
-            if (!path) return;
-            try {
-                await agentFetch('/open', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ path })
-                });
-            } catch (e) {
-                // ignore
-            }
-        });
+        const btnBuscar = $('btnBuscarDocsLocais');
+        if (btnBuscar) {
+            btnBuscar.addEventListener('click', function () { buscar(); });
+        }
 
-        $(document).on('click', '.btn-revelar-doc-local', async function () {
-            const path = decodeURIComponent($(this).data('path') || '');
-            if (!path) return;
-            try {
-                await agentFetch('/reveal', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ path })
-                });
-            } catch (e) {
-                // ignore
+        const inputBusca = $('inputBuscaDocsLocais');
+        if (inputBusca) {
+            inputBusca.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    buscar();
+                }
+            });
+        }
+
+        const selectExt = $('selectExtDocsLocais');
+        if (selectExt) {
+            selectExt.addEventListener('change', function () { buscar(); });
+        }
+
+        const btnQuickBoe = $('btnQuickBuscaBoeLocal');
+        if (btnQuickBoe) {
+            btnQuickBoe.addEventListener('click', function () {
+                const q = this.dataset.q || '';
+                if (inputBusca) inputBusca.value = q;
+                buscar(q);
+            });
+        }
+
+        const btnQuickIp = $('btnQuickBuscaIpLocal');
+        if (btnQuickIp) {
+            btnQuickIp.addEventListener('click', function () {
+                const q = this.dataset.q || '';
+                if (inputBusca) inputBusca.value = q;
+                buscar(q);
+            });
+        }
+
+        const btnQuickRecentes = $('btnQuickListarRecentesLocal');
+        if (btnQuickRecentes) {
+            btnQuickRecentes.addEventListener('click', function () {
+                if (inputBusca) inputBusca.value = '';
+                buscar('');
+            });
+        }
+
+        const btnAddPasta = $('btnAdicionarPastaMae');
+        if (btnAddPasta) {
+            btnAddPasta.addEventListener('click', async function () {
+                btnAddPasta.disabled = true;
+                try {
+                    const res = await agentFetch('/roots/pick', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: '{}'
+                    });
+                    if (res.data && Array.isArray(res.data.roots)) {
+                        renderRoots(res.data.roots);
+                        if (res.data.ok) buscar();
+                    }
+                } catch (e) {
+                    // ignore
+                } finally {
+                    btnAddPasta.disabled = false;
+                }
+            });
+        }
+
+        document.addEventListener('click', async function (e) {
+            const btnRemover = e.target.closest('.btn-remover-pasta-mae');
+            if (btnRemover) {
+                const path = decodeURIComponent(btnRemover.dataset.path || '');
+                if (!path) return;
+                try {
+                    const res = await agentFetch('/roots/remove', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ path })
+                    });
+                    if (res.data && Array.isArray(res.data.roots)) {
+                        renderRoots(res.data.roots);
+                        buscar();
+                    }
+                } catch (err) {
+                    // ignore
+                }
+                return;
+            }
+
+            const btnAbrir = e.target.closest('.btn-abrir-pasta-mae, .btn-abrir-doc-local');
+            if (btnAbrir) {
+                const path = decodeURIComponent(btnAbrir.dataset.path || '');
+                if (!path) return;
+                try {
+                    await agentFetch('/open', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ path })
+                    });
+                } catch (err) {
+                    // ignore
+                }
+                return;
+            }
+
+            const btnRevelar = e.target.closest('.btn-revelar-doc-local');
+            if (btnRevelar) {
+                const path = decodeURIComponent(btnRevelar.dataset.path || '');
+                if (!path) return;
+                try {
+                    await agentFetch('/reveal', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ path })
+                    });
+                } catch (err) {
+                    // ignore
+                }
             }
         });
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
 
     window.DocumentosLocais = {
         checkHealth,
         buscar,
     };
-})(window, jQuery);
+})(window, document);
