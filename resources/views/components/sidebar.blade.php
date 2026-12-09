@@ -85,39 +85,29 @@
             </li>
         @endif
 
-        @if($hasMenuAccess)
-            <li>
-                <a href="{{ route('crimes.ciberneticos') }}" class="{{ str_contains($currentRoute, 'ciberneticos') ? 'active' : '' }}">
-                    <i class="bi bi-shield-lock-fill text-info"></i> Crimes Cibernéticos
-                </a>
-            </li>
-        @endif
-
-        <div class="sidebar-section-title">INTELIGÊNCIA & GESTÃO</div>
+        <div class="sidebar-section-title">INTELIGÊNCIA & FERRAMENTAS</div>
 
         @if($hasMenuAccess && $canRelatorios)
-        <li class="nav-item">
-            <a class="nav-link collapsed" href="#submenuRelatorios" data-bs-toggle="collapse" 
-               aria-expanded="false" role="button">
-                <i class="bi bi-bar-chart-line-fill"></i> Relatórios
-                <i class="bi bi-chevron-down ms-auto" style="font-size: 0.75rem;"></i>
-            </a>
-            <div class="collapse" id="submenuRelatorios">
-                <ul class="nav flex-column ms-3">
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url('/relatorios/procedimentos') }}">
+        <li>
+            <div class="sidebar-group-card">
+                <button class="menu-toggle" type="button" onclick="toggleSubmenu('relatorios-submenu')">
+                    <span><i class="bi bi-bar-chart-line-fill"></i> Relatórios & Consultas</span>
+                    <i class="bi bi-chevron-down ms-auto" style="font-size: 0.75rem;"></i>
+                </button>
+                <ul class="sidebar-submenu" id="relatorios-submenu">
+                    <li>
+                        <a href="{{ url('/relatorios/procedimentos') }}">
                             <i class="bi bi-list-check"></i> Procedimentos
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ in_array($currentRoute, ['consulta.pessoa.index', 'consulta.pessoa.detalhes']) ? 'active' : '' }}" href="{{ route('consulta.pessoa.index') }}">
+                    <li>
+                        <a href="{{ route('consulta.pessoa.index') }}" class="{{ in_array($currentRoute, ['consulta.pessoa.index', 'consulta.pessoa.detalhes']) ? 'active' : '' }}">
                             <i class="bi bi-person-badge-fill"></i> Antecedentes
                         </a>
                     </li>
-                    
                     @if($canAuditoriaChips || (Auth::check() && Auth::user()->nivel_acesso === 'administrador'))
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('administrativo.auditoria_chips') }}" style="color: #f59e0b !important;">
+                    <li>
+                        <a href="{{ route('administrativo.auditoria_chips') }}" style="color: #f59e0b !important;">
                             <i class="bi bi-diagram-3-fill"></i> Auditoria Chips
                         </a>
                     </li>
@@ -125,22 +115,40 @@
                 </ul>
             </div>
         </li>
-
-        @if($canInfopol)
-        <li>
-            <a href="{{ route('infopol.index') }}" target="_blank" style="color: #38bdf8 !important;">
-                <i class="bi bi-cloud-arrow-down-fill" style="color: #38bdf8;"></i> Sincronização SDS
-            </a>
-        </li>
-        @endif
         @endif
 
-        @if($canArquivosOffline)
+        @if($hasMenuAccess || $canInfopol || $canArquivosOffline)
         <li>
-            <a href="{{ route('arquivos.offline') }}" target="_blank" id="linkArquivosOffline" class="d-flex align-items-center justify-content-between {{ $currentRoute == 'arquivos.offline' ? 'active' : '' }}" title="Abrir Central de Arquivos Offline (PC) em nova aba">
-                <span><i class="bi bi-pc-display" style="color: #a7f3d0;"></i> Arquivos Offline (PC)</span>
-                <span class="badge bg-secondary ms-1" id="badgeAgenteLocalStatus" style="font-size: 0.65rem;">Offline</span>
-            </a>
+            <div class="sidebar-group-card">
+                <button class="menu-toggle" type="button" onclick="toggleSubmenu('ferramentas-submenu')">
+                    <span><i class="bi bi-grid-fill text-info"></i> Ferramentas & Sistemas</span>
+                    <i class="bi bi-chevron-down ms-auto" style="font-size: 0.75rem;"></i>
+                </button>
+                <ul class="sidebar-submenu" id="ferramentas-submenu">
+                    @if($hasMenuAccess)
+                    <li>
+                        <a href="{{ route('crimes.ciberneticos') }}" class="{{ str_contains($currentRoute, 'ciberneticos') ? 'active' : '' }}">
+                            <i class="bi bi-shield-lock-fill text-info"></i> Crimes Cibernéticos
+                        </a>
+                    </li>
+                    @endif
+                    @if($canInfopol)
+                    <li>
+                        <a href="{{ route('infopol.index') }}" target="_blank" style="color: #38bdf8 !important;">
+                            <i class="bi bi-cloud-arrow-down-fill" style="color: #38bdf8;"></i> Sincronização SDS
+                        </a>
+                    </li>
+                    @endif
+                    @if($canArquivosOffline)
+                    <li>
+                        <a href="{{ route('arquivos.offline') }}" target="_blank" id="linkArquivosOffline" class="d-flex align-items-center justify-content-between {{ $currentRoute == 'arquivos.offline' ? 'active' : '' }}" title="Abrir Central de Arquivos Offline (PC) em nova aba">
+                            <span><i class="bi bi-pc-display" style="color: #a7f3d0;"></i> Arquivos Offline</span>
+                            <span class="badge bg-secondary ms-1" id="badgeAgenteLocalStatus" style="font-size: 0.62rem;">Offline</span>
+                        </a>
+                    </li>
+                    @endif
+                </ul>
+            </div>
         </li>
         @endif
 
