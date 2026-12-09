@@ -285,7 +285,22 @@
         return false;
     }
 
-    async function buscar(termoManual) {
+    function resetResultsPlaceholder(msg) {
+        allFetchedItems = [];
+        lastItems = [];
+        lastTruncated = false;
+        const tbody = $('tbodyResultadosDocsLocais');
+        const info = $('infoResultadosDocsLocais');
+        if (info) info.textContent = '';
+        if (tbody) {
+            tbody.innerHTML =
+                '<tr><td colspan="4" class="text-center text-muted py-5 small">' +
+                escapeHtml(msg || 'Digite um termo acima (nome, BOE, IP, placa, CPF...) e pressione Enter ou clique em Buscar.') +
+                '</td></tr>';
+        }
+    }
+
+    async function buscar(termoManual, allowEmpty) {
         if (!agentOnline) {
             const ok = await checkHealth();
             if (!ok) return;
@@ -296,6 +311,11 @@
 
         const q = (typeof termoManual === 'string' ? termoManual : (input ? input.value : '') || '').trim();
         const ext = (selectExt ? selectExt.value : '').trim();
+
+        if (!allowEmpty && !q && !ext) {
+            resetResultsPlaceholder('Digite pelo menos um termo para pesquisar, selecione um tipo ou clique em "Mais recentes".');
+            return;
+        }
 
         if (tbody) {
             tbody.innerHTML =
@@ -331,8 +351,10 @@
         }
 
         checkHealth().then(function (ok) {
-            if (ok && currentRoots.length > 0) {
-                buscar(qParam);
+            if (ok && currentRoots.length > 0 && qParam) {
+                buscar(qParam, false);
+            } else {
+                resetResultsPlaceholder();
             }
         });
 
@@ -342,18 +364,19 @@
             if (!btn) return;
             btn.addEventListener('click', async function () {
                 const ok = await checkHealth();
-                if (ok && currentRoots.length > 0) buscar();
+                const qNow = inputBusca ? inputBusca.value.trim() : '';
+                if (ok && currentRoots.length > 0 && qNow) buscar(qNow, false);
             });
         });
 
         const btnBuscar = $('btnBuscarDocsLocais');
-        if (btnBuscar) btnBuscar.addEventListener('click', function () { buscar(); });
+        if (btnBuscar) btnBuscar.addEventListener('click', function () { buscar(undefined, false); });
 
         const btnLimpar = $('btnLimparBuscaDocsLocais');
         if (btnLimpar) {
             btnLimpar.addEventListener('click', function () {
                 if (inputBusca) inputBusca.value = '';
-                buscar('');
+                resetResultsPlaceholder();
             });
         }
 
@@ -361,13 +384,22 @@
             inputBusca.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();
-                    buscar();
+                    buscar(undefined, false);
                 }
             });
         }
 
         const selectExt = $('selectExtDocsLocais');
-        if (selectExt) selectExt.addEventListener('change', function () { buscar(); });
+        if (selectExt) {
+            selectExt.addEventListener('change', function () {
+                const qNow = inputBusca ? inputBusca.value.trim() : '';
+                if (qNow || selectExt.value) {
+                    buscar(undefined, true);
+                } else {
+                    resetResultsPlaceholder();
+                }
+            });
+        }
 
         const selectRoot = $('selectRootDocsLocais');
         if (selectRoot) selectRoot.addEventListener('change', function () { renderResults(allFetchedItems, lastTruncated); });
@@ -402,7 +434,7 @@
             if (chip) {
                 const q = chip.dataset.q || '';
                 if (inputBusca) inputBusca.value = q;
-                buscar(q);
+                buscar(q, q === '');
                 return;
             }
 
