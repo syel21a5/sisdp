@@ -91,7 +91,7 @@
         <li>
             <div class="sidebar-group-card">
                 <button class="menu-toggle" type="button" onclick="toggleSubmenu('relatorios-submenu')">
-                    <span><i class="bi bi-bar-chart-line-fill"></i> Relatórios & Consultas</span>
+                    <span><i class="bi bi-bar-chart-line-fill"></i> Relatórios</span>
                     <i class="bi bi-chevron-down ms-auto" style="font-size: 0.75rem;"></i>
                 </button>
                 <ul class="sidebar-submenu" id="relatorios-submenu">
@@ -121,7 +121,7 @@
         <li>
             <div class="sidebar-group-card">
                 <button class="menu-toggle" type="button" onclick="toggleSubmenu('ferramentas-submenu')">
-                    <span><i class="bi bi-grid-fill text-info"></i> Ferramentas & Sistemas</span>
+                    <span><i class="bi bi-grid-fill text-info"></i> Ferramentas</span>
                     <i class="bi bi-chevron-down ms-auto" style="font-size: 0.75rem;"></i>
                 </button>
                 <ul class="sidebar-submenu" id="ferramentas-submenu">
@@ -142,8 +142,8 @@
                     @if($canArquivosOffline)
                     <li>
                         <a href="{{ route('arquivos.offline') }}" target="_blank" id="linkArquivosOffline" class="d-flex align-items-center justify-content-between {{ $currentRoute == 'arquivos.offline' ? 'active' : '' }}" title="Abrir Central de Arquivos Offline (PC) em nova aba">
-                            <span><i class="bi bi-pc-display" style="color: #a7f3d0;"></i> Arquivos Offline</span>
-                            <span class="badge bg-secondary ms-1" id="badgeAgenteLocalStatus" style="font-size: 0.62rem;">Offline</span>
+                            <span><i class="bi bi-pc-display" style="color: #a7f3d0;"></i> Docs Offline</span>
+                            <span class="badge bg-secondary ms-1" id="badgeAgenteLocalStatus" style="font-size: 0.6rem;">Offline</span>
                         </a>
                     </li>
                     @endif
