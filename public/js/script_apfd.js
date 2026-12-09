@@ -723,6 +723,7 @@
                     const textoOriginal = dados.texto_raw || (isPM ? $('#textoBoePM').val() : $('#textoBoe').val()) || '';
                     if (textoOriginal.trim()) {
                         OcorrenciasApp.textoBoeImportado = textoOriginal;
+                        OcorrenciasApp.textoBoeImportadoBoe = dados.boe || '';
                     }
                     if (isPM) {
                         if (dados.boe) $('#inputBOEPM').val(dados.boe);
@@ -1141,6 +1142,7 @@
                     const textoOriginal = dados.texto_raw || (isPM ? $('#textoBoePM').val() : $('#textoBoe').val()) || '';
                     if (textoOriginal.trim()) {
                         OcorrenciasApp.textoBoeImportado = textoOriginal;
+                        OcorrenciasApp.textoBoeImportadoBoe = dados.boe || '';
                     }
 
                     // Preenche campos do formulário

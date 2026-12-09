@@ -30,6 +30,7 @@ class PromptGeneratorController extends Controller
             'incluir_boe' => 'nullable|boolean',
             'oitivas_ids' => 'nullable',
             'texto_boe_raw' => 'nullable|string',
+            'texto_boe_raw_boe' => 'nullable|string',
         ]);
         // Verifica permissão (se existir a regra)
         $user = auth()->user();
@@ -78,6 +79,13 @@ class PromptGeneratorController extends Controller
                 // Fallback 1: texto importado na tela nesta sessao (PDF colado/enviado agora).
                 if (!$textoRaw) {
                     $textoRaw = trim((string) $request->input('texto_boe_raw', ''));
+                    // Guard anti-vazamento: só aceita o texto importado na tela se ele pertencer
+                    // ao MESMO BOE do prompt. Sem isso, o gerador usava o histórico de OUTRO
+                    // procedimento (a variável de tela não era limpa ao trocar de registro).
+                    $rawBoe = trim((string) $request->input('texto_boe_raw_boe', ''));
+                    if ($textoRaw !== '' && $rawBoe !== '' && $rawBoe !== $boe) {
+                        $textoRaw = '';
+                    }
                 }
 
                 // Fallback 2: reconstruir dos dados estruturados. Cerca de 55% dos caches

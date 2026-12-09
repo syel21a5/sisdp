@@ -6013,6 +6013,18 @@ window.OcorrenciasApp = {
             console.error('Erro ao limpar envolvidos:', e);
         }
 
+        // ✅ FIX: zerar o texto do BOE importado do registro anterior. Sem isso, ao abrir
+        // outro procedimento sem reimportar o BOE, o Gerador de Prompts/Copilot enviava o
+        // histórico do procedimento ANTIGO (vazamento de dados entre ocorrências).
+        try {
+            if (window.OcorrenciasApp) {
+                window.OcorrenciasApp.textoBoeImportado = '';
+                window.OcorrenciasApp.textoBoeImportadoBoe = '';
+            }
+        } catch (e) {
+            console.error('Erro ao limpar texto do BOE importado:', e);
+        }
+
         // 2. Limpar Formulários Padrão
         try {
             const fInicio = $('#formInicio')[0];
@@ -6338,6 +6350,9 @@ $(document).ready(function () {
                 oitivas_ids: JSON.stringify(oitivasSelecionadas),
                 texto_boe_raw: (window.OcorrenciasApp && window.OcorrenciasApp.textoBoeImportado)
                     ? window.OcorrenciasApp.textoBoeImportado : '',
+                // BOE dono do texto acima: o backend descarta se não bater com o BOE do prompt.
+                texto_boe_raw_boe: (window.OcorrenciasApp && window.OcorrenciasApp.textoBoeImportadoBoe)
+                    ? window.OcorrenciasApp.textoBoeImportadoBoe : '',
                 oitivas_locais: JSON.stringify(oitivasLocais)
             },
             success: function(resp) {
