@@ -133,6 +133,17 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/sei/conectar', [App\Http\Controllers\SeiController::class, 'conectar'])->name('sei.conectar');
     Route::get('/sei/listar-seis', [App\Http\Controllers\SeiController::class, 'listarSeis'])->name('sei.listarSeis');
     Route::post('/sei/verificar', [App\Http\Controllers\SeiController::class, 'verificar'])->name('sei.verificar');
+
+    // ✅ ABA DEDICADA: ARQUIVOS OFFLINE (AGENTE LOCAL PC)
+    Route::get('/arquivos-offline', function () {
+        $user = auth()->user();
+        $perms = $user->permissions ?? [];
+        $isAdmin = in_array($user->username, ['vandeleys.silva', 'admin']) || (($user->nivel_acesso ?? '') === 'administrador');
+        if (!$isAdmin && empty($perms['arquivos_offline'])) {
+            abort(403, 'Sem permissão para acessar Arquivos Offline.');
+        }
+        return view('arquivos_offline');
+    })->name('arquivos.offline');
     Route::post('/sei/parar', [App\Http\Controllers\SeiController::class, 'parar'])->name('sei.parar');
     Route::post('/sei/atualizar-status', [App\Http\Controllers\SeiController::class, 'atualizarStatus'])->name('sei.atualizarStatus');
     Route::get('/sei/screenshot/{jobId}/{filename}', [App\Http\Controllers\SeiController::class, 'screenshot'])->name('sei.screenshot');

@@ -1,6 +1,7 @@
 /**
  * Integração com o Mini-Agente Local Windows (http://127.0.0.1:18765)
- * Funciona em qualquer página que inclua o menu lateral (sidebar).
+ * - Em qualquer página: atualiza o badge Online/Offline na barra lateral.
+ * - Na aba dedicada (/arquivos-offline): gerencia pastas-mãe, pesquisa, ordenação e preview.
  */
 (function (window, document) {
     'use strict';
@@ -8,6 +9,9 @@
     const AGENT_BASE = 'http://127.0.0.1:18765';
     let agentOnline = false;
     let currentRoots = [];
+    let allFetchedItems = [];
+    let lastItems = [];
+    let lastTruncated = false;
 
     function $(id) {
         return document.getElementById(id);
@@ -29,14 +33,6 @@
         return (b / (1024 * 1024)).toFixed(1) + ' MB';
     }
 
-    function getProcedimentoAtivo() {
-        const boeEl = $('inputBOE') || $('inputBOEPM');
-        const ipEl = $('inputIP');
-        const boe = boeEl && boeEl.value ? boeEl.value.trim() : '';
-        const ip = ipEl && ipEl.value ? ipEl.value.trim() : '';
-        return { boe, ip };
-    }
-
     async function agentFetch(path, options) {
         const opts = Object.assign({ method: 'GET' }, options || {});
         const controller = new AbortController();
@@ -53,30 +49,56 @@
         }
     }
 
-    function updateStatusBadge(online) {
+    function updateStatusBadges(online) {
         agentOnline = !!online;
-        const badge = $('badgeAgenteLocalStatus');
-        if (!badge) return;
-        badge.classList.remove('bg-secondary', 'bg-success', 'bg-danger');
-        if (agentOnline) {
-            badge.classList.add('bg-success');
-            badge.textContent = 'Online';
-        } else {
-            badge.classList.add('bg-secondary');
-            badge.textContent = 'Offline';
+        const sideBadge = $('badgeAgenteLocalStatus');
+        if (sideBadge) {
+            sideBadge.classList.remove('bg-secondary', 'bg-success', 'bg-danger');
+            if (agentOnline) {
+                sideBadge.classList.add('bg-success');
+                sideBadge.textContent = 'Online';
+            } else {
+                sideBadge.classList.add('bg-secondary');
+                sideBadge.textContent = 'Offline';
+            }
+        }
+
+        const pageBadge = $('badgePaginaAgenteStatus');
+        if (pageBadge) {
+            pageBadge.classList.remove('bg-light', 'text-dark', 'bg-success', 'bg-danger', 'text-white');
+            if (agentOnline) {
+                pageBadge.classList.add('bg-success', 'text-white');
+                pageBadge.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Agente Online';
+            } else {
+                pageBadge.classList.add('bg-danger', 'text-white');
+                pageBadge.innerHTML = '<i class="bi bi-x-circle-fill me-1"></i> Agente Offline';
+            }
         }
     }
 
     function renderRoots(roots) {
         currentRoots = Array.isArray(roots) ? roots : [];
         const box = $('listaPastasMaeAgente');
+        const selectRoot = $('selectRootDocsLocais');
+
+        if (selectRoot) {
+            const prevVal = selectRoot.value;
+            selectRoot.innerHTML = '<option value="">Todas as pastas</option>' +
+                currentRoots.map(function (r) {
+                    return '<option value="' + escapeHtml(r.path) + '">' + escapeHtml(r.path) + '</option>';
+                }).join('');
+            if (prevVal && currentRoots.some(function (r) { return r.path === prevVal; })) {
+                selectRoot.value = prevVal;
+            }
+        }
+
         if (!box) return;
 
         if (!currentRoots.length) {
             box.innerHTML =
-                '<div class="alert alert-warning py-2 px-3 mb-0 small">' +
+                '<div class="alert alert-warning py-2 px-3 mb-0 small w-100">' +
                 '<i class="bi bi-folder-x me-1"></i> Nenhuma pasta-mãe configurada neste PC. ' +
-                'Clique em <strong>+ Adicionar Pasta</strong> para escolher onde estão seus PDFs e DOCXs.' +
+                'Clique em <strong>+ Adicionar Pasta-Mãe</strong> para escolher onde estão seus arquivos.' +
                 '</div>';
             return;
         }
@@ -87,19 +109,17 @@
                 : ' <span class="badge bg-danger ms-1">Não encontrada</span>';
             const encoded = encodeURIComponent(r.path);
             return (
-                '<div class="d-flex align-items-center justify-content-between bg-light border rounded px-2 py-1 mb-1">' +
-                '<div class="text-truncate small me-2 text-dark" title="' + escapeHtml(r.path) + '">' +
+                '<div class="d-inline-flex align-items-center bg-light border rounded px-2 py-1 gap-2">' +
+                '<span class="small text-dark">' +
                 '<i class="bi bi-folder-fill text-warning me-1"></i>' +
                 '<code class="text-dark">' + escapeHtml(r.path) + '</code>' + existsBadge +
-                '</div>' +
-                '<div class="d-flex gap-1 flex-shrink-0">' +
-                '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 btn-abrir-pasta-mae" data-path="' + encoded + '" title="Abrir pasta no Windows Explorer">' +
+                '</span>' +
+                '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 btn-abrir-pasta-mae" data-path="' + encoded + '" title="Abrir pasta no Explorer">' +
                 '<i class="bi bi-box-arrow-up-right"></i>' +
                 '</button>' +
-                '<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 btn-remover-pasta-mae" data-path="' + encoded + '" title="Remover pasta">' +
+                '<button type="button" class="btn btn-sm btn-outline-danger py-0 px-1 btn-remover-pasta-mae" data-path="' + encoded + '" title="Remover pasta">' +
                 '<i class="bi bi-x"></i>' +
                 '</button>' +
-                '</div>' +
                 '</div>'
             );
         }).join('');
@@ -114,39 +134,110 @@
         if (e === 'xls' || e === 'xlsx') {
             return '<i class="bi bi-file-earmark-excel-fill text-success fs-5"></i>';
         }
+        if (e === 'jpg' || e === 'jpeg' || e === 'png') {
+            return '<i class="bi bi-file-earmark-image-fill text-info fs-5"></i>';
+        }
         return '<i class="bi bi-file-earmark-text-fill text-secondary fs-5"></i>';
     }
 
-    function renderResults(data) {
+    function isPreviewable(ext) {
+        const e = (ext || '').toLowerCase();
+        return e === 'pdf' || e === 'jpg' || e === 'jpeg' || e === 'png' || e === 'txt';
+    }
+
+    function showPreview(item) {
+        const title = $('tituloPreviewDocLocal');
+        const actions = $('acoesPreviewDocLocal');
+        const container = $('containerPreviewDocLocal');
+        if (!container) return;
+
+        const encPath = encodeURIComponent(item.path);
+        const viewUrl = AGENT_BASE + '/view?path=' + encPath;
+
+        if (title) {
+            title.innerHTML = '<i class="bi bi-eye me-1 text-danger"></i> ' + escapeHtml(item.name);
+        }
+        if (actions) {
+            actions.innerHTML =
+                '<button type="button" class="btn btn-sm btn-primary py-0 px-2 btn-abrir-doc-local" data-path="' + encPath + '">' +
+                '<i class="bi bi-box-arrow-up-right me-1"></i>Abrir no PC' +
+                '</button>' +
+                '<a class="btn btn-sm btn-outline-secondary py-0 px-2" href="' + viewUrl + '" target="_blank" rel="noopener" title="Abrir em nova guia">' +
+                '<i class="bi bi-arrows-fullscreen"></i>' +
+                '</a>';
+        }
+
+        const ext = (item.ext || '').toLowerCase();
+        if (ext === 'jpg' || ext === 'jpeg' || ext === 'png') {
+            container.innerHTML = '<img src="' + viewUrl + '" alt="' + escapeHtml(item.name) + '" style="max-width:100%; max-height:100%; object-fit:contain;">';
+        } else if (ext === 'pdf' || ext === 'txt') {
+            container.innerHTML = '<iframe src="' + viewUrl + '" style="width:100%; height:100%; border:0;"></iframe>';
+        } else {
+            container.innerHTML =
+                '<div class="text-center text-muted p-4">' +
+                '<i class="bi bi-file-earmark-word fs-1 text-primary d-block mb-2"></i>' +
+                '<p class="small mb-2">Arquivos <strong>.' + escapeHtml(ext) + '</strong> abrem diretamente no Microsoft Word / programa padrão do Windows.</p>' +
+                '<button type="button" class="btn btn-sm btn-primary btn-abrir-doc-local" data-path="' + encPath + '">' +
+                '<i class="bi bi-box-arrow-up-right me-1"></i>Abrir agora no PC' +
+                '</button>' +
+                '</div>';
+        }
+    }
+
+    function applyFilterAndSort(items) {
+        const selectRoot = $('selectRootDocsLocais');
+        const selectSort = $('selectSortDocsLocais');
+        const rootFilter = selectRoot ? selectRoot.value : '';
+        const sortMode = selectSort ? selectSort.value : 'recent';
+
+        let list = Array.isArray(items) ? items.slice() : [];
+        if (rootFilter) {
+            list = list.filter(function (i) { return i.root === rootFilter; });
+        }
+
+        if (sortMode === 'oldest') {
+            list.sort(function (a, b) { return (a.modified_ts || 0) - (b.modified_ts || 0); });
+        } else if (sortMode === 'name') {
+            list.sort(function (a, b) { return (a.name || '').localeCompare(b.name || '', 'pt-BR'); });
+        } else if (sortMode === 'size') {
+            list.sort(function (a, b) { return (b.size || 0) - (a.size || 0); });
+        } else {
+            list.sort(function (a, b) { return (b.modified_ts || 0) - (a.modified_ts || 0); });
+        }
+        return list;
+    }
+
+    function renderResults(items, truncated) {
         const tbody = $('tbodyResultadosDocsLocais');
         const info = $('infoResultadosDocsLocais');
         if (!tbody) return;
 
-        const items = (data && Array.isArray(data.items)) ? data.items : [];
-        const msgTrunc = (data && data.truncated) ? ' (exibindo os mais recentes)' : '';
-        if (info) info.textContent = items.length + ' arquivo(s) encontrado(s)' + msgTrunc;
+        const list = applyFilterAndSort(items);
+        const msgTrunc = truncated ? ' (limite de exibição atingido; refine os termos se precisar)' : '';
+        if (info) info.textContent = list.length + ' arquivo(s) encontrado(s)' + msgTrunc;
 
-        if (!items.length) {
+        if (!list.length) {
             tbody.innerHTML =
-                '<tr><td colspan="4" class="text-center text-muted py-4 small">' +
+                '<tr><td colspan="4" class="text-center text-muted py-5 small">' +
                 'Nenhum documento encontrado com esse filtro nas pastas-mãe configuradas.' +
                 '</td></tr>';
             return;
         }
 
-        tbody.innerHTML = items.map(function (item) {
+        tbody.innerHTML = list.map(function (item, idx) {
             const encPath = encodeURIComponent(item.path);
-            const isPdf = (item.ext || '').toLowerCase() === 'pdf';
-            const btnViewPdf = isPdf
-                ? '<a class="btn btn-sm btn-outline-danger py-0 px-2" href="' + AGENT_BASE + '/view?path=' + encPath + '" target="_blank" rel="noopener" title="Visualizar PDF no navegador"><i class="bi bi-eye"></i></a>'
+            const canPrev = isPreviewable(item.ext);
+            const btnViewPdf = canPrev
+                ? '<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 btn-preview-doc-local" data-idx="' + idx + '" title="Pré-visualizar aqui">' +
+                  '<i class="bi bi-eye"></i></button>'
                 : '';
 
             return (
-                '<tr>' +
+                '<tr class="doc-row-item" data-idx="' + idx + '">' +
                 '<td style="width: 34px;" class="text-center align-middle">' + iconForExt(item.ext) + '</td>' +
                 '<td class="align-middle">' +
                 '<div class="fw-semibold text-dark small text-break">' + escapeHtml(item.name) + '</div>' +
-                '<div class="text-muted text-truncate" style="font-size: 0.72rem; max-width: 420px;" title="' + escapeHtml(item.path) + '">' +
+                '<div class="text-muted text-truncate" style="font-size: 0.72rem; max-width: 440px;" title="' + escapeHtml(item.path) + '">' +
                 escapeHtml(item.relative) +
                 '</div>' +
                 '</td>' +
@@ -168,6 +259,9 @@
                 '</tr>'
             );
         }).join('');
+
+        // Atualiza referência ordenada para o clique de preview
+        lastItems = list;
     }
 
     async function checkHealth() {
@@ -176,7 +270,7 @@
         try {
             const res = await agentFetch('/health');
             if (res.ok && res.data && res.data.ok) {
-                updateStatusBadge(true);
+                updateStatusBadges(true);
                 renderRoots(res.data.roots || []);
                 if (alerta) alerta.classList.add('d-none');
                 if (conteudo) conteudo.classList.remove('d-none');
@@ -185,7 +279,7 @@
         } catch (e) {
             // offline
         }
-        updateStatusBadge(false);
+        updateStatusBadges(false);
         if (alerta) alerta.classList.remove('d-none');
         if (conteudo) conteudo.classList.add('d-none');
         return false;
@@ -205,92 +299,64 @@
 
         if (tbody) {
             tbody.innerHTML =
-                '<tr><td colspan="4" class="text-center text-muted py-4 small">' +
+                '<tr><td colspan="4" class="text-center text-muted py-5 small">' +
                 '<span class="spinner-border spinner-border-sm me-2"></span>Buscando nas pastas-mãe...' +
                 '</td></tr>';
         }
 
         try {
-            const url = '/search?q=' + encodeURIComponent(q) + '&ext=' + encodeURIComponent(ext) + '&limit=120';
+            const url = '/search?q=' + encodeURIComponent(q) + '&ext=' + encodeURIComponent(ext) + '&limit=200';
             const res = await agentFetch(url);
             if (res.ok && res.data && res.data.ok) {
-                renderResults(res.data);
+                allFetchedItems = res.data.items || [];
+                lastTruncated = !!res.data.truncated;
+                renderResults(allFetchedItems, lastTruncated);
             }
         } catch (e) {
             if (tbody) {
                 tbody.innerHTML =
-                    '<tr><td colspan="4" class="text-center text-danger py-3 small">' +
+                    '<tr><td colspan="4" class="text-center text-danger py-4 small">' +
                     'Falha ao consultar o Agente Local.' +
                     '</td></tr>';
             }
         }
     }
 
-    function atualizarAtalhosProcedimento() {
-        const proc = getProcedimentoAtivo();
-        const btnBoe = $('btnQuickBuscaBoeLocal');
-        const btnIp = $('btnQuickBuscaIpLocal');
+    function initDedicatedPage() {
+        const params = new URLSearchParams(window.location.search);
+        const qParam = (params.get('q') || '').trim();
+        const inputBusca = $('inputBuscaDocsLocais');
+        if (inputBusca && qParam) {
+            inputBusca.value = qParam;
+        }
 
-        if (btnBoe) {
-            if (proc.boe) {
-                btnBoe.classList.remove('d-none');
-                btnBoe.dataset.q = proc.boe;
-                btnBoe.innerHTML = '<i class="bi bi-search me-1"></i>BOE: ' + escapeHtml(proc.boe);
-            } else {
-                btnBoe.classList.add('d-none');
+        checkHealth().then(function (ok) {
+            if (ok && currentRoots.length > 0) {
+                buscar(qParam);
             }
-        }
-
-        if (btnIp) {
-            if (proc.ip) {
-                btnIp.classList.remove('d-none');
-                btnIp.dataset.q = proc.ip;
-                btnIp.innerHTML = '<i class="bi bi-search me-1"></i>IP: ' + escapeHtml(proc.ip);
-            } else {
-                btnIp.classList.add('d-none');
-            }
-        }
-    }
-
-    function init() {
-        checkHealth();
-
-        const btnAbrirModal = $('btnDocumentosLocais');
-        if (btnAbrirModal) {
-            btnAbrirModal.addEventListener('click', async function (e) {
-                e.preventDefault();
-                atualizarAtalhosProcedimento();
-                const modalEl = $('modalDocumentosLocais');
-                if (!modalEl || !window.bootstrap) return;
-                window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
-
-                const ok = await checkHealth();
-                if (ok && currentRoots.length > 0) {
-                    const proc = getProcedimentoAtivo();
-                    const inicial = proc.boe || proc.ip || '';
-                    const input = $('inputBuscaDocsLocais');
-                    if (input) input.value = inicial;
-                    buscar(inicial);
-                }
-            });
-        }
+        });
 
         const btnReconectar = $('btnReconectarAgente');
-        if (btnReconectar) {
-            btnReconectar.addEventListener('click', async function () {
+        const btnReconectarOff = $('btnReconectarAgenteOffline');
+        [btnReconectar, btnReconectarOff].forEach(function (btn) {
+            if (!btn) return;
+            btn.addEventListener('click', async function () {
                 const ok = await checkHealth();
-                if (ok && currentRoots.length > 0) {
-                    buscar();
-                }
+                if (ok && currentRoots.length > 0) buscar();
+            });
+        });
+
+        const btnBuscar = $('btnBuscarDocsLocais');
+        if (btnBuscar) btnBuscar.addEventListener('click', function () { buscar(); });
+
+        const btnLimpar = $('btnLimparBuscaDocsLocais');
+        if (btnLimpar) {
+            btnLimpar.addEventListener('click', function () {
+                if (inputBusca) inputBusca.value = '';
+                buscar('');
             });
         }
 
-        const btnBuscar = $('btnBuscarDocsLocais');
-        if (btnBuscar) {
-            btnBuscar.addEventListener('click', function () { buscar(); });
-        }
-
-        const inputBusca = $('inputBuscaDocsLocais');
         if (inputBusca) {
             inputBusca.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') {
@@ -301,35 +367,13 @@
         }
 
         const selectExt = $('selectExtDocsLocais');
-        if (selectExt) {
-            selectExt.addEventListener('change', function () { buscar(); });
-        }
+        if (selectExt) selectExt.addEventListener('change', function () { buscar(); });
 
-        const btnQuickBoe = $('btnQuickBuscaBoeLocal');
-        if (btnQuickBoe) {
-            btnQuickBoe.addEventListener('click', function () {
-                const q = this.dataset.q || '';
-                if (inputBusca) inputBusca.value = q;
-                buscar(q);
-            });
-        }
+        const selectRoot = $('selectRootDocsLocais');
+        if (selectRoot) selectRoot.addEventListener('change', function () { renderResults(allFetchedItems, lastTruncated); });
 
-        const btnQuickIp = $('btnQuickBuscaIpLocal');
-        if (btnQuickIp) {
-            btnQuickIp.addEventListener('click', function () {
-                const q = this.dataset.q || '';
-                if (inputBusca) inputBusca.value = q;
-                buscar(q);
-            });
-        }
-
-        const btnQuickRecentes = $('btnQuickListarRecentesLocal');
-        if (btnQuickRecentes) {
-            btnQuickRecentes.addEventListener('click', function () {
-                if (inputBusca) inputBusca.value = '';
-                buscar('');
-            });
-        }
+        const selectSort = $('selectSortDocsLocais');
+        if (selectSort) selectSort.addEventListener('change', function () { renderResults(allFetchedItems, lastTruncated); });
 
         const btnAddPasta = $('btnAdicionarPastaMae');
         if (btnAddPasta) {
@@ -354,6 +398,14 @@
         }
 
         document.addEventListener('click', async function (e) {
+            const chip = e.target.closest('.btn-chip-busca');
+            if (chip) {
+                const q = chip.dataset.q || '';
+                if (inputBusca) inputBusca.value = q;
+                buscar(q);
+                return;
+            }
+
             const btnRemover = e.target.closest('.btn-remover-pasta-mae');
             if (btnRemover) {
                 const path = decodeURIComponent(btnRemover.dataset.path || '');
@@ -376,6 +428,7 @@
 
             const btnAbrir = e.target.closest('.btn-abrir-pasta-mae, .btn-abrir-doc-local');
             if (btnAbrir) {
+                e.stopPropagation();
                 const path = decodeURIComponent(btnAbrir.dataset.path || '');
                 if (!path) return;
                 try {
@@ -392,6 +445,7 @@
 
             const btnRevelar = e.target.closest('.btn-revelar-doc-local');
             if (btnRevelar) {
+                e.stopPropagation();
                 const path = decodeURIComponent(btnRevelar.dataset.path || '');
                 if (!path) return;
                 try {
@@ -403,8 +457,32 @@
                 } catch (err) {
                     // ignore
                 }
+                return;
+            }
+
+            const btnPrev = e.target.closest('.btn-preview-doc-local');
+            const row = e.target.closest('.doc-row-item');
+            if (btnPrev || row) {
+                const idx = Number((btnPrev || row).dataset.idx);
+                if (!Number.isNaN(idx) && lastItems[idx]) {
+                    document.querySelectorAll('.doc-row-item.active-doc').forEach(function (el) {
+                        el.classList.remove('active-doc');
+                    });
+                    const targetRow = document.querySelector('.doc-row-item[data-idx="' + idx + '"]');
+                    if (targetRow) targetRow.classList.add('active-doc');
+                    showPreview(lastItems[idx]);
+                }
             }
         });
+    }
+
+    function init() {
+        if ($('paginaArquivosOffline')) {
+            initDedicatedPage();
+        } else {
+            // Ping discreto para manter o badge Online/Offline na sidebar
+            checkHealth();
+        }
     }
 
     if (document.readyState === 'loading') {
