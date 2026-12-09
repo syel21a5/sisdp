@@ -65,12 +65,12 @@
 
         const pageBadge = $('badgePaginaAgenteStatus');
         if (pageBadge) {
-            pageBadge.classList.remove('bg-dark', 'border-secondary', 'bg-success', 'bg-danger', 'text-white', 'border-success', 'border-danger');
+            pageBadge.classList.remove('bg-white', 'text-dark', 'bg-danger', 'text-white', 'text-success');
             if (agentOnline) {
-                pageBadge.classList.add('bg-dark', 'border-success', 'text-white');
+                pageBadge.classList.add('bg-white', 'text-dark');
                 pageBadge.innerHTML = '<span class="pulse-dot"></span> Agente Online';
             } else {
-                pageBadge.classList.add('bg-dark', 'border-danger', 'text-danger');
+                pageBadge.classList.add('bg-danger', 'text-white');
                 pageBadge.innerHTML = '<i class="bi bi-x-circle-fill"></i> Agente Offline';
             }
         }
@@ -109,12 +109,12 @@
                 : ' <span class="badge bg-danger ms-1">Não encontrada</span>';
             const encoded = encodeURIComponent(r.path);
             return (
-                '<div class="d-inline-flex align-items-center root-pill gap-2">' +
-                '<span class="small">' +
+                '<div class="d-inline-flex align-items-center root-pill-ip gap-2">' +
+                '<span class="small text-dark">' +
                 '<i class="bi bi-folder-fill text-warning me-1"></i>' +
-                '<code class="text-info">' + escapeHtml(r.path) + '</code>' + existsBadge +
+                '<code class="text-dark fw-semibold">' + escapeHtml(r.path) + '</code>' + existsBadge +
                 '</span>' +
-                '<button type="button" class="btn btn-sm btn-outline-light py-0 px-1 border-0 btn-abrir-pasta-mae" data-path="' + encoded + '" title="Abrir pasta no Explorer">' +
+                '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-1 border-0 btn-abrir-pasta-mae" data-path="' + encoded + '" title="Abrir pasta no Explorer">' +
                 '<i class="bi bi-box-arrow-up-right"></i>' +
                 '</button>' +
                 '<button type="button" class="btn btn-sm btn-outline-danger py-0 px-1 border-0 btn-remover-pasta-mae" data-path="' + encoded + '" title="Remover pasta">' +
@@ -218,7 +218,7 @@
 
         if (!list.length) {
             tbody.innerHTML =
-                '<tr><td colspan="4" class="text-center py-5 small" style="color: #94a3b8;">' +
+                '<tr><td colspan="4" class="text-center text-muted py-5 small">' +
                 '<i class="bi bi-search fs-3 d-block mb-2 opacity-50"></i>' +
                 'Nenhum documento encontrado com esse filtro nas pastas-mãe configuradas.' +
                 '</td></tr>';
@@ -229,30 +229,30 @@
             const encPath = encodeURIComponent(item.path);
             const canPrev = isPreviewable(item.ext);
             const btnViewPdf = canPrev
-                ? '<button type="button" class="btn btn-sm btn-outline-info py-1 px-2 btn-preview-doc-local" data-idx="' + idx + '" title="Pré-visualizar aqui">' +
+                ? '<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2 btn-preview-doc-local" data-idx="' + idx + '" title="Pré-visualizar aqui">' +
                   '<i class="bi bi-eye"></i></button>'
                 : '';
 
             return (
                 '<tr class="doc-row-item" data-idx="' + idx + '">' +
-                '<td style="width: 52px;" class="text-center align-middle">' + iconForExt(item.ext) + '</td>' +
+                '<td style="width: 46px;" class="ps-3 text-center align-middle">' + iconForExt(item.ext) + '</td>' +
                 '<td class="align-middle">' +
-                '<div class="fw-semibold text-white small text-break">' + escapeHtml(item.name) + '</div>' +
-                '<div class="text-truncate" style="font-size: 0.72rem; max-width: 440px; color: #94a3b8;" title="' + escapeHtml(item.path) + '">' +
-                '<i class="bi bi-folder2 me-1 text-warning opacity-75"></i>' + escapeHtml(item.relative) +
+                '<div class="fw-semibold text-dark small text-break">' + escapeHtml(item.name) + '</div>' +
+                '<div class="text-muted text-truncate" style="font-size: 0.72rem; max-width: 440px;" title="' + escapeHtml(item.path) + '">' +
+                '<i class="bi bi-folder2 me-1 text-warning"></i>' + escapeHtml(item.relative) +
                 '</div>' +
                 '</td>' +
-                '<td class="align-middle text-nowrap small" style="color: #cbd5e1;">' +
+                '<td class="align-middle text-nowrap small text-muted">' +
                 '<div>' + escapeHtml(item.modified || '-') + '</div>' +
-                '<div style="font-size: 0.72rem; color: #64748b;">' + formatBytes(item.size) + '</div>' +
+                '<div style="font-size: 0.72rem;">' + formatBytes(item.size) + '</div>' +
                 '</td>' +
-                '<td class="align-middle text-end text-nowrap">' +
+                '<td class="pe-3 align-middle text-end text-nowrap">' +
                 '<div class="btn-group btn-group-sm">' +
-                '<button type="button" class="btn btn-primary py-1 px-2 btn-abrir-doc-local" data-path="' + encPath + '" title="Abrir no programa padrão (Word/PDF)">' +
+                '<button type="button" class="btn btn-primary py-0 px-2 btn-abrir-doc-local" data-path="' + encPath + '" title="Abrir no programa padrão (Word/PDF)">' +
                 '<i class="bi bi-box-arrow-up-right me-1"></i>Abrir' +
                 '</button>' +
                 btnViewPdf +
-                '<button type="button" class="btn btn-outline-light py-1 px-2 btn-revelar-doc-local" data-path="' + encPath + '" title="Mostrar arquivo na pasta do Windows">' +
+                '<button type="button" class="btn btn-outline-secondary py-0 px-2 btn-revelar-doc-local" data-path="' + encPath + '" title="Mostrar arquivo na pasta do Windows">' +
                 '<i class="bi bi-folder2-open"></i>' +
                 '</button>' +
                 '</div>' +
@@ -295,8 +295,8 @@
         if (info) info.textContent = '';
         if (tbody) {
             tbody.innerHTML =
-                '<tr><td colspan="4" class="text-center py-5 small" style="color: #94a3b8;">' +
-                '<i class="bi bi-search fs-2 d-block mb-2 text-info opacity-75"></i>' +
+                '<tr><td colspan="4" class="text-center text-muted py-5 small">' +
+                '<i class="bi bi-search fs-2 d-block mb-2 text-primary opacity-75"></i>' +
                 escapeHtml(msg || 'Digite um termo acima (nome, BOE, IP, placa, CPF...) e pressione Enter ou clique em Buscar.') +
                 '</td></tr>';
         }
