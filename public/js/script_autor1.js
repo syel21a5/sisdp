@@ -845,6 +845,7 @@ $(document).ready(function () {
             "LAUDO TRAUMATOLOGICO",
             "LAUDO TRAUMATOLOGICO IML",
             "CERTIDAO DE ASSINATURA INDIVIDUAL",
+            "CERTIDAO NADA CONSTA POLICIA AGIL",
             "AUTO CIRCUNSTACIADO - AUTOR",
             "PERICIA PAPILOSCOPICA EM PESSOA",
             "COMUNICACAO DE APFD",

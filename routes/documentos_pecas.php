@@ -148,6 +148,17 @@ Route::middleware(['auth', 'permission:pecas'])->group(function () {
         return $processarPeca($dados, 'certidaoassinaturas.Certidao_Assinaturas_Apfd');
     })->name('certidao.assinaturas.apfd');
 
+    // ✅ CERTIDÃO NADA CONSTA - POLÍCIA ÁGIL (individual por envolvido)
+    Route::get('/certidao-nada-consta-policia-agil/{dados?}', function ($dados = null) use ($processarPeca) {
+        return $processarPeca($dados, 'pecas.CertidaoNadaConstaPoliciaAgil');
+    })->where('dados', '.*')->name('certidao.nada.consta.policia.agil');
+
+    // ✅ ROTA POST PARA GERAR O PDF DA CERTIDÃO NADA CONSTA - POLÍCIA ÁGIL
+    Route::post('/certidao-nada-consta-policia-agil-pdf', [
+        \App\Http\Controllers\Documentos\Pericias\GerarPdf_PericiaPapiloscopicaEmVeiculo_Controller::class,
+        'gerarPdf'
+    ])->name('certidao.nada.consta.policia.agil.pdf');
+
     Route::get('/rol-de-testemunhas/{dados?}', function ($dados = null) use ($processarPeca) {
         return $processarPeca($dados, 'pecas.roldetestemunhas');
     })->name('rol.testemunhas');

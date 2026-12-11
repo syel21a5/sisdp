@@ -564,7 +564,8 @@ $(document).ready(function () {
             "TERMO DE LIBERACAO DE MENOR - INFRATOR",
             "LAUDO TRAUMATOLOGICO",
             "LAUDO TRAUMATOLOGICO IML",
-            "CERTIDAO DE ASSINATURA INDIVIDUAL"
+            "CERTIDAO DE ASSINATURA INDIVIDUAL",
+            "CERTIDAO NADA CONSTA POLICIA AGIL"
         ];
 
         let selectedIndex = -1;

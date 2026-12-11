@@ -228,6 +228,9 @@
         // DEFINIAR AS ROTAS DE IMPRESSAO p/ PERICIAS OU LAUDOS AQUI ABAIXO
         "LAUDO TRAUMATOLOGICO IML": "{{ route('termo.traumatologico.iml', ['dados' => '--DADOS--']) }}",
 
+        // ✅ CERTIDÃO NADA CONSTA - POLÍCIA ÁGIL
+        "CERTIDAO NADA CONSTA POLICIA AGIL": "{{ route('certidao.nada.consta.policia.agil', ['dados' => '--DADOS--']) }}",
+
         // DEFINIAR AS ROTAS DE IMPRESSAO ( MANDADO DE PRISAO ) AQUI ABAIXO
         'OFICIOS MANDADO DE PRISAO': "{{ route('numoficio.mp', ['dados' => '--DADOS--']) }}"
     };

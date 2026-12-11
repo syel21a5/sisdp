@@ -647,6 +647,7 @@ $(document).ready(function () {
             "LAUDO TRAUMATOLOGICO",
             "LAUDO TRAUMATOLOGICO IML",
             "CERTIDAO DE ASSINATURA INDIVIDUAL",
+            "CERTIDAO NADA CONSTA POLICIA AGIL",
             "AUTO DE RECONHECIMENTO FOTOGRAFICO"
         ];
 

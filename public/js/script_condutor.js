@@ -608,6 +608,7 @@ document.addEventListener('DOMContentLoaded', function () {
             "LAUDO TRAUMATOLOGICO IML",
             "EXAME PRELIMINAR DE ENTORPECENTES",
             "PERICIA DEFINITIVA EM ENTORPECENTES",
+            "CERTIDAO NADA CONSTA POLICIA AGIL",
             "OFICIOS MANDADO DE PRISAO"
         ];
 

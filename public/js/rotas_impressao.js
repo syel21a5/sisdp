@@ -71,6 +71,7 @@ var rotasImpressaoCondutor = {
     "LAUDO TRAUMATOLOGICO": "/pericia-traumatologico/--DADOS--",
     "LAUDO TRAUMATOLOGICO IML": "/termo-traumatologico-iml/--DADOS--",
     "CERTIDAO DE ASSINATURA INDIVIDUAL": "/certidao-assinaturas-individual/--DADOS--",
+    "CERTIDAO NADA CONSTA POLICIA AGIL": "/certidao-nada-consta-policia-agil/--DADOS--",
     "CERTIDAO DE ASSINATURA APFD": "/certidao-assinaturas-apfd/--DADOS--",
     'PERICIA EM LOCAL DE CRIME': '/pericia-local-de-crime/--DADOS--',
     'EXAME PRELIMINAR DE ENTORPECENTES': '/exame-preliminar-entorpecentes',
@@ -92,6 +93,7 @@ var rotasImpressaoVitima1 = {
     "LAUDO TRAUMATOLOGICO": "/pericia-traumatologico/--DADOS--",
     "LAUDO TRAUMATOLOGICO IML": "/termo-traumatologico-iml/--DADOS--",
     "CERTIDAO DE ASSINATURA INDIVIDUAL": "/certidao-assinaturas-individual/--DADOS--",
+    "CERTIDAO NADA CONSTA POLICIA AGIL": "/certidao-nada-consta-policia-agil/--DADOS--",
     'PERICIA EM LOCAL DE CRIME': '/pericia-local-de-crime/--DADOS--',
     'PERICIA PAPILOSCOPICA EM LOCAL DE CRIME': '/pericia-papiloscopica-local-crime',
     'PERICIA DE CONFRONTACAO PAPILOSCOPICA': '/pericia-papiloscopica-confrontacao',
@@ -117,6 +119,7 @@ var rotasImpressaoTestemunha1 = {
     "LAUDO TRAUMATOLOGICO": "/pericia-traumatologico/--DADOS--",
     "LAUDO TRAUMATOLOGICO IML": "/termo-traumatologico-iml/--DADOS--",
     "CERTIDAO DE ASSINATURA INDIVIDUAL": "/certidao-assinaturas-individual/--DADOS--",
+    "CERTIDAO NADA CONSTA POLICIA AGIL": "/certidao-nada-consta-policia-agil/--DADOS--",
     'AUTO DE RECONHECIMENTO FOTOGRAFICO': '/auto-reconhecimento-fotografico/--DADOS--'
 };
 
@@ -134,7 +137,8 @@ var rotasImpressaoOutro = {
     'TERMO DE LIBERACAO DE MENOR - INFRATOR': "/liberacao-infrator/--DADOS--",
     "LAUDO TRAUMATOLOGICO": "/pericia-traumatologico/--DADOS--",
     "LAUDO TRAUMATOLOGICO IML": "/termo-traumatologico-iml/--DADOS--",
-    "CERTIDAO DE ASSINATURA INDIVIDUAL": "/certidao-assinaturas-individual/--DADOS--"
+    "CERTIDAO DE ASSINATURA INDIVIDUAL": "/certidao-assinaturas-individual/--DADOS--",
+    "CERTIDAO NADA CONSTA POLICIA AGIL": "/certidao-nada-consta-policia-agil/--DADOS--"
 };
 
 
@@ -158,6 +162,7 @@ var rotasImpressaoAutor1 = {
     "LAUDO TRAUMATOLOGICO": "/pericia-traumatologico/--DADOS--",
     "LAUDO TRAUMATOLOGICO IML": "/termo-traumatologico-iml/--DADOS--",
     "CERTIDAO DE ASSINATURA INDIVIDUAL": "/certidao-assinaturas-individual/--DADOS--",
+    "CERTIDAO NADA CONSTA POLICIA AGIL": "/certidao-nada-consta-policia-agil/--DADOS--",
     'AUTO CIRCUNSTACIADO - AUTOR': "/autocircunstanciado/--DADOS--",
     'PERICIA PAPILOSCOPICA EM PESSOA': '/pericia-papiloscopica-pessoa',
     'COMUNICACAO DE APFD': "/oficios-apfd-dinamico/--DADOS--",
