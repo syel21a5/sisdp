@@ -8,64 +8,93 @@ use Illuminate\Support\Facades\Log;
 class AiService
 {
     /**
-     * Envia um prompt para a API do DeepSeek (Externo - Rápido)
+     * Envia um prompt para o provedor de IA configurado (9Router com combos em cascata + fallback)
      */
-    public function gerarTextoDeepSeek(string $userPrompt, string $systemPrompt = 'Você é um assistente útil.', ?string $providerOverride = null): ?string
-    {
-        $providerName = $providerOverride ?? config('services.ai.default', 'deepseek');
-        $providerConfig = config("services.ai.providers.{$providerName}");
+    public function gerarTextoDeepSeek(
+        string $userPrompt,
+        string $systemPrompt = 'Você é um assistente útil.',
+        ?string $providerOverride = null,
+        ?string $modelOverride = null,
+        float $temperature = 0.3
+    ): ?string {
+        $defaultProvider = config('services.ai.default', '9router');
+        $providersToTry = $providerOverride
+            ? [$providerOverride]
+            : array_values(array_unique([$defaultProvider, '9router', 'gemini']));
 
-        $rawApiKey = $providerConfig['api_key'] ?? null;
-        $baseUrl = $providerConfig['base_url'] ?? 'https://api.deepseek.com/chat/completions';
-        $model = $providerConfig['model'] ?? 'deepseek-chat';
-
-        if (!$rawApiKey) {
-            Log::warning("{$providerName} API Key não encontrada no .env");
-            return null;
-        }
-
-        // Suporte para múltiplas chaves API (Load Balancing e Fallback)
-        $keys = [$rawApiKey];
-        if (strpos($rawApiKey, ',') !== false) {
-            $keys = array_filter(array_map('trim', explode(',', $rawApiKey)));
-            shuffle($keys); // Randomiza a ordem para balanceamento de carga
-        }
-
-        $lastError = null;
-
-        foreach ($keys as $apiKey) {
-            try {
-                Log::info("Enviando prompt para {$providerName} API (Tentativa com uma das chaves)...");
-                
-                $response = Http::timeout(60)->withHeaders([
-                    'Authorization' => "Bearer {$apiKey}",
-                    'Content-Type' => 'application/json',
-                ])->post($baseUrl, [
-                    'model' => $model,
-                    'messages' => [
-                        ['role' => 'system', 'content' => $systemPrompt],
-                        ['role' => 'user', 'content' => $userPrompt]
-                    ],
-                    'stream' => false
-                ]);
-
-                if ($response->successful()) {
-                    return $response->json('choices.0.message.content');
-                }
-
-                // Se falhar (ex: Rate Limit 429), salva o erro e tenta a próxima chave do loop
-                $lastError = "Status " . $response->status() . " - " . $response->body();
-                Log::warning("Chave falhou para {$providerName}. Tentando a próxima... Erro: {$lastError}");
-                continue;
-
-            } catch (\Exception $e) {
-                $lastError = $e->getMessage();
-                Log::warning("Exceção com uma chave do {$providerName}. Tentando a próxima... Erro: {$lastError}");
+        foreach ($providersToTry as $providerName) {
+            $providerConfig = config("services.ai.providers.{$providerName}");
+            if (!$providerConfig) {
                 continue;
             }
+
+            $rawApiKey = $providerConfig['api_key'] ?? null;
+            $baseUrl = $providerConfig['base_url'] ?? 'http://127.0.0.1:20128/v1/chat/completions';
+            $primaryModel = $modelOverride ?? ($providerConfig['model'] ?? 'vps1-combo-001');
+
+            if (!$rawApiKey) {
+                Log::warning("{$providerName} API Key não encontrada no .env");
+                continue;
+            }
+
+            // Lista de modelos/combos para tentar neste provedor (9router tenta os combos em cascata)
+            $modelsToTry = [$primaryModel];
+            if (!$modelOverride && !empty($providerConfig['fallback_models']) && is_array($providerConfig['fallback_models'])) {
+                $modelsToTry = array_values(array_unique(array_merge([$primaryModel], $providerConfig['fallback_models'])));
+            }
+
+            // Suporte para múltiplas chaves API (Load Balancing e Fallback)
+            $keys = [$rawApiKey];
+            if (strpos($rawApiKey, ',') !== false) {
+                $keys = array_filter(array_map('trim', explode(',', $rawApiKey)));
+                shuffle($keys);
+            }
+
+            $lastError = null;
+
+            foreach ($modelsToTry as $model) {
+                foreach ($keys as $apiKey) {
+                    try {
+                        Log::info("Enviando prompt para {$providerName} [modelo/combo: {$model}]...");
+
+                        $response = Http::timeout(90)->withHeaders([
+                            'Authorization' => "Bearer {$apiKey}",
+                            'Content-Type' => 'application/json',
+                        ])->post($baseUrl, [
+                            'model' => $model,
+                            'messages' => [
+                                ['role' => 'system', 'content' => $systemPrompt],
+                                ['role' => 'user', 'content' => $userPrompt]
+                            ],
+                            'temperature' => $temperature,
+                            'stream' => false
+                        ]);
+
+                        if ($response->successful()) {
+                            $content = $response->json('choices.0.message.content');
+                            if (is_string($content) && trim($content) !== '') {
+                                return $content;
+                            }
+                            $lastError = "Resposta vazia de {$providerName} ({$model})";
+                            Log::warning($lastError);
+                            continue;
+                        }
+
+                        $lastError = "Status " . $response->status() . " - " . substr($response->body(), 0, 300);
+                        Log::warning("Falha em {$providerName} ({$model}). Tentando próxima opção... Erro: {$lastError}");
+                        continue;
+
+                    } catch (\Exception $e) {
+                        $lastError = $e->getMessage();
+                        Log::warning("Exceção em {$providerName} ({$model}). Tentando próxima opção... Erro: {$lastError}");
+                        continue;
+                    }
+                }
+            }
+
+            Log::error("Todas as opções configuradas para {$providerName} falharam. Último erro: {$lastError}");
         }
 
-        Log::error("Todas as chaves configuradas para {$providerName} falharam. Último erro: {$lastError}");
         return null;
     }
 
@@ -171,40 +200,83 @@ REGRAS DE OURO PARA IDENTIFICAÇÃO E QUALIFICAÇÃO:
 
         $userMessage = "Texto do BOE para extração: \n{$texto}";
 
-        // Extração via DeepSeek (substitui Groq, que estava bloqueado por IP do datacenter)
-        Log::info("Iniciando extração via DeepSeek API...");
-        $resposta = $this->gerarTextoDeepSeek($userMessage, $systemMessage, 'deepseek');
+        // Fila de tentativas: todos os combos do 9Router em cascata + Gemini como contingência
+        $routerModels = config('services.ai.providers.9router.fallback_models', ['vps1-combo-001', 'HermesCombo-VPS1', 'vps1-combo-002']);
+        $primaryRouterModel = config('services.ai.providers.9router.model', 'vps1-combo-001');
+        $routerCombos = array_values(array_unique(array_merge([$primaryRouterModel], is_array($routerModels) ? $routerModels : [])));
 
-        if (!$resposta) {
-            Log::error("Falha ao comunicar com DeepSeek. Falha na extração.");
-            return null;
+        $tentativas = [];
+        foreach ($routerCombos as $combo) {
+            if (!empty($combo)) {
+                $tentativas[] = ['provider' => '9router', 'model' => $combo];
+            }
+        }
+        $tentativas[] = ['provider' => 'gemini', 'model' => null];
+
+        foreach ($tentativas as $tentativa) {
+            $prov = $tentativa['provider'];
+            $mod = $tentativa['model'];
+            $label = $mod ? "{$prov}:{$mod}" : $prov;
+
+            Log::info("Iniciando extração de BOE via IA ({$label})...");
+            $resposta = $this->gerarTextoDeepSeek($userMessage, $systemMessage, $prov, $mod, 0.1);
+
+            if (!$resposta) {
+                Log::warning("Sem resposta de {$label} na extração de BOE. Tentando próximo...");
+                continue;
+            }
+
+            $dados = $this->decodificarJsonBoe($resposta, $label);
+            if (is_array($dados) && !empty($dados)) {
+                Log::info("Extração de BOE concluída com sucesso via {$label}!");
+                return $dados;
+            }
+
+            Log::warning("Resposta de {$label} não pôde ser decodificada como JSON válido. Tentando próximo combo...");
         }
 
-        // Tenta limpar a resposta (remover ```json e textos extras)
-        $jsonLimpo = preg_replace('/^```json\s*|```$/m', '', $resposta);
-        $jsonLimpo = trim($jsonLimpo);
+        Log::error("Falha na extração de BOE em todos os combos do 9Router e contingência.");
+        return null;
+    }
 
-        // Tenta encontrar o bloco JSON caso haja lixo em volta
-        if (preg_match('/\{.*\}/s', $jsonLimpo, $matches)) {
+    /**
+     * Limpa tags de raciocínio (<think>), blocos markdown e decodifica o JSON do BOE com segurança.
+     */
+    private function decodificarJsonBoe(string $resposta, string $label = 'IA'): ?array
+    {
+        // Remove blocos <think>...</think> de modelos reasoning (Nemotron / DeepSeek-R1 / Qwen)
+        $limpo = preg_replace('/<think>.*?<\/think>/is', '', $resposta);
+        // Caso uma tag <think> tenha ficado aberta sem fechamento antes do JSON, corta apenas se houver </think>
+        $limpo = trim($limpo);
+
+        // Se houver bloco ```json ... ``` explícito, prioriza seu conteúdo interno
+        if (preg_match('/```(?:json)?\s*(\{.*\})\s*```/is', $limpo, $codeBlock)) {
+            $candidato = trim($codeBlock[1]);
+        } else {
+            $semFences = preg_replace('/^```(?:json)?\s*|```$/m', '', $limpo);
+            $candidato = trim($semFences);
+        }
+
+        if (preg_match('/\{.*\}/s', $candidato, $matches)) {
             $dados = json_decode($matches[0], true);
-            if (json_last_error() === JSON_ERROR_NONE) {
+            if (json_last_error() === JSON_ERROR_NONE && is_array($dados)) {
                 // TRAVA DE SEGURANÇA: Limitar endereços a 200 caracteres
-                if (isset($dados['end_fato']) && strlen($dados['end_fato']) > 200) {
+                if (isset($dados['end_fato']) && is_string($dados['end_fato']) && strlen($dados['end_fato']) > 200) {
                     $dados['end_fato'] = substr($dados['end_fato'], 0, 197) . "...";
                 }
                 if (isset($dados['envolvidos_detalhes']) && is_array($dados['envolvidos_detalhes'])) {
                     foreach ($dados['envolvidos_detalhes'] as $nome => $detalhe) {
-                        if (isset($detalhe['endereco']) && strlen($detalhe['endereco']) > 200) {
+                        if (isset($detalhe['endereco']) && is_string($detalhe['endereco']) && strlen($detalhe['endereco']) > 200) {
                             $dados['envolvidos_detalhes'][$nome]['endereco'] = substr($detalhe['endereco'], 0, 197) . "...";
                         }
                     }
                 }
                 return $dados;
             }
-            Log::error("Falha ao decodificar JSON da IA: " . json_last_error_msg());
-            Log::debug("JSON Bruto: " . $matches[0]);
+            Log::error("Falha ao decodificar JSON de {$label}: " . json_last_error_msg());
+            Log::debug("JSON Bruto ({$label}): " . substr($matches[0], 0, 1000));
         } else {
-            Log::error("IA não retornou um formato JSON válido: " . $resposta);
+            Log::error("{$label} não retornou um formato JSON válido: " . substr($resposta, 0, 500));
         }
 
         return null;

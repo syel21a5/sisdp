@@ -747,13 +747,13 @@ class PromptGeneratorController extends Controller
                 }
             }
 
-            // 2. Processar via IA (DeepSeek)
+            // 2. Processar via IA (9Router Combos + Fallback)
             $dados = $this->aiService->extrairDados($texto);
 
             if (!$dados) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'A IA não conseguiu estruturar os dados deste documento. Verifique se a API DeepSeek está configurada no .env.'
+                    'message' => 'A IA não conseguiu estruturar os dados deste documento no momento. Verifique o serviço 9Router ou tente novamente.'
                 ], 422);
             }
 

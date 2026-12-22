@@ -41,13 +41,14 @@ return [
     ],
 
     'ai' => [
-        'default' => env('AI_PROVIDER', 'deepseek'),
+        'default' => env('AI_PROVIDER', '9router'),
         
         'providers' => [
             '9router' => [
                 'api_key' => env('ROUTER_API_KEY'),
                 'base_url' => env('ROUTER_BASE_URL', 'http://127.0.0.1:20128/v1/chat/completions'),
                 'model' => env('ROUTER_MODEL', 'vps1-combo-001'),
+                'fallback_models' => array_values(array_filter(array_map('trim', explode(',', env('ROUTER_FALLBACK_MODELS', 'vps1-combo-001,HermesCombo-VPS1,vps1-combo-002'))))),
             ],
             'deepseek' => [
                 'api_key' => env('DEEPSEEK_API_KEY'),
@@ -62,7 +63,7 @@ return [
             'gemini' => [
                 'api_key' => env('GEMINI_API_KEY'),
                 'base_url' => 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
-                'model' => env('GEMINI_MODEL', 'gemini-3.5-flash'),
+                'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
             ],
         ]
     ],

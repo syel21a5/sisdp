@@ -1212,7 +1212,7 @@
             error: function (xhr) {
                 finalizarProgressoIA(false);
                 $btn.prop('disabled', false).html(originalHtml);
-                let msgErro = 'Erro ao comunicar com a IA. Verifique a chave DeepSeek no .env.';
+                let msgErro = 'Erro ao comunicar com o motor de IA (9Router). Tente novamente em instantes.';
                 if (xhr.responseJSON && xhr.responseJSON.message) {
                     msgErro = xhr.responseJSON.message;
                 }
