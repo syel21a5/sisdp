@@ -2944,7 +2944,7 @@
                                     <i class="bi bi-clipboard-check me-1"></i>Copiar Parecer
                                 </button>
                                 <button type="button" class="btn btn-sm btn-primary fw-semibold px-3" id="btnAudReanalisar" disabled>
-                                    <i class="bi bi-arrow-clockwise me-1"></i>Reanalisar Autos
+                                    <i class="bi bi-play-fill me-1"></i>Iniciar Auditoria
                                 </button>
                                 <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Fechar</button>
                             </div>

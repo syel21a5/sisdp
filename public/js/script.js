@@ -6308,6 +6308,25 @@ $(document).ready(function () {
         $('#audCountOitivas').text(totalOit === 0 ? '0 Oitivas gravadas' : `${marcadasOit} de ${totalOit} Oitiva(s)`);
     }
 
+    function mostrarEstadoProntoAuditoria() {
+        $('#audViewportParecer').html(`
+            <div class="card border-0 shadow-sm p-4 text-center my-3" style="border-radius: 10px;">
+                <div class="mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 52px; height: 52px; border-radius: 12px; background: #eff6ff; color: #1d4ed8; font-size: 1.5rem;">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h6 class="fw-bold text-dark mb-1">Acervo Pronto para Auditoria Técnica</h6>
+                <p class="text-muted small mb-3 mx-auto" style="max-width: 520px;">
+                    Verifique a base selecionada na barra superior (ou clique em <strong>Ajustar Fontes</strong> para filtrar oitivas específicas) e inicie a revisão quando desejar.
+                </p>
+                <div>
+                    <button type="button" class="btn btn-primary fw-semibold px-4 py-2 shadow-sm btn-aud-iniciar-centro" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); border: none; border-radius: 8px;">
+                        <i class="bi bi-play-fill me-1"></i>Iniciar Auditoria dos Autos
+                    </button>
+                </div>
+            </div>
+        `);
+    }
+
     function mostrarLoadingAuditoria(subtexto) {
         $('#audViewportParecer').html(`
             <div class="card border-0 shadow-sm p-4 text-center my-3" style="border-radius: 10px;">
@@ -6524,10 +6543,19 @@ $(document).ready(function () {
         $('#chkAudIncluirEnvolvidos').prop('checked', true);
         $('#audContainerOitivas').html('<small class="text-muted">Carregando...</small>');
         $('#drawerFontesAuditoria, #drawerPromptAuditoria').hide();
+        $('#btnAudCopiarParecer, #btnAudImprimirParecer').hide();
+        $('#btnAudReanalisar').prop('disabled', true).html('<i class="bi bi-play-fill me-1"></i>Iniciar Auditoria');
         $('#audTimestampStatus').html('<i class="bi bi-shield-lock me-1"></i>Uso interno — Polícia Judiciária');
+        $('#audViewportParecer').removeData('parecer-puro');
+        mostrarEstadoProntoAuditoria();
         $('#modalAuditoriaProcedimento').data('current-boe', numeroBo).modal('show');
 
-        carregarEExecutarAuditoria(numeroBo, false, true);
+        carregarEExecutarAuditoria(numeroBo, false, false);
+    });
+
+    $(document).on('click', '.btn-aud-iniciar-centro', function() {
+        const boe = $('#modalAuditoriaProcedimento').data('current-boe');
+        if (boe) carregarEExecutarAuditoria(boe, true, true);
     });
 
     $(document).on('click', '#btnToggleFontesAuditoria', function() {
