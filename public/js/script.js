@@ -6419,6 +6419,7 @@ $(document).ready(function () {
         $('#btnAudReanalisar').prop('disabled', true);
         if (dispararAnaliseIA) {
             $('#btnAudCopiarParecer, #btnAudImprimirParecer').hide();
+            $('#btnAudReanalisar').show().html('<span class="spinner-border spinner-border-sm me-1"></span>Auditando...');
             mostrarLoadingAuditoria('Compilando peças do procedimento e iniciando revisão técnica...');
         }
 
@@ -6543,8 +6544,7 @@ $(document).ready(function () {
         $('#chkAudIncluirEnvolvidos').prop('checked', true);
         $('#audContainerOitivas').html('<small class="text-muted">Carregando...</small>');
         $('#drawerFontesAuditoria, #drawerPromptAuditoria').hide();
-        $('#btnAudCopiarParecer, #btnAudImprimirParecer').hide();
-        $('#btnAudReanalisar').prop('disabled', true).html('<i class="bi bi-play-fill me-1"></i>Iniciar Auditoria');
+        $('#btnAudCopiarParecer, #btnAudImprimirParecer, #btnAudReanalisar').hide();
         $('#audTimestampStatus').html('<i class="bi bi-shield-lock me-1"></i>Uso interno — Polícia Judiciária');
         $('#audViewportParecer').removeData('parecer-puro');
         mostrarEstadoProntoAuditoria();
@@ -6740,7 +6740,7 @@ $(document).ready(function () {
                 if (meuSeq !== promptRequestSeq) return; // resposta obsoleta
                 if(resp.success) {
                     $('#textareaPromptGerado').val(resp.prompt);
-                    $('#btnCopiarPrompt').prop('disabled', false).html('<i class="bi bi-clipboard me-1"></i> Copiar Prompt').removeClass('btn-success').addClass('btn-outline-primary');
+                    $('#btnCopiarPrompt').prop('disabled', false).html('<i class="bi bi-clipboard me-1"></i> Copiar Prompt').removeClass('btn-success btn-outline-primary').addClass('btn-primary');
                     $('#btnExecutarPromptIA').prop('disabled', false);
                     
                     if(!resp.tem_historico) {
@@ -6827,9 +6827,9 @@ $(document).ready(function () {
         
         try {
             document.execCommand('copy');
-            $(this).removeClass('btn-outline-primary').addClass('btn-success').html('<i class="bi bi-check-lg"></i> Copiado!');
+            $(this).removeClass('btn-primary btn-outline-primary').addClass('btn-success').html('<i class="bi bi-check-lg"></i> Copiado!');
             setTimeout(() => {
-                $(this).removeClass('btn-success').addClass('btn-outline-primary').html('<i class="bi bi-clipboard me-1"></i> Copiar Prompt');
+                $(this).removeClass('btn-success').addClass('btn-primary').html('<i class="bi bi-clipboard me-1"></i> Copiar Prompt');
             }, 2500);
         } catch(err) {
             alert('Falha ao tentar copiar o texto.');

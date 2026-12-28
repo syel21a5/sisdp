@@ -164,7 +164,7 @@ body.modal-open {
     color: #000000;
 }
 
-.modal-footer .btn {
+.modal-footer .btn:not([class*="btn-outline-"]):not(.btn-light) {
     color: white !important;
 }
 

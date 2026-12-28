@@ -2937,14 +2937,14 @@
                                 <span class="text-muted small" id="audTimestampStatus"><i class="bi bi-shield-lock me-1"></i>Uso interno — Polícia Judiciária</span>
                             </div>
                             <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <button type="button" class="btn btn-sm btn-outline-secondary px-3" id="btnAudImprimirParecer" style="display: none;">
+                                <button type="button" class="btn btn-sm btn-dark fw-semibold px-3" id="btnAudImprimirParecer" style="display: none;">
                                     <i class="bi bi-printer me-1"></i>Imprimir
                                 </button>
-                                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold px-3" id="btnAudCopiarParecer" style="display: none;">
+                                <button type="button" class="btn btn-sm btn-success fw-semibold px-3" id="btnAudCopiarParecer" style="display: none;">
                                     <i class="bi bi-clipboard-check me-1"></i>Copiar Parecer
                                 </button>
-                                <button type="button" class="btn btn-sm btn-primary fw-semibold px-3" id="btnAudReanalisar" disabled>
-                                    <i class="bi bi-play-fill me-1"></i>Iniciar Auditoria
+                                <button type="button" class="btn btn-sm btn-primary fw-semibold px-3" id="btnAudReanalisar" style="display: none;">
+                                    <i class="bi bi-arrow-clockwise me-1"></i>Reanalisar Autos
                                 </button>
                                 <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Fechar</button>
                             </div>
@@ -3050,7 +3050,7 @@
                             <div><span class="badge bg-secondary" id="badgeTipoCrimePrompt"></span></div>
                             <div class="d-flex gap-2 flex-wrap">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
-                                <button type="button" class="btn btn-outline-primary fw-semibold" id="btnCopiarPrompt"><i class="bi bi-clipboard me-1"></i> Copiar Prompt</button>
+                                <button type="button" class="btn btn-primary fw-semibold" id="btnCopiarPrompt"><i class="bi bi-clipboard me-1"></i> Copiar Prompt</button>
                                 <button type="button" class="btn btn-success fw-bold px-3 shadow-sm" id="btnExecutarPromptIA" disabled><i class="bi bi-robot me-1"></i> Gerar com Nossa IA</button>
                             </div>
                         </div>
