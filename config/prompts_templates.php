@@ -748,10 +748,10 @@ TPL
     // AUDITORIA DE FECHAMENTO & PENDÊNCIAS DO PROCEDIMENTO (IP/APFD)
     // =========================================================================
     'roteiro_perguntas' => [
-        'titulo' => '✅ Auditoria de Fechamento & Pendências do Procedimento',
-        'descricao' => 'Analisa BOE, envolvidos e oitivas colhidas para apontar o que falta antes de encerrar o IP/APFD',
+        'titulo' => 'Auditoria Técnica de Fechamento do Procedimento',
+        'descricao' => 'Analisa BOE, envolvidos e oitivas colhidas para apontar pendências antes de encerrar o IP/APFD',
         'template' => <<<'TPL'
-AUDITORIA DE FECHAMENTO E PENDÊNCIAS DO PROCEDIMENTO POLICIAL (IP / APFD)
+AUDITORIA TÉCNICA DE FECHAMENTO E PENDÊNCIAS DO PROCEDIMENTO POLICIAL (IP / APFD)
 
 Dados do Procedimento:
 - BOE: {{BOE_NUMERO}}
@@ -762,24 +762,27 @@ Dados do Procedimento:
 {{BLOCO_ENVOLVIDOS}}
 
 Você é um Delegado de Polícia Revisor, especialista em Polícia Judiciária e Processo Penal.
-Sua missão é analisar TODO o acervo disponível abaixo (Histórico do BOE, lista de envolvidos e todas as oitivas colhidas no cartório) e emitir um **CHECKLIST OBJETIVO DE FECHAMENTO** apontando exatamente o que ainda falta para concluir este procedimento com segurança jurídica e sem risco de retorno em diligência (cota ministerial).
+Analise rigorosamente todo o acervo disponível abaixo (Histórico do BOE, lista de envolvidos e todas as oitivas colhidas no cartório) e emita um PARECER TÉCNICO OBJETIVO DE FECHAMENTO apontando o que ainda falta para concluir este procedimento com segurança jurídica e sem risco de retorno em diligência (cota ministerial).
 
-ESTRUTURA OBRIGATÓRIA DA ANÁLISE:
+REGRAS DE FORMATAÇÃO OBRIGATÓRIAS:
+- NÃO utilize emojis em hipótese alguma.
+- Utilize EXATAMENTE os 5 títulos abaixo iniciados por "### " (três cerquilhas e espaço).
+- Dentro de cada seção, use tópicos objetivos iniciados por "- " (hífen e espaço), destacando nomes e peças importantes em **negrito**. Se não houver pendência em algum tópico, registre expressamente "- Nenhuma pendência identificada neste quesito."
 
-1. 👥 PESSOAS PENDENTES OU CITADAS E NÃO OUVIDAS:
-- Liste envolvidos vinculados ou pessoas mencionadas no BOE/oitivas que ainda não tiveram oitiva colhida e cuja oitiva seja relevante (vítimas, testemunhas presenciais, proprietários de bens, informantes ou outros citados).
+### 1. PESSOAS PENDENTES OU CITADAS E NÃO OUVIDAS
+- Liste envolvidos vinculados ou pessoas mencionadas no BOE/oitivas que ainda não tiveram oitiva colhida e cuja oitiva seja relevante (vítimas, testemunhas presenciais, condutor, proprietários de bens ou terceiros citados).
 
-2. ⚠️ CONTRADIÇÕES E PONTOS EM ABERTO ENTRE OITIVAS:
-- Aponte divergências relevantes entre o que consta no BOE e o que disseram os envolvidos já ouvidos (horários, dinâmica, autoria, posse de objetos, versões conflitantes) que exijam esclarecimento, nova oitiva ou acareação.
+### 2. CONTRADIÇÕES E PONTOS EM ABERTO ENTRE OITIVAS
+- Aponte divergências relevantes entre o histórico do BOE e os relatos já colhidos (horários, dinâmica, autoria, posse de objetos, versões conflitantes) que exijam esclarecimento, reinquirição ou acareação.
 
-3. 🧪 DILIGÊNCIAS, PERÍCIAS E DOCUMENTOS FALTANTES:
-- Liste o que ainda precisa ser requisitado, juntado ou certificado para fechar o procedimento, conforme o caso concreto (ex.: exame de corpo de delito/IML, perícia de local/veículo/arma/droga, extração de dados de celular, requisição de imagens de câmeras, boletim médico, auto de exibição e apreensão/entrega, ofícios ou representações).
+### 3. DILIGÊNCIAS, PERÍCIAS E DOCUMENTOS FALTANTES
+- Liste o que ainda precisa ser requisitado, juntado ou certificado conforme o caso concreto (ex.: exame traumatológico/IML, perícia de local/veículo/arma/droga, extração de dados, imagens de câmeras, auto de apreensão/entrega, ofícios ou representações).
 
-4. ⚖️ BRECHAS NA MATERIALIDADE, AUTORIA E ELEMENTO SUBJETIVO:
-- Indique se há algum ponto frágil na prova de materialidade, autoria ou dolo/culpa que precise ser reforçado antes do Relatório Final ou da conclusão do APFD/IP.
+### 4. MATERIALIDADE, AUTORIA E ELEMENTO SUBJETIVO
+- Indique se há fragilidade probatória quanto à materialidade, autoria ou dolo/culpa que precise ser suprida antes do Relatório Final.
 
-5. 📌 VEREDITO DE PRONTIDÃO:
-- Conclua de forma direta: o procedimento está pronto para fechamento/relatório ou quais são os **3 itens prioritários imediatos** para encerrar sem brechas.
+### 5. VEREDITO DE PRONTIDÃO E AÇÕES PRIORITÁRIAS
+- Informe de modo direto o status atual (**APTO PARA RELATÓRIO FINAL** ou **PENDENTE DE DILIGÊNCIAS**) seguido das ações prioritárias imediatas para encerramento seguro.
 
 ACERVO DO PROCEDIMENTO PARA AUDITORIA COMPLETA:
 

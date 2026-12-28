@@ -6269,67 +6269,336 @@ $(document).ready(function () {
         gerarPromptApi(numeroBo, nome, papel, null);
     });
 
-    // Ação do botão Auditoria do Procedimento (IA) no cabeçalho de Partes e Envolvidos
+    // ==========================================
+    // Painel Executivo Dedicado: Auditoria Técnica do Procedimento
+    // ==========================================
+    let audRequestSeq = 0;
+
+    function coletarOitivasLocaisFormulario() {
+        const oitivasLocais = [];
+        if (typeof OcorrenciasApp !== 'undefined' && OcorrenciasApp.envolvidos && OcorrenciasApp.vinculos) {
+            ['condutores', 'vitimas', 'autores', 'testemunhas', 'outros'].forEach(tipoArr => {
+                const nomes = OcorrenciasApp.envolvidos[tipoArr] || [];
+                const vincs = OcorrenciasApp.vinculos[tipoArr] || [];
+                nomes.forEach((nomeEnv, idx) => {
+                    const v = vincs[idx];
+                    const pId = v ? (v.pessoa_id || 0) : 0;
+                    const pPapelMap = { 'condutores': 'CONDUTOR', 'vitimas': 'VITIMA', 'autores': 'AUTOR', 'testemunhas': 'TESTEMUNHA', 'outros': 'OUTRO' };
+                    const pPapel = pPapelMap[tipoArr] || 'ENVOLVIDO';
+                    const chave = `${pId}_${pPapel}`;
+                    let textoOitivaLocal = (v && v.detalhes && v.detalhes.interrogatorio) ? v.detalhes.interrogatorio : '';
+                    if (v && (v.tem_oitiva || textoOitivaLocal)) {
+                        oitivasLocais.push({ chave, pessoa_id: pId, nome: nomeEnv, papel: pPapel, texto: textoOitivaLocal });
+                    }
+                });
+            });
+        }
+        return oitivasLocais;
+    }
+
+    function atualizarPillsEscopoAuditoria() {
+        const incBoe = $('#chkAudIncluirBoe').is(':checked');
+        const incEnv = $('#chkAudIncluirEnvolvidos').is(':checked');
+        const totalOit = $('#audContainerOitivas .chk-aud-oitiva').length;
+        const marcadasOit = $('#audContainerOitivas .chk-aud-oitiva:checked').length;
+
+        $('#audPillBoe').toggleClass('active', incBoe);
+        $('#audPillEnvolvidos').toggleClass('active', incEnv);
+        $('#audPillOitivas').toggleClass('active', marcadasOit > 0);
+        $('#audCountOitivas').text(totalOit === 0 ? '0 Oitivas gravadas' : `${marcadasOit} de ${totalOit} Oitiva(s)`);
+    }
+
+    function mostrarLoadingAuditoria(subtexto) {
+        $('#audViewportParecer').html(`
+            <div class="card border-0 shadow-sm p-4 text-center my-3" style="border-radius: 10px;">
+                <div class="mb-3">
+                    <span class="spinner-border text-primary" style="width: 2rem; height: 2rem;" role="status"></span>
+                </div>
+                <h6 class="fw-bold text-dark mb-1">Elaborando Parecer Técnico de Fechamento</h6>
+                <p class="text-muted small mb-3">${subtexto || 'Cruzando histórico da ocorrência, partes qualificadas e termos de oitiva colhidos...'}</p>
+                <div class="d-flex justify-content-center flex-wrap gap-3">
+                    <span class="aud-step-dot"><i class="bi bi-file-earmark-check text-primary"></i> Exame do BOE</span>
+                    <span class="aud-step-dot"><i class="bi bi-diagram-3 text-primary"></i> Confronto de Oitivas</span>
+                    <span class="aud-step-dot"><i class="bi bi-clipboard2-pulse text-primary"></i> Diligências & Materialidade</span>
+                </div>
+            </div>
+        `);
+    }
+
+    function renderizarParecerAuditoriaHtml(texto) {
+        const limpo = (texto || '').trim();
+        if (!limpo) return '<div class="alert alert-warning mb-0">Nenhum conteúdo retornado.</div>';
+
+        // Divide pelas seções "### ..."
+        const partes = limpo.split(/^###\s+/m).map(s => s.trim()).filter(Boolean);
+        if (partes.length <= 1 && !/^###\s+/m.test(limpo)) {
+            return `<div class="aud-section-card">${formatarRespostaIaHtml(limpo)}</div>`;
+        }
+
+        const metaSecoes = [
+            { match: /PESSOAS|OUVIDAS/i, icon: 'bi-person-lines-fill', tone: '', color: '#2563eb' },
+            { match: /CONTRADI|ABERTO/i, icon: 'bi-intersect', tone: 'tone-amber', color: '#d97706' },
+            { match: /DILIG|PER[IÍ]CIA|DOCUMENTO/i, icon: 'bi-clipboard2-pulse', tone: 'tone-indigo', color: '#4f46e5' },
+            { match: /MATERIALIDADE|AUTORIA|BRECHA/i, icon: 'bi-shield-exclamation', tone: 'tone-crimson', color: '#dc2626' },
+            { match: /VEREDITO|PRONTID|PRIORIT/i, icon: 'bi-patch-check-fill', tone: 'tone-verdict', color: '#059669' }
+        ];
+
+        let html = '';
+        partes.forEach((bloco, idx) => {
+            const linhas = bloco.split('\n');
+            const tituloRaw = (linhas.shift() || '').replace(/\*\*/g, '').trim();
+            const corpoLinhas = linhas.map(l => l.trim()).filter(Boolean);
+
+            // Se for texto introdutório antes do primeiro ###, ignora se for curto ou mostra discreto
+            if (idx === 0 && !/^\d+\./.test(tituloRaw) && partes.length > 2 && corpoLinhas.length === 0) {
+                return;
+            }
+
+            let cfg = metaSecoes.find(m => m.match.test(tituloRaw)) || { icon: 'bi-card-checklist', tone: '', color: '#2563eb' };
+            const escTitulo = $('<div>').text(tituloRaw).html();
+
+            let corpoHtml = '';
+            corpoLinhas.forEach(linha => {
+                let esc = $('<div>').text(linha.replace(/^[-•*]\s*/, '')).html();
+                esc = esc.replace(/\*\*(.+?)\*\*/g, '<strong class="text-dark">$1</strong>');
+                if (/^[-•*]/.test(linha)) {
+                    corpoHtml += `<div class="aud-bullet">${esc}</div>`;
+                } else {
+                    corpoHtml += `<p class="mb-2 small text-dark" style="font-size:0.9rem; line-height:1.55;">${esc}</p>`;
+                }
+            });
+
+            if (!corpoHtml) {
+                corpoHtml = '<div class="text-muted small">Sem observações adicionais.</div>';
+            }
+
+            html += `
+                <div class="aud-section-card ${cfg.tone}">
+                    <div class="aud-section-title">
+                        <i class="bi ${cfg.icon}" style="color: ${cfg.color}; font-size: 1rem;"></i>
+                        <span>${escTitulo}</span>
+                    </div>
+                    <div>${corpoHtml}</div>
+                </div>
+            `;
+        });
+
+        return html || `<div class="aud-section-card">${formatarRespostaIaHtml(limpo)}</div>`;
+    }
+
+    function carregarEExecutarAuditoria(numeroBo, preservarSelecaoOitivas, dispararAnaliseIA) {
+        const seq = ++audRequestSeq;
+        const incluirBoe = $('#chkAudIncluirBoe').is(':checked');
+        const incluirEnv = $('#chkAudIncluirEnvolvidos').is(':checked');
+
+        const chks = $('#audContainerOitivas .chk-aud-oitiva');
+        const oitivasSelecionadas = [];
+        if (preservarSelecaoOitivas && chks.length > 0) {
+            chks.filter(':checked').each(function() { oitivasSelecionadas.push($(this).val()); });
+        }
+
+        $('#btnAudReanalisar').prop('disabled', true);
+        if (dispararAnaliseIA) {
+            $('#btnAudCopiarParecer, #btnAudImprimirParecer').hide();
+            mostrarLoadingAuditoria('Compilando peças do procedimento e iniciando revisão técnica...');
+        }
+
+        $.ajax({
+            url: '/prompt/gerar',
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            data: {
+                boe: numeroBo,
+                nome: 'PROCEDIMENTO COMPLETO',
+                papel: 'PROCEDIMENTO',
+                tipo_prompt: 'roteiro_perguntas',
+                incluir_boe: incluirBoe ? 1 : 0,
+                incluir_envolvidos: incluirEnv ? 1 : 0,
+                oitivas_ids: JSON.stringify(oitivasSelecionadas),
+                texto_boe_raw: (window.OcorrenciasApp && window.OcorrenciasApp.textoBoeImportado) ? window.OcorrenciasApp.textoBoeImportado : '',
+                texto_boe_raw_boe: (window.OcorrenciasApp && window.OcorrenciasApp.textoBoeImportadoBoe) ? window.OcorrenciasApp.textoBoeImportadoBoe : '',
+                oitivas_locais: JSON.stringify(coletarOitivasLocaisFormulario())
+            },
+            success: function(resp) {
+                if (seq !== audRequestSeq) return;
+                if (!resp.success) {
+                    $('#btnAudReanalisar').prop('disabled', false);
+                    $('#audViewportParecer').html(`<div class="alert alert-danger mb-0">${resp.message || 'Falha ao montar dados da auditoria.'}</div>`);
+                    return;
+                }
+
+                // Na primeira abertura, se houver oitivas e ainda não tínhamos renderizado os chips, marca todas e refaz a compilação 1 vez antes de chamar a IA
+                const listaOit = Array.isArray(resp.oitivas_disponiveis) ? resp.oitivas_disponiveis : [];
+                if (!preservarSelecaoOitivas) {
+                    if (listaOit.length === 0) {
+                        $('#audContainerOitivas').html('<small class="text-muted">Nenhuma oitiva gravada neste procedimento até o momento.</small>');
+                    } else {
+                        let htmlChips = '';
+                        listaOit.forEach(o => {
+                            const idChk = 'aud_oit_' + String(o.chave).replace(/[^A-Za-z0-9_-]/g, '_');
+                            htmlChips += `
+                                <label class="aud-oitiva-chip" for="${idChk}">
+                                    <input class="form-check-input mt-0 chk-aud-oitiva aud-fonte-trigger" type="checkbox" id="${idChk}" value="${o.chave}" checked>
+                                    <span class="fw-semibold text-dark">${$('<div>').text(o.nome).html()}</span>
+                                    <span class="badge bg-secondary-subtle text-secondary-emphasis">${$('<div>').text(o.papel).html()}</span>
+                                </label>
+                            `;
+                        });
+                        $('#audContainerOitivas').html(htmlChips);
+                    }
+                    atualizarPillsEscopoAuditoria();
+
+                    if (listaOit.length > 0) {
+                        carregarEExecutarAuditoria(numeroBo, true, dispararAnaliseIA);
+                        return;
+                    }
+                } else {
+                    atualizarPillsEscopoAuditoria();
+                }
+
+                $('#textareaAudPromptRaw').val(resp.prompt);
+
+                if (!dispararAnaliseIA) {
+                    $('#btnAudReanalisar').prop('disabled', false);
+                    return;
+                }
+
+                mostrarLoadingAuditoria('Analisando autos, cruzando depoimentos e verificando diligências pendentes...');
+                $('#btnAudReanalisar').html('<span class="spinner-border spinner-border-sm me-1"></span>Auditando...');
+
+                $.ajax({
+                    url: '/prompt/executar-ia',
+                    method: 'POST',
+                    headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                    timeout: 110000,
+                    data: { prompt: resp.prompt },
+                    success: function(iaResp) {
+                        if (seq !== audRequestSeq) return;
+                        $('#btnAudReanalisar').prop('disabled', false).html('<i class="bi bi-arrow-clockwise me-1"></i>Reanalisar Autos');
+                        if (iaResp.success && iaResp.resposta) {
+                            $('#audViewportParecer').data('parecer-puro', iaResp.resposta).html(renderizarParecerAuditoriaHtml(iaResp.resposta));
+                            $('#btnAudCopiarParecer, #btnAudImprimirParecer').show();
+                            const agora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                            $('#audTimestampStatus').html(`<i class="bi bi-check2-all text-success me-1"></i>Parecer atualizado às ${agora}`);
+                        } else {
+                            $('#audViewportParecer').html(`<div class="alert alert-danger mb-0"><i class="bi bi-exclamation-triangle me-2"></i>${iaResp.message || 'Não foi possível concluir a análise.'}</div>`);
+                        }
+                    },
+                    error: function(xhr) {
+                        if (seq !== audRequestSeq) return;
+                        $('#btnAudReanalisar').prop('disabled', false).html('<i class="bi bi-arrow-clockwise me-1"></i>Reanalisar Autos');
+                        let msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Falha temporária ao comunicar com o motor de análise.';
+                        $('#audViewportParecer').html(`<div class="alert alert-danger mb-0"><i class="bi bi-exclamation-triangle me-2"></i>${msg}</div>`);
+                    }
+                });
+            },
+            error: function(xhr) {
+                if (seq !== audRequestSeq) return;
+                $('#btnAudReanalisar').prop('disabled', false);
+                let msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Erro ao carregar dados do procedimento.';
+                $('#audViewportParecer').html(`<div class="alert alert-danger mb-0">${msg}</div>`);
+            }
+        });
+    }
+
     $(document).on('click', '#btnAuditoriaProcedimento', function(e) {
         e.preventDefault();
 
-        let boe = $('#inputBOE').val();
-        let boePM = $('#inputBOEPM').val();
-        let numeroBo = boe || boePM;
+        const boe = ($('#inputBOE').val() || '').trim();
+        const boePM = ($('#inputBOEPM').val() || '').trim();
+        const numeroBo = boe || boePM;
 
         if (!numeroBo) {
             OcorrenciasApp.mostrarErro("Você precisa importar um BOE ou BO PM primeiro.");
             return;
         }
 
-        $('#modalPromptGeneratorLabel').html('<i class="bi bi-clipboard2-check me-2"></i>Auditoria Inteligente do Procedimento (IP / APFD)');
-        $('#promptModalLabelEscopo').text('Procedimento Analisado:');
-        $('#promptModalNomePessoa').text('BOE ' + numeroBo + ' — Fechamento & Pendências');
-        $('#promptModalPapelPessoa').text('AUDITORIA GERAL');
-        $('#blocoSelectTipoPrompt').hide();
-        $('#wrapperTextareaPrompt').hide();
-        $('#btnTogglePromptTecnico').show().html('<i class="bi bi-code-slash me-1"></i>Ver Prompt Técnico');
-        $('#labelTextareaPrompt').html('<i class="bi bi-clipboard2-check me-2 text-success"></i>2. Relatório de Auditoria (IA):');
-        $('#btnAtualizarPromptManual').hide();
-        $('#btnCopiarPrompt').hide();
-        $('#btnExecutarPromptIA').html('<i class="bi bi-arrow-clockwise me-1"></i> Reanalisar Procedimento');
-        $('#tituloResultadoIA').html('<i class="bi bi-clipboard2-check-fill me-1"></i>Parecer de Fechamento & Pendências do Procedimento');
+        const ipNum = ($('#inputIP').val() || '').trim();
+        const delegacia = ($('#inputDelegacia').val() || '').trim();
+        const partesSub = [`BOE ${numeroBo}`];
+        if (ipNum && ipNum !== '0000.0000.000000-00') partesSub.push(`IP ${ipNum}`);
+        if (delegacia) partesSub.push(delegacia);
 
-        $('#selectTipoPrompt').html('<option value="roteiro_perguntas" selected>Auditoria de Fechamento</option>').prop('disabled', false);
-        $('#textareaPromptGerado').val('Aguarde, analisando BOE, envolvidos e oitivas do procedimento...');
-        $('#badgeTipoCrimePrompt').text('Analisando...');
-        $('#avisoHistoricoFaltando').hide();
-        $('#btnCopiarPrompt').prop('disabled', true);
-        $('#btnExecutarPromptIA').prop('disabled', true);
-        $('#containerRespostaIA').show();
-        $('#boxRespostaIA').html('<div class="text-muted py-4 text-center"><span class="spinner-border spinner-border-sm text-success me-2"></span>Coletando BOE, envolvidos e oitivas para iniciar a auditoria...</div>');
-        $('#btnCopiarRespostaIA').hide();
+        $('#audModalSubtitulo').text(partesSub.join('  •  '));
+        $('#chkAudIncluirBoe').prop('checked', true);
+        $('#chkAudIncluirEnvolvidos').prop('checked', true);
+        $('#audContainerOitivas').html('<small class="text-muted">Carregando...</small>');
+        $('#drawerFontesAuditoria, #drawerPromptAuditoria').hide();
+        $('#audTimestampStatus').html('<i class="bi bi-shield-lock me-1"></i>Uso interno — Polícia Judiciária');
+        $('#modalAuditoriaProcedimento').data('current-boe', numeroBo).modal('show');
 
-        $('#chkPromptIncluirBoe').prop('checked', true);
-        $('#chkPromptIncluirEnvolvidos').prop('checked', true);
-        $('#containerOitivasDisponiveis').html('<small class="text-muted italic"><i class="bi bi-info-circle"></i> Carregando oitivas realizadas...</small>');
-
-        $('#modalPromptGenerator').data('current-boe', numeroBo)
-                                 .data('current-nome', 'PROCEDIMENTO COMPLETO')
-                                 .data('current-papel', 'PROCEDIMENTO')
-                                 .data('auto-marcar-oitivas', true)
-                                 .data('auto-executar-ia', true);
-
-        $('#modalPromptGenerator').modal('show');
-
-        gerarPromptApi(numeroBo, 'PROCEDIMENTO COMPLETO', 'PROCEDIMENTO', 'roteiro_perguntas');
+        carregarEExecutarAuditoria(numeroBo, false, true);
     });
 
-    // Alternar visualização do prompt técnico recolhido no modo Auditoria
-    $(document).on('click', '#btnTogglePromptTecnico', function() {
-        const $wrap = $('#wrapperTextareaPrompt');
-        if ($wrap.is(':visible')) {
-            $wrap.slideUp(150);
-            $(this).html('<i class="bi bi-code-slash me-1"></i>Ver Prompt Técnico');
-        } else {
-            $wrap.slideDown(150);
-            $(this).html('<i class="bi bi-eye-slash me-1"></i>Ocultar Prompt');
-        }
+    $(document).on('click', '#btnToggleFontesAuditoria', function() {
+        $('#drawerPromptAuditoria').hide();
+        $('#drawerFontesAuditoria').slideToggle(150);
+    });
+
+    $(document).on('click', '#btnTogglePromptAuditoria', function() {
+        $('#drawerFontesAuditoria').hide();
+        $('#drawerPromptAuditoria').slideToggle(150);
+    });
+
+    $(document).on('change', '.aud-fonte-trigger', function() {
+        const boe = $('#modalAuditoriaProcedimento').data('current-boe');
+        if (boe) carregarEExecutarAuditoria(boe, true, false);
+    });
+
+    $(document).on('click', '#btnAudMarcarTodasOitivas', function() {
+        const chks = $('#audContainerOitivas .chk-aud-oitiva');
+        if (!chks.length) return;
+        const algumDesmarcado = chks.filter(':not(:checked)').length > 0;
+        chks.prop('checked', algumDesmarcado);
+        const boe = $('#modalAuditoriaProcedimento').data('current-boe');
+        if (boe) carregarEExecutarAuditoria(boe, true, false);
+    });
+
+    $(document).on('click', '#btnAudReanalisar', function() {
+        const boe = $('#modalAuditoriaProcedimento').data('current-boe');
+        if (boe) carregarEExecutarAuditoria(boe, true, true);
+    });
+
+    $(document).on('click', '#btnAudCopiarParecer', function() {
+        const texto = $('#audViewportParecer').data('parecer-puro') || $('#audViewportParecer').text();
+        if (!texto) return;
+        const $btn = $(this);
+        navigator.clipboard.writeText(texto).then(() => {
+            $btn.html('<i class="bi bi-check-lg me-1"></i>Copiado!');
+            setTimeout(() => $btn.html('<i class="bi bi-clipboard-check me-1"></i>Copiar Parecer'), 2200);
+        });
+    });
+
+    $(document).on('click', '#btnAudCopiarPromptRaw', function() {
+        const texto = $('#textareaAudPromptRaw').val();
+        if (!texto) return;
+        const $btn = $(this);
+        navigator.clipboard.writeText(texto).then(() => {
+            $btn.html('<i class="bi bi-check-lg me-1"></i>Copiado!');
+            setTimeout(() => $btn.html('<i class="bi bi-clipboard me-1"></i>Copiar Prompt'), 2200);
+        });
+    });
+
+    $(document).on('click', '#btnAudImprimirParecer', function() {
+        const subtitulo = $('#audModalSubtitulo').text();
+        const htmlCards = $('#audViewportParecer').html();
+        const win = window.open('', '_blank', 'width=900,height=750');
+        if (!win) return;
+        win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Parecer de Auditoria — ${subtitulo}</title>
+            <style>
+                body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 28px; }
+                .hdr { border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 18px; }
+                .hdr h2 { margin: 0; font-size: 17px; color: #0f172a; text-transform: uppercase; }
+                .hdr div { font-size: 12px; color: #475569; margin-top: 4px; }
+                .aud-section-card { border: 1px solid #cbd5e1; border-left: 4px solid #1e3a8a; border-radius: 6px; padding: 12px 15px; margin-bottom: 12px; page-break-inside: avoid; }
+                .aud-section-title { font-weight: 700; font-size: 12.5px; text-transform: uppercase; margin-bottom: 8px; color: #0f172a; }
+                .aud-bullet { padding-left: 12px; margin-bottom: 5px; font-size: 13px; line-height: 1.5; position: relative; }
+                .aud-bullet::before { content: "•"; position: absolute; left: 0; color: #334155; }
+            </style></head><body>
+            <div class="hdr"><h2>Auditoria Técnica de Fechamento do Procedimento</h2><div>${subtitulo} — Gerado em ${new Date().toLocaleString('pt-BR')}</div></div>
+            ${htmlCards}
+            <script>window.onload = function(){ window.print(); };<\/script></body></html>`);
+        win.document.close();
     });
 
     // Quando o usuário alterna fontes de informação ou tipo de prompt

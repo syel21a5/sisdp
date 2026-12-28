@@ -285,8 +285,8 @@
                                         </span>
                                         <div class="d-flex align-items-center gap-2">
                                             <small class="text-muted d-none d-md-inline" style="font-size: 0.78rem;">Clique no botão correspondente para qualificar ou nos chips para editar</small>
-                                            <button type="button" class="btn btn-sm btn-outline-success fw-semibold py-1 px-2" id="btnAuditoriaProcedimento" title="Gerar prompt de auditoria de fechamento e pendências de todo o procedimento">
-                                                <i class="bi bi-clipboard2-check me-1"></i>Auditoria do Procedimento (IA)
+                                            <button type="button" class="btn btn-sm fw-semibold py-1 px-3 shadow-sm" id="btnAuditoriaProcedimento" style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; border: none; border-radius: 6px; font-size: 0.78rem;" title="Executar auditoria técnica de fechamento e pendências do procedimento">
+                                                <i class="bi bi-shield-check me-1 text-info"></i>Auditoria do Procedimento
                                             </button>
                                         </div>
                                     </div>
@@ -2747,7 +2747,213 @@
                 </div>
             </div>
 
-            <!-- Modal Gerador de Prompts (Novo) -->
+            <!-- Modal Dedicado: Auditoria Executiva de Fechamento do Procedimento -->
+            <style>
+                #modalAuditoriaProcedimento .aud-header {
+                    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+                    color: #fff;
+                    border-bottom: 1px solid rgba(255,255,255,0.12);
+                }
+                #modalAuditoriaProcedimento .aud-icon-box {
+                    width: 42px; height: 42px;
+                    border-radius: 10px;
+                    background: rgba(255,255,255,0.12);
+                    border: 1px solid rgba(255,255,255,0.2);
+                    display: flex; align-items: center; justify-content: center;
+                    font-size: 1.25rem; color: #93c5fd;
+                }
+                #modalAuditoriaProcedimento .aud-scope-bar {
+                    background: #f8fafc;
+                    border-bottom: 1px solid #e2e8f0;
+                }
+                #modalAuditoriaProcedimento .aud-pill {
+                    display: inline-flex; align-items: center; gap: 6px;
+                    padding: 4px 10px; border-radius: 6px;
+                    font-size: 0.78rem; font-weight: 600;
+                    background: #fff; border: 1px solid #cbd5e1; color: #334155;
+                }
+                #modalAuditoriaProcedimento .aud-pill.active {
+                    background: #eff6ff; border-color: #93c5fd; color: #1d4ed8;
+                }
+                #modalAuditoriaProcedimento .aud-drawer {
+                    background: #f1f5f9;
+                    border-bottom: 1px solid #cbd5e1;
+                }
+                #modalAuditoriaProcedimento .aud-oitiva-chip {
+                    display: inline-flex; align-items: center; gap: 6px;
+                    background: #fff; border: 1px solid #cbd5e1; border-radius: 6px;
+                    padding: 5px 10px; font-size: 0.8rem; cursor: pointer;
+                    transition: all 0.15s ease;
+                }
+                #modalAuditoriaProcedimento .aud-oitiva-chip:hover {
+                    border-color: #64748b;
+                }
+                #modalAuditoriaProcedimento .aud-body {
+                    background: #f1f5f9;
+                    max-height: 66vh;
+                    overflow-y: auto;
+                }
+                #modalAuditoriaProcedimento .aud-section-card {
+                    background: #fff;
+                    border: 1px solid #e2e8f0;
+                    border-left: 4px solid #2563eb;
+                    border-radius: 8px;
+                    padding: 14px 18px;
+                    margin-bottom: 12px;
+                    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+                }
+                #modalAuditoriaProcedimento .aud-section-card.tone-amber { border-left-color: #d97706; }
+                #modalAuditoriaProcedimento .aud-section-card.tone-indigo { border-left-color: #4f46e5; }
+                #modalAuditoriaProcedimento .aud-section-card.tone-crimson { border-left-color: #dc2626; }
+                #modalAuditoriaProcedimento .aud-section-card.tone-verdict {
+                    border-left-color: #059669;
+                    background: linear-gradient(to right, #f0fdf4, #ffffff 35%);
+                    border-color: #bbf7d0;
+                }
+                #modalAuditoriaProcedimento .aud-section-title {
+                    font-size: 0.84rem;
+                    font-weight: 700;
+                    letter-spacing: 0.02em;
+                    text-transform: uppercase;
+                    color: #0f172a;
+                    display: flex; align-items: center; gap: 8px;
+                    margin-bottom: 8px;
+                    padding-bottom: 6px;
+                    border-bottom: 1px solid #f1f5f9;
+                }
+                #modalAuditoriaProcedimento .aud-bullet {
+                    position: relative;
+                    padding-left: 16px;
+                    margin-bottom: 6px;
+                    font-size: 0.9rem;
+                    color: #334155;
+                    line-height: 1.55;
+                }
+                #modalAuditoriaProcedimento .aud-bullet::before {
+                    content: "";
+                    position: absolute; left: 2px; top: 9px;
+                    width: 6px; height: 6px; border-radius: 50%;
+                    background: #64748b;
+                }
+                #modalAuditoriaProcedimento .aud-step-dot {
+                    display: inline-flex; align-items: center; gap: 6px;
+                    font-size: 0.78rem; color: #64748b; font-weight: 500;
+                }
+            </style>
+            <div class="modal fade" id="modalAuditoriaProcedimento" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-xl modal-dialog-centered">
+                    <div class="modal-content border-0 shadow-lg overflow-hidden" style="border-radius: 12px;">
+                        <!-- Cabeçalho Institucional -->
+                        <div class="modal-header aud-header py-3 px-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="aud-icon-box">
+                                    <i class="bi bi-shield-check"></i>
+                                </div>
+                                <div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <h5 class="modal-title fw-bold mb-0" style="font-size: 1.08rem; letter-spacing: -0.01em;">Auditoria Técnica de Fechamento do Procedimento</h5>
+                                        <span class="badge bg-white bg-opacity-10 text-light border border-light border-opacity-25 fw-semibold" style="font-size: 0.68rem;">REVISÃO AUTOMATIZADA</span>
+                                    </div>
+                                    <div class="text-light text-opacity-75 small mt-1" id="audModalSubtitulo" style="font-size: 0.8rem;">
+                                        BOE —
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+
+                        <!-- Barra Compacta de Acervo Auditado -->
+                        <div class="aud-scope-bar py-2 px-4 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <span class="text-uppercase fw-bold text-secondary" style="font-size: 0.7rem; letter-spacing: 0.04em;">Base Auditada:</span>
+                                <span class="aud-pill active" id="audPillBoe"><i class="bi bi-file-earmark-text"></i> Histórico do BOE</span>
+                                <span class="aud-pill active" id="audPillEnvolvidos"><i class="bi bi-people"></i> Partes Vinculadas</span>
+                                <span class="aud-pill active" id="audPillOitivas"><i class="bi bi-chat-square-quote"></i> <span id="audCountOitivas">Carregando oitivas...</span></span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 fw-semibold" id="btnToggleFontesAuditoria" style="font-size: 0.76rem;">
+                                    <i class="bi bi-sliders me-1"></i>Ajustar Fontes
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2" id="btnTogglePromptAuditoria" style="font-size: 0.76rem;" title="Inspecionar prompt técnico enviado">
+                                    <i class="bi bi-code-slash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Gaveta Recolhível: Ajuste de Fontes (fechada por padrão) -->
+                        <div class="aud-drawer py-3 px-4" id="drawerFontesAuditoria" style="display: none;">
+                            <div class="row g-3 align-items-start">
+                                <div class="col-md-4 border-end">
+                                    <div class="fw-bold text-dark small mb-2">Documentos Base</div>
+                                    <div class="form-check form-switch mb-1">
+                                        <input class="form-check-input aud-fonte-trigger" type="checkbox" id="chkAudIncluirBoe" checked>
+                                        <label class="form-check-label small fw-semibold" for="chkAudIncluirBoe">Histórico Bruto do BOE</label>
+                                    </div>
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input aud-fonte-trigger" type="checkbox" id="chkAudIncluirEnvolvidos" checked>
+                                        <label class="form-check-label small fw-semibold" for="chkAudIncluirEnvolvidos">Relação de Envolvidos Vinculados</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <span class="fw-bold text-dark small">Oitivas Concluídas no Cartório</span>
+                                        <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="btnAudMarcarTodasOitivas" style="font-size: 0.75rem;">Marcar / Desmarcar Todas</button>
+                                    </div>
+                                    <div id="audContainerOitivas" class="d-flex flex-wrap gap-2">
+                                        <small class="text-muted">Carregando...</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Gaveta Recolhível: Prompt Técnico (fechada por padrão) -->
+                        <div class="bg-dark p-3 border-bottom" id="drawerPromptAuditoria" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <small class="text-light text-opacity-75 fw-semibold">Prompt Técnico Compilado</small>
+                                <button type="button" class="btn btn-sm btn-outline-light py-0 px-2" id="btnAudCopiarPromptRaw" style="font-size: 0.74rem;"><i class="bi bi-clipboard me-1"></i>Copiar Prompt</button>
+                            </div>
+                            <textarea class="form-control bg-black text-light border-secondary" id="textareaAudPromptRaw" rows="6" style="font-family: 'Fira Code', Consolas, monospace; font-size: 11.5px;"></textarea>
+                        </div>
+
+                        <!-- Corpo Principal: Parecer Estruturado -->
+                        <div class="modal-body aud-body p-4" id="audViewportParecer">
+                            <div class="card border-0 shadow-sm p-4 text-center my-3">
+                                <div class="mb-2">
+                                    <span class="spinner-border text-primary" style="width: 2rem; height: 2rem;" role="status"></span>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-1">Auditando Autos do Procedimento</h6>
+                                <p class="text-muted small mb-3">Cruzando histórico da ocorrência, partes qualificadas e termos de oitiva colhidos...</p>
+                                <div class="d-flex justify-content-center flex-wrap gap-3">
+                                    <span class="aud-step-dot"><i class="bi bi-check2-circle text-primary"></i> Leitura do BOE</span>
+                                    <span class="aud-step-dot"><i class="bi bi-check2-circle text-primary"></i> Confronto de Oitivas</span>
+                                    <span class="aud-step-dot"><i class="bi bi-check2-circle text-primary"></i> Verificação Probatória</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rodapé Executivo -->
+                        <div class="modal-footer bg-white border-top py-2 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="text-muted small" id="audTimestampStatus"><i class="bi bi-shield-lock me-1"></i>Uso interno — Polícia Judiciária</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary px-3" id="btnAudImprimirParecer" style="display: none;">
+                                    <i class="bi bi-printer me-1"></i>Imprimir
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-primary fw-semibold px-3" id="btnAudCopiarParecer" style="display: none;">
+                                    <i class="bi bi-clipboard-check me-1"></i>Copiar Parecer
+                                </button>
+                                <button type="button" class="btn btn-sm btn-primary fw-semibold px-3" id="btnAudReanalisar" disabled>
+                                    <i class="bi bi-arrow-clockwise me-1"></i>Reanalisar Autos
+                                </button>
+                                <button type="button" class="btn btn-sm btn-secondary px-3" data-bs-dismiss="modal">Fechar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Gerador de Prompts (Envolvidos Individuais) -->
             <div class="modal fade" id="modalPromptGenerator" tabindex="-1" aria-labelledby="modalPromptGeneratorLabel" aria-hidden="true">
                 <div class="modal-dialog modal-lg modal-dialog-centered">
                     <div class="modal-content border-0 shadow-lg">
