@@ -69,6 +69,7 @@ Route::middleware(['auth'])->group(function () {
     // CENTRAL DE CRIMES CIBERNÉTICOS & OFÍCIOS
     // =====================================
     Route::get('/crimes-ciberneticos', [\App\Http\Controllers\CrimesCiberneticosController::class, 'index'])->name('crimes.ciberneticos');
+    Route::get('/ciberneticos/buscar-procedimento', [\App\Http\Controllers\CrimesCiberneticosController::class, 'buscarProcedimento'])->name('ciberneticos.buscar_procedimento');
     Route::match(['get', 'post'], '/ciberneticos/oficio-bacen/{dados?}', [\App\Http\Controllers\CrimesCiberneticosController::class, 'oficioBacen'])->name('ciberneticos.oficio_bacen');
     Route::match(['get', 'post'], '/ciberneticos/oficio-banco-digital/{dados?}', [\App\Http\Controllers\CrimesCiberneticosController::class, 'oficioBancoDigital'])->name('ciberneticos.oficio_banco_digital');
     Route::match(['get', 'post'], '/ciberneticos/oficio-meta/{dados?}', [\App\Http\Controllers\CrimesCiberneticosController::class, 'oficioMeta'])->name('ciberneticos.oficio_meta');

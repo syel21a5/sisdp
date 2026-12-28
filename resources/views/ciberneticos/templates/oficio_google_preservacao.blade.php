@@ -1,39 +1,40 @@
-<p style="line-height: 1.6; margin-bottom: 14px;">Ofício nº <strong>{{ $numeroOficio ?? "______" }}</strong>	                         {{ $dadosArray["cidade"] ?? "Afogados da Ingazeira" }} - PE, {{ date("d/m/Y") }}.</p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Referência: <strong>BOE nº {{ $dadosArray["boe"] ?? "____________________" }}</strong></p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">De: <strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Delegado(a) de Polícia Titular da {{ $dadosArray["delegacia"] ?? "167ª Circunscrição Policial de Afogados da Ingazeira" }}</p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Para: <strong>GOOGLE LLC, 1600 AMPHITHEATRE PARKWAY, MOUNTAIN VIEW, CA 94043</strong></p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Senhor(a) Diretor(a),</p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, pela Autoridade Policial subscritora, com fulcro no art. 15 §3º da lei Federal nº 12.965/2014 (<strong>Marco Civil</strong>), Lei Federal nº12.850/2013 (<strong>Lei sobre “Organizações Criminosas”</strong>), e  do art 2º, da Lei nº 12.830/2013, vem por intermédio deste, REQUISITAR, a <strong>PRESERVAÇÃO DOS DADOS</strong>, das seguintes Contas Google:</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">xxxxxxxxxxxxxxx@gmail.com</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">xxxxxxxxxxxxxxx@gmail.com</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">xxxxxxxxxxxxxxx@gmail.com</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Os dados objeto da preservados são referentes aos produtos e serviços da Google abaixo indicados, durante operíodo de <strong>XX de </strong><strong>xxxxxxxxx</strong><strong> de 20XX a XX de </strong><strong>xxxxxxxx</strong><strong> de 20XX</strong>:</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Dados Cadastrais;</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Registro de Conexões (IPs);</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Conteúdo do Google Fotos;</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Conteúdo armazenado em nuvem, no Google Drive (incluindo backup de WhatsApp e Google One);</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Caixa de correio eletrônico (Gmail);</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Histórico de localização e deslocamento (locationhistory);</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">As consultas (pesquisas) realizadas pelos usuários dos dispositivos;</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">A lista de Contato dos alvos;</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Informações do Google Agenda (Calendar).</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Esta solicitação se faz necessária, uma vez que os usuários destas contas são suspeitos de integrarem uma organização criminosa, responsável pela prática de homicídios em decorrência do tráfico de drogas, além de crimes patrimoniais.</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Requisito, ainda, que os usuários das contas não sejam notificados a cerca desta solicitação, uma vez que se trata de procedimento sigiloso, sob pena de incorrer no crime previsto no Art. 2º, § 1º, da Lei nº 12.830/2013.</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Em razão da necessária celeridade exigida pelo caso, <strong>SOLICITO </strong>ainda, que as informações sejam encaminhadas, no <strong>prazo de 72 horas</strong>, para o email funcional {{ $dadosArray["email_delegacia"] ?? "dp167circ.afogados@policiacivil.pe.gov.br" }}.</p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;">Atenciosamente,</p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>Delegado(a)</strong><strong> de Polícia</strong></p>
-<p><br /></p>
+@include('ciberneticos.components.cabecalho_oficio', [
+    'destinatario' => 'GOOGLE BRASIL INTERNET LTDA. / GOOGLE LLC — Law Enforcement Request System (LERS)',
+    'assunto' => 'REQUISIÇÃO DE PRESERVAÇÃO CAUTELAR DE DADOS E REGISTROS (ART. 13 E 15 DO MARCO CIVIL)'
+])
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, pela Autoridade Policial subscritora, com fulcro nos arts. 13, §2º e 15, §§1º e 2º da Lei Federal nº 12.965/2014 (Marco Civil da Internet) e art. 2º, §2º da Lei Federal nº 12.830/2013, vem por intermédio deste <strong>REQUISITAR A PRESERVAÇÃO CAUTELAR IMEDIATA</strong>, pelo prazo mínimo de 180 (cento e oitenta) dias (até ulterior processamento da respectiva ordem judicial de quebra de sigilo), de todos os dados e metadados vinculados à(s) Conta(s) Google abaixo indicada(s):
+</p>
+
+@php $emails = $dadosArray['lista_emails'] ?? []; @endphp
+<table class="tabela-dados" style="width: 100%; border-collapse: collapse; margin: 18px 0;">
+    <thead>
+        <tr style="background-color: #f2f2f2;">
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 12%; text-align: center;">Item</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 53%; text-align: left;">Conta / Endereço Eletrônico Alvo</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 35%; text-align: left;">Período Requisitado</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse($emails as $idx => $em)
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">{{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>{{ $em }}</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @empty
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">01</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>[Informar e-mail / conta alvo]</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @endforelse
+    </tbody>
+</table>
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    A preservação deve abranger integralmente: (a) Dados Cadastrais e dispositivos vinculados (IMEIs/Android ID); (b) Registros de Conexão e Acesso (IPs, portas lógicas e timestamps UTC); (c) Conteúdo do Gmail; (d) Google Fotos e metadados EXIF; (e) Google Drive (incluindo backups de WhatsApp e Google One); (f) Histórico de Localização (Google Maps / Waze); (g) Histórico de Pesquisas, Contatos e Google Calendar.
+</p>
+
+@include('ciberneticos.components.rodape_oficio')

@@ -1,65 +1,43 @@
-<p style="line-height: 1.6; margin-bottom: 14px;">Ofício nº <strong>{{ $numeroOficio ?? "______" }}</strong>	                         {{ $dadosArray["cidade"] ?? "Afogados da Ingazeira" }} - PE, {{ date("d/m/Y") }}.</p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Referência: <strong>BOE nº {{ $dadosArray["boe"] ?? "____________________" }}</strong></p>
-<p><br /></p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">De: <strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Delegado(a) de Polícia Titular da {{ $dadosArray["delegacia"] ?? "167ª Circunscrição Policial de Afogados da Ingazeira" }}</p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Para: <strong>Diretor(a) da XXXXXXXXXXXXXXXXX S.A.</strong></p>
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Senhor(a) Diretor(a),</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, pela Autoridade Policial subscritora, com fulcro no artigo art. 10 §3º da lei Federal nº 12.965/2014 (<strong>Marco Civil</strong>), e do art 2º, da Lei nº 12.830/2013, vem por intermédio deste, solicitar os <strong>DADOS CADASTRAIS DO</strong><strong>S</strong><strong> USUÁRIO</strong><strong>S</strong><strong>/CLIENTE</strong><strong>S</strong>, que utilizaram as conexões de internet nos dias e horários, conforme tabela abaixo:</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">   *Trata-se do horário <strong>(GMT00:00)</strong>	</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Em caso de utilização de <strong>CGNAT</strong>, solicito que seja fornecida a relação de todos os clientes que encontravam-se conectados nos dias e horários descritos.</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Tratando-se de conexão de telefonia móvel, solicito os <strong>IMEIs</strong> vinculados nos últimos 12 meses. </p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Em razão da necessária celeridade exigida pelo caso, <strong>SOLICITO </strong>ainda, que as informações sejam encaminhadas, no <strong>prazo de 72 horas</strong>, para os emails {{ $dadosArray["email_delegacia"] ?? "dp167circ.afogados@policiacivil.pe.gov.br" }} e <strong>xxxxxxxxxxxxxx</strong><strong>@</strong><strong>gmail</strong><strong>/ou/</strong><strong>hotmail.com</strong>.</p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;">Atenciosamente,</p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>Delegado(a)</strong><strong> de Polícia</strong></p>
-<p><br /></p>
-<table class="table table-bordered table-sm" style="width: 100%; margin-bottom: 15px;">
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">IP ANDDRESS</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">PORTA</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">DATA</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">HORA GMT*</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">XXX.XXX.XXX.XXX</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">XX/XX/XXXX</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">00:00:00</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">XXX.XXX.XXX.XXX</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">XX/XX/XXXX</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">00:00:00</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">XXX.XXX.XXX.XXX</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">XX/XX/XXXX</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">00:00:00</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">XXX.XXX.XXX.XXX</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">XX/XX/XXXX</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">00:00:00</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">XXX.XXX.XXX.XXX</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">XX/XX/XXXX</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">00:00:00</td>
-</tr>
+@include('ciberneticos.components.cabecalho_oficio', [
+    'destinatario' => !empty($dadosArray['operadora_nome']) ? mb_strtoupper($dadosArray['operadora_nome'], 'UTF-8') : 'OPERADORA DE TELECOMUNICAÇÕES / PROVEDOR DE CONEXÃO À INTERNET',
+    'assunto' => 'REQUISIÇÃO DE DADOS CADASTRAIS DE ASSINANTE POR CONEXÃO IP + PORTA LÓGICA + UTC (CGNAT)'
+])
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, pela Autoridade Policial subscritora, com fulcro no art. 10, §3º da Lei Federal nº 12.965/2014 (Marco Civil da Internet), art. 15 da Lei Federal nº 12.850/2013 e art. 2º, §2º da Lei Federal nº 12.830/2013, vem por intermédio deste <strong>REQUISITAR</strong> os <strong>DADOS CADASTRAIS COMPLETOS DO ASSINANTE/USUÁRIO</strong> (nome completo, CPF/CNPJ, filiação, endereço de instalação e cobrança completo, telefones de contato e e-mail) que utilizou a(s) conexão(ões) de internet abaixo discriminada(s):
+</p>
+
+@php $conexoes = $dadosArray['lista_conexoes_ip'] ?? []; @endphp
+<table class="tabela-dados" style="width: 100%; border-collapse: collapse; margin: 18px 0;">
+    <thead>
+        <tr style="background-color: #f2f2f2;">
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 10%; text-align: center;">Item</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 32%; text-align: left;">Endereço IP</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 22%; text-align: left;">Porta Lógica Origem</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 36%; text-align: left;">Data e Hora (Fuso UTC / GMT 00:00)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse($conexoes as $idx => $cx)
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">{{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>{{ $cx['ip'] }}</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>{{ $cx['porta'] ?: 'Informar porta' }}</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $cx['data_hora'] ?: ($dadosArray['periodo_inicio'] . ' UTC') }}</td>
+            </tr>
+        @empty
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">01</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>[Informar Endereço IP]</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>[Informar Porta]</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">[Informar Data/Hora UTC]</td>
+            </tr>
+        @endforelse
+    </tbody>
 </table>
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    <strong>OBSERVAÇÃO TÉCNICA (CGNAT / REDE MÓVEL):</strong> Os registros temporais acima encontram-se em padrão <strong>UTC (GMT 00:00)</strong>. Em caso de compartilhamento de endereço IPv4 por tecnologia CGNAT, a individualização deve observar estritamente a <strong>Porta Lógica de Origem</strong> informada. Tratando-se de conexão via telefonia móvel (SMP), requisita-se igualmente o número da linha (MSISDN) e o(s) número(s) de <strong>IMEI</strong> vinculado(s) nos últimos 12 (doze) meses.
+</p>
+
+@include('ciberneticos.components.rodape_oficio')

@@ -1,38 +1,50 @@
-<p style="line-height: 1.6; margin-bottom: 14px;">Ofício nº <strong>{{ $numeroOficio ?? "______" }}</strong>	                         {{ $dadosArray["cidade"] ?? "Afogados da Ingazeira" }} - PE, {{ date("d/m/Y") }}.</p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Referência: <strong>BOE nº {{ $dadosArray["boe"] ?? "____________________" }}</strong></p>
-<p><br /></p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">De: <strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Delegado(a) de Polícia Titular da {{ $dadosArray["delegacia"] ?? "167ª Circunscrição Policial de Afogados da Ingazeira" }}</p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Para: <strong>Banco Central do Brasil</strong></p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Senhor(a) Diretor(a),</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, pela Autoridade Policial subscritora, com fulcro no art. 10 §3º da lei Federal nº 12.965/2014 (<strong>Marco Civil</strong>), <strong>Art. 15, da Lei Federal nº 12.850/2013 (Lei sobre “Organizações Criminosas”)</strong>, e  do art 2º, da Lei nº 12.830/2013, vem por intermédio deste, REQUISITAR, os <strong>DADOS CADASTRAIS DE CLIENTES DO SISTEMA FINANCEIRO</strong>, incluindo nome completo, data de início e fim do relacionamento com a instituição financeira, número da agência e número da conta; e <strong>RELATÓRIO DE CHAVES PIX</strong>, contendo nome completo, a chave PIX, prestador de serviços de pagamento, número da agência, número da conta e data do registro; dos clientes com os seguintes dados:</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Em razão da necessária celeridade exigida pelo caso, <strong>SOLICITO </strong>ainda, que as informações sejam encaminhadas, no <strong>prazo de 72 horas</strong>, para os emails {{ $dadosArray["email_delegacia"] ?? "dp167circ.afogados@policiacivil.pe.gov.br" }}</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Nestes Termos, como medida imprescindível para a investigação criminal, espera-se pelo atendimento da solicitação.</p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;">Atenciosamente,</p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>Delegado</strong><strong>(a)</strong><strong> de Polícia</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;">(ASSINAR DIGITALMENTE)</p>
-<p><br /></p>
-<table class="table table-bordered table-sm" style="width: 100%; margin-bottom: 15px;">
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">CPF</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">000.000.000-00</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">000.000.000-00</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">000.000.000-00</td>
-</tr>
+@include('ciberneticos.components.cabecalho_oficio', [
+    'destinatario' => 'Banco Central do Brasil (BACEN) — Departamento de Atendimento Institucional / DICT / CCS',
+    'assunto' => 'REQUISIÇÃO DE DADOS CADASTRAIS E RELATÓRIO DE CHAVES PIX (DICT / CCS)'
+])
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, por intermédio da Autoridade Policial subscritora, no uso de suas atribuições legais e com fulcro no art. 10, §3º da Lei Federal nº 12.965/2014 (Marco Civil da Internet), art. 15 da Lei Federal nº 12.850/2013 e art. 2º, §2º da Lei Federal nº 12.830/2013, vem por meio deste <strong>REQUISITAR</strong>:
+</p>
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 12px;">
+    <strong>1. RELATÓRIO DE CHAVES PIX (DICT):</strong> contendo nome completo/razão social do titular, CPF/CNPJ, chave PIX vinculada, prestador de serviço de pagamento (instituição financeira), número da agência, número e tipo da conta, data de criação/registro da chave e histórico de portabilidade/exclusão;
+</p>
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 16px;">
+    <strong>2. DADOS CADASTRAIS DE CLIENTES DO SISTEMA FINANCEIRO NACIONAL (CCS):</strong> incluindo relação completa de vínculos e relacionamentos bancários ativos e encerrados (data de início e fim, instituição, agência e conta) referentes ao(s) seguinte(s) identificador(es):
+</p>
+
+@php
+    $chaves = $dadosArray['lista_pix'] ?? [];
+    if (empty($chaves) && !empty($dadosArray['lista_cpfs'])) {
+        $chaves = $dadosArray['lista_cpfs'];
+    }
+    $tipoChave = !empty($dadosArray['pix_tipo']) ? $dadosArray['pix_tipo'] : 'Chave PIX / CPF / Identificador';
+@endphp
+<table class="tabela-dados" style="width: 100%; border-collapse: collapse; margin: 18px 0;">
+    <thead>
+        <tr style="background-color: #f2f2f2;">
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 12%; text-align: center;">Item</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 33%; text-align: left;">Tipo de Identificador</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 55%; text-align: left;">Chave PIX / CPF / CNPJ / Telefone / E-mail</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse($chaves as $idx => $ch)
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">{{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $tipoChave }}</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>{{ $ch }}</strong></td>
+            </tr>
+        @empty
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">01</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $tipoChave }}</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>[Informar Chave PIX ou CPF alvo]</strong></td>
+            </tr>
+        @endforelse
+    </tbody>
 </table>
+
+@include('ciberneticos.components.rodape_oficio')

@@ -1,26 +1,97 @@
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Ofício nº <strong>{{ $numeroOficio ?? "______" }}</strong></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Data: <strong>{{ date("d/m/Y") }}</strong></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Processo / BOE nº: <strong>{{ $dadosArray["boe"] ?? "____________________" }}</strong></p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Ao: <strong>CLARO / OI / TIM / VIVO.</strong></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>DEFIRO</strong> o pedido de <strong>EXTRATO REVERSO E ERB</strong> dos seguintes <strong>terminais telefônicos e </strong><strong>IMEIs</strong>:</p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;"><strong>(XX) 9XXXX-XXXX (CLARO)</strong></p>
-<p style="line-height: 1.6; margin-bottom: 14px;"><strong>(XX) 9XXXX-XXXX (OI)</strong></p>
-<p style="line-height: 1.6; margin-bottom: 14px;"><strong>350000000000000</strong></p>
-<p style="line-height: 1.6; margin-bottom: 14px;"><strong>351000000000000</strong></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>DETERMINANDO</strong> que as operadoras de telefonia <strong>CLARO, OI, TIM e VIVO</strong>, no prazo de <strong>05 (cinco) dias</strong>, sob pena de incursão no crime de desobediência, cumpra a determinação, fornecendo os seguintes dados:</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Os <strong>EXTRATOS REVERSOS</strong> com as <strong>ERB’s</strong>, das <strong>CHAMADAS E MENSAGENS</strong> <strong>REALIZADAS</strong> e <strong>RECEBIDAS; e EXTRATOS DE INTERNET PROTOCOL (IP), DAS CONEXÕES 2G, 3G, 4G e 5G,</strong> durante o período de <strong>XX/XX/20XX</strong><strong> a </strong><strong>XX/XX/20XX</strong>;</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Os arquivos gerados deverão ter a extensão <strong>XLS</strong> ou <strong>XLSX</strong>, compatíveis com o programa Excel, apartados por planilhas de chamadas recebidas, chamadas enviadas, SMS enviados, SMS recebidos e extrato de Internet Protocol (IP); Conter nome do proprietário da linha, entre outras informações que julgar necessárias;</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Cada evento registrado, nos arquivos, deverá conter as seguintes informações mínimas: Data; Hora Início; Duração; Hora Término; Terminal chamante; terminal chamado; Remetente; Destinatário; IMEIs do chamante e chamado; CGI; Endereço da ERB com Latitude, Longitude, Azimute, Raio; e dados cadastrais dos interlocutores.</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Este mandado judicial deverá ser encaminhado às Operadoras<strong>, </strong>e a respectiva resposta deve ser direcionada aos e-mails {{ $dadosArray["email_delegacia"] ?? "dp167circ.afogados@policiacivil.pe.gov.br" }}<strong>, </strong>{{ $dadosArray["email_delegacia"] ?? "dp167circ.afogados@policiacivil.pe.gov.br" }}, constando como referência o n° do Processo indicado.</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Importante ressaltar que deve ser observado o mais rigoroso sigilo na tramitação dos presentes autos, haja vista a natureza da medida objeto da representação em epígrafe, e que a autoridade policial, tão logo conclua as investigações, encaminhe os autos ao Ministério Público, para fins das providências legais cabíveis.</p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;">Juiz de Direito</p>
-<p><br /></p>
+@include('ciberneticos.components.cabecalho_oficio_judicial', [
+    'destinatario' => 'Concessionárias de Telefonia CLARO S.A., TIM S.A., TELEFÔNICA BRASIL S.A. (VIVO) e OI S.A.'
+])
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    Pelo presente, em cumprimento à decisão judicial proferida nos autos em epígrafe, <strong>DETERMINA-SE</strong> às operadoras <strong>CLARO, TIM, VIVO e OI</strong> que, no prazo de <strong>05 (cinco) dias</strong>, sob pena de crime de desobediência, forneçam os <strong>EXTRATOS REVERSOS COMPLETOS (BILHETAGEM, CONEXÕES IP E ERBs)</strong>, em formato <strong>.XLS ou .XLSX</strong>, referentes ao período de <strong>{{ $dadosArray['periodo_inicio'] }} a {{ $dadosArray['periodo_fim'] }}</strong>, sobre os terminais e/ou IMEIs abaixo:
+</p>
+
+@if(!empty($dadosArray['lista_telefones']))
+@php $tels = $dadosArray['lista_telefones'] ?? []; @endphp
+<table class="tabela-dados" style="width: 100%; border-collapse: collapse; margin: 18px 0;">
+    <thead>
+        <tr style="background-color: #f2f2f2;">
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 12%; text-align: center;">Item</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 53%; text-align: left;">Linha Telefônica / Conta Alvo</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 35%; text-align: left;">Período Abrangido</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse($tels as $idx => $tel)
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">{{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>{{ $tel }}</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @empty
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">01</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>[Informar número telefônico com DDD]</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @endforelse
+    </tbody>
+</table>
+@endif
+
+@if(!empty($dadosArray['lista_imeis']))
+@php $imeis = $dadosArray['lista_imeis'] ?? []; @endphp
+<table class="tabela-dados" style="width: 100%; border-collapse: collapse; margin: 18px 0;">
+    <thead>
+        <tr style="background-color: #f2f2f2;">
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 12%; text-align: center;">Item</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 53%; text-align: left;">Número de IMEI / Serial do Aparelho</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 35%; text-align: left;">Período Pesquisado</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse($imeis as $idx => $im)
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">{{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>{{ $im }}</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @empty
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">01</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>[Informar número de IMEI de 15 dígitos]</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @endforelse
+    </tbody>
+</table>
+@endif
+
+@if(empty($dadosArray['lista_telefones']) && empty($dadosArray['lista_imeis']))
+@php $tels = $dadosArray['lista_telefones'] ?? []; @endphp
+<table class="tabela-dados" style="width: 100%; border-collapse: collapse; margin: 18px 0;">
+    <thead>
+        <tr style="background-color: #f2f2f2;">
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 12%; text-align: center;">Item</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 53%; text-align: left;">Linha Telefônica / Conta Alvo</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 35%; text-align: left;">Período Abrangido</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse($tels as $idx => $tel)
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">{{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>{{ $tel }}</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @empty
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">01</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>[Informar número telefônico com DDD]</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @endforelse
+    </tbody>
+</table>
+@endif
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    Os arquivos deverão conter planilhas apartadas de chamadas recebidas, chamadas efetuadas, SMS enviados/recebidos e conexões de dados móveis (2G/3G/4G/5G), indicando para cada evento: data, hora início/término, duração, terminal chamante e chamado, IMEIs, CGI e endereço completo da ERB (com latitude, longitude, azimute e raio) e dados cadastrais dos interlocutores.
+</p>
+
+@include('ciberneticos.components.rodape_oficio_judicial')

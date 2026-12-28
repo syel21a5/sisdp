@@ -15,7 +15,6 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ time() }}_padraoBrancoCinza">
 
     <style>
-        /* Ajustes específicos para manter o padrão 100% branco com cinza */
         .card-cyber-form {
             background-color: #ffffff;
             border: 1px solid #ced4da;
@@ -28,7 +27,6 @@
             padding: 10px 15px;
             font-weight: 600;
         }
-
         .nav-tabs .nav-link {
             color: #495057;
             font-weight: 600;
@@ -47,7 +45,6 @@
             border-color: #ced4da #ced4da #ffffff !important;
             font-weight: 700;
         }
-
         .tab-content {
             background-color: #ffffff;
             border: 1px solid #ced4da;
@@ -56,7 +53,6 @@
             border-radius: 0 0 8px 8px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
         }
-
         .table-cyber thead th {
             background-color: #f1f5f9;
             color: #334155;
@@ -73,7 +69,6 @@
         .table-cyber tbody tr:hover {
             background-color: #f8fafc;
         }
-
         .doc-title {
             color: #0f172a;
             font-weight: 600;
@@ -86,8 +81,6 @@
             margin-top: 2px;
             line-height: 1.35;
         }
-
-        /* Acordeom por Empresa / Destinatário */
         .accordion-cyber .accordion-item {
             border: 1px solid #dcdfe4;
             border-radius: 6px !important;
@@ -115,7 +108,6 @@
         .accordion-cyber .table td {
             padding: 8px 12px;
         }
-
         .orientacao-box {
             background-color: #f0fdf4;
             border: 1px solid #bbf7d0;
@@ -131,6 +123,107 @@
             border-radius: 6px;
             padding: 14px 18px;
             color: #0c4a6e;
+        }
+
+        /* Painel de Contexto Automático & Autocomplete */
+        .cyber-autocomplete-wrap {
+            position: relative;
+        }
+        .cyber-autocomplete-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1055;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+            max-height: 260px;
+            overflow-y: auto;
+            display: none;
+        }
+        .cyber-autocomplete-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.82rem;
+        }
+        .cyber-autocomplete-item:hover {
+            background: #eff6ff;
+        }
+        .cyber-context-loaded {
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 10px 14px;
+            border-radius: 0 0 8px 8px;
+        }
+        .cyber-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .cyber-pill.pill-blue { background: #dbeafe; color: #1e40af; }
+        .cyber-pill.pill-green { background: #dcfce7; color: #166534; }
+        .cyber-pill.pill-amber { background: #fef3c7; color: #92400e; }
+
+        /* Mini-Modal Executivo de Preenchimento Inteligente */
+        #modalParametrosCyber .modal-content {
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+        }
+        .cyber-modal-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #ffffff;
+            padding: 14px 20px;
+            border-bottom: none;
+        }
+        .cyber-modal-header .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+        .cyber-modal-ctxbar {
+            background: #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 8px 20px;
+            font-size: 0.78rem;
+            color: #334155;
+        }
+        .chip-sugestao-alvo {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1d4ed8;
+            border-radius: 5px;
+            padding: 2px 8px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .chip-sugestao-alvo:hover {
+            background: #1d4ed8;
+            color: #ffffff;
+            border-color: #1d4ed8;
+        }
+        .chip-sugestao-alvo.chip-vitima {
+            background: #fefce8;
+            border-color: #fde68a;
+            color: #854d0e;
+        }
+        .chip-sugestao-alvo.chip-vitima:hover {
+            background: #ca8a04;
+            color: #ffffff;
+            border-color: #ca8a04;
         }
     </style>
 </head>
@@ -161,34 +254,61 @@
                 </div>
             </div>
 
-            <!-- BARRA DE CONTEXTO GLOBAL (BRANCO E CINZA) -->
+            <!-- BARRA DE CONTEXTO AUTOMÁTICA INTEGRADA AO BANCO -->
             <div class="card card-cyber-form mb-3">
                 <div class="card-body py-2 px-3">
-                    <div class="row g-2 align-items-center">
-                        <div class="col-md-3">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3 cyber-autocomplete-wrap">
                             <label class="form-label text-dark fw-bold small mb-1">
-                                <i class="bi bi-file-earmark-text text-primary me-1"></i>Nº do BOE (Ocorrência):
+                                <i class="bi bi-search text-primary me-1"></i>Buscar BOE ou Nº do IP no Sistema:
                             </label>
-                            <input type="text" class="form-control form-control-sm fw-bold text-primary" id="globalBoe" placeholder="Ex: 26E0257002625">
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control fw-bold text-primary" id="globalBoe" value="{{ $boeInicial ?? '' }}" placeholder="Digite BOE ou IP..." autocomplete="off">
+                                <button class="btn btn-primary fw-semibold" type="button" id="btnCarregarProcedimento" onclick="carregarProcedimentoPorInput()" title="Puxar envolvidos, CPFs, telefones, celulares e oitivas do banco">
+                                    <i class="bi bi-cloud-download me-1"></i>Carregar
+                                </button>
+                            </div>
+                            <div class="cyber-autocomplete-menu" id="boeAutocompleteMenu"></div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-dark fw-bold small mb-1">
+                                <i class="bi bi-folder2-open text-secondary me-1"></i>Nº Inquérito (IP):
+                            </label>
+                            <input type="text" class="form-control form-control-sm" id="globalIp" placeholder="Auto ou manual">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-dark fw-bold small mb-1">
+                                <i class="bi bi-person text-secondary me-1"></i>Vítima / Comunicante:
+                            </label>
+                            <input type="text" class="form-control form-control-sm" id="globalVitima" placeholder="Auto do BOE">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-dark fw-bold small mb-1">
+                                <i class="bi bi-person-exclamation text-secondary me-1"></i>Investigado / Autor:
+                            </label>
+                            <input type="text" class="form-control form-control-sm" id="globalAutor" placeholder="Auto do BOE">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label text-dark fw-bold small mb-1">
-                                <i class="bi bi-person text-secondary me-1"></i>Nome da Vítima / Comunicante:
+                                <i class="bi bi-award text-secondary me-1"></i>Autoridade Policial / Unidade:
                             </label>
-                            <input type="text" class="form-control form-control-sm" id="globalVitima" placeholder="Ex: Maria da Silva">
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control" id="globalDelegado" value="Bel. Leandro Miranda Mai" title="Delegado(a)">
+                                <input type="hidden" id="globalDelegacia" value="167ª Circunscrição Policial de Afogados da Ingazeira">
+                                <input type="hidden" id="globalCidade" value="Afogados da Ingazeira">
+                                <input type="hidden" id="globalComarca" value="Afogados da Ingazeira">
+                            </div>
                         </div>
-                        <div class="col-md-3">
-                            <label class="form-label text-dark fw-bold small mb-1">
-                                <i class="bi bi-award text-secondary me-1"></i>Autoridade Policial (Delegado):
-                            </label>
-                            <input type="text" class="form-control form-control-sm" id="globalDelegado" value="Bel. Leandro Miranda Mai">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label text-dark fw-bold small mb-1">
-                                <i class="bi bi-building text-secondary me-1"></i>Unidade Policial (Circunscrição):
-                            </label>
-                            <input type="text" class="form-control form-control-sm" id="globalDelegacia" value="167ª Circunscrição Policial de Afogados da Ingazeira">
-                        </div>
+                    </div>
+                </div>
+
+                <!-- Faixa Resumo do Procedimento Carregado -->
+                <div class="cyber-context-loaded d-none" id="painelContextoCarregado">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2" id="resumoBadgesProcedimento"></div>
+                        <button type="button" class="btn btn-sm btn-secondary py-0 px-2" style="font-size: 0.75rem;" onclick="limparContextoProcedimento()">
+                            <i class="bi bi-x-circle me-1"></i>Limpar vínculo
+                        </button>
                     </div>
                 </div>
             </div>
@@ -230,11 +350,8 @@
             <!-- CONTEÚDO DAS ABAS -->
             <div class="tab-content" id="cyberTabContent">
 
-                <!-- ========================================== -->
-                <!-- ABA 1: FRAUDES FINANCEIRAS & PIX           -->
-                <!-- ========================================== -->
+                <!-- ABA 1: FRAUDES FINANCEIRAS & PIX -->
                 <div class="tab-pane fade show active" id="tab-financeiro" role="tabpanel">
-                    <!-- Cards Rápidos de Plantão -->
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <div class="card card-cyber-form h-100">
@@ -244,16 +361,16 @@
                                 </div>
                                 <div class="card-body">
                                     <p class="text-muted small mb-3">Rastreamento de titularidade de Chaves PIX fraudulentas e relatório de contas ativas no Sistema Financeiro Nacional.</p>
-                                    <div class="row g-2 mb-3">
+                                    <div class="row g-2 mb-2">
                                         <div class="col-8">
-                                            <label class="form-label text-dark fw-semibold small mb-1">Chave PIX Alvo:</label>
+                                            <label class="form-label text-dark fw-semibold small mb-1">Chave PIX / CPF Alvo (Opcional aqui):</label>
                                             <input type="text" class="form-control form-control-sm" id="bacenChavePix" placeholder="Ex: 87999998888 ou CPF">
                                         </div>
                                         <div class="col-4">
                                             <label class="form-label text-dark fw-semibold small mb-1">Tipo da Chave:</label>
                                             <select class="form-select form-select-sm" id="bacenTipoChave">
+                                                <option value="CPF/CNPJ">CPF/CNPJ</option>
                                                 <option value="TELEFONE">Telefone</option>
-                                                <option value="CPF">CPF/CNPJ</option>
                                                 <option value="EMAIL">E-mail</option>
                                                 <option value="ALEATORIA">Chave Aleatória</option>
                                             </select>
@@ -262,7 +379,7 @@
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
                                     <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="gerarOficioBacen()">
-                                        <i class="bi bi-pencil-square me-1"></i> Abrir Ofício BACEN (Chaves PIX)
+                                        <i class="bi bi-pencil-square me-1"></i> Configurar & Abrir Ofício BACEN
                                     </button>
                                 </div>
                             </div>
@@ -276,27 +393,26 @@
                                 </div>
                                 <div class="card-body">
                                     <p class="text-muted small mb-3">Requisição de dados cadastrais, selfie biométrica, IP de criação e extrato bancário de conta beneficiária do golpe.</p>
-                                    <div class="row g-2 mb-3">
+                                    <div class="row g-2 mb-2">
                                         <div class="col-6">
                                             <label class="form-label text-dark fw-semibold small mb-1">Instituição / Banco:</label>
                                             <input type="text" class="form-control form-control-sm" id="bancoNome" placeholder="Ex: Nubank, Inter, PagBank">
                                         </div>
                                         <div class="col-6">
-                                            <label class="form-label text-dark fw-semibold small mb-1">Agência / Conta / Titular:</label>
+                                            <label class="form-label text-dark fw-semibold small mb-1">Conta / Chave PIX:</label>
                                             <input type="text" class="form-control form-control-sm" id="bancoConta" placeholder="Ex: Ag 0001 C/C 12345-6">
                                         </div>
                                     </div>
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
                                     <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="gerarOficioBancoDigital()">
-                                        <i class="bi bi-pencil-square me-1"></i> Abrir Ofício a Banco Digital
+                                        <i class="bi bi-pencil-square me-1"></i> Configurar & Abrir Ofício a Banco Digital
                                     </button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Acordeom de Documentos da Aba Financeiro -->
                     @include('ciberneticos.components.tabela_acordeom', [
                         'accordionId' => 'acc-financeiro',
                         'grupos' => $catalogoAgrupado['financeiro'] ?? [],
@@ -305,11 +421,8 @@
                     ])
                 </div>
 
-                <!-- ========================================== -->
-                <!-- ABA 2: REDES SOCIAIS & BIG TECHS           -->
-                <!-- ========================================== -->
+                <!-- ABA 2: REDES SOCIAIS & BIG TECHS -->
                 <div class="tab-pane fade" id="tab-redes" role="tabpanel">
-                    <!-- Cards Rápidos de Plantão -->
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <div class="card card-cyber-form h-100">
@@ -319,14 +432,14 @@
                                 </div>
                                 <div class="card-body">
                                     <p class="text-muted small mb-3">Invasão de contas, golpes e perfis falsos. Requisita dados cadastrais, e-mail/telefone de recuperação e IPs com porta lógica.</p>
-                                    <div class="mb-3">
+                                    <div class="mb-2">
                                         <label class="form-label text-dark fw-semibold small mb-1">Perfil Alvo (@ ou URL):</label>
                                         <input type="text" class="form-control form-control-sm" id="metaPerfil" placeholder="Ex: @perfil_golpista ou https://instagram.com/...">
                                     </div>
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
                                     <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="gerarOficioMeta()">
-                                        <i class="bi bi-pencil-square me-1"></i> Abrir Ofício à Meta (Instagram)
+                                        <i class="bi bi-pencil-square me-1"></i> Configurar & Abrir Ofício à Meta
                                     </button>
                                 </div>
                             </div>
@@ -340,21 +453,20 @@
                                 </div>
                                 <div class="card-body">
                                     <p class="text-muted small mb-3">Fraudes, extorsões e clonagens de WhatsApp. Requisita dados cadastrais, fotos de perfil, logs de conexão e IMEI do aparelho.</p>
-                                    <div class="mb-3">
+                                    <div class="mb-2">
                                         <label class="form-label text-dark fw-semibold small mb-1">Linha Telefônica do Suspeito / WhatsApp:</label>
                                         <input type="text" class="form-control form-control-sm" id="whatsappTelefone" placeholder="Ex: +55 (87) 99999-8888">
                                     </div>
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
                                     <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="gerarOficioWhatsapp()">
-                                        <i class="bi bi-pencil-square me-1"></i> Abrir Ofício ao WhatsApp
+                                        <i class="bi bi-pencil-square me-1"></i> Configurar & Abrir Ofício ao WhatsApp
                                     </button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Acordeom de Documentos da Aba Redes Sociais & Big Techs -->
                     @include('ciberneticos.components.tabela_acordeom', [
                         'accordionId' => 'acc-redes',
                         'grupos' => $catalogoAgrupado['redes'] ?? [],
@@ -363,11 +475,8 @@
                     ])
                 </div>
 
-                <!-- ========================================== -->
-                <!-- ABA 3: MOBILIDADE URBANA & DELIVERY        -->
-                <!-- ========================================== -->
+                <!-- ABA 3: MOBILIDADE URBANA & DELIVERY -->
                 <div class="tab-pane fade" id="tab-mobilidade" role="tabpanel">
-                    <!-- Cards de Destaque -->
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <div class="card card-cyber-form h-100">
@@ -380,7 +489,7 @@
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
                                     <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="abrirModeloAcervo('oficio_uber_gps')">
-                                        <i class="bi bi-pencil-square me-1"></i> Abrir Ofício Uber (Coordenadas GPS)
+                                        <i class="bi bi-pencil-square me-1"></i> Configurar & Abrir Ofício Uber (GPS)
                                     </button>
                                 </div>
                             </div>
@@ -396,14 +505,13 @@
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
                                     <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="abrirModeloAcervo('oficio_99_pop')">
-                                        <i class="bi bi-pencil-square me-1"></i> Abrir Ofício 99 POP
+                                        <i class="bi bi-pencil-square me-1"></i> Configurar & Abrir Ofício 99 POP
                                     </button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Acordeom de Documentos de Mobilidade -->
                     @include('ciberneticos.components.tabela_acordeom', [
                         'accordionId' => 'acc-mobilidade',
                         'grupos' => $catalogoAgrupado['mobilidade'] ?? [],
@@ -412,11 +520,8 @@
                     ])
                 </div>
 
-                <!-- ========================================== -->
-                <!-- ABA 4: TELEFONIA, OPERADORAS & CONEXÃO     -->
-                <!-- ========================================== -->
+                <!-- ABA 4: TELEFONIA, OPERADORAS & CONEXÃO -->
                 <div class="tab-pane fade" id="tab-telefonia" role="tabpanel">
-                    <!-- Cards Rápidos de Plantão -->
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <div class="card card-cyber-form h-100">
@@ -426,7 +531,7 @@
                                 </div>
                                 <div class="card-body">
                                     <p class="text-muted small mb-3">Identificação de assinante em IPv4 compartilhado (CGNAT). Exige IP, Porta Lógica de Origem e Fuso UTC.</p>
-                                    <div class="row g-2 mb-3">
+                                    <div class="row g-2 mb-2">
                                         <div class="col-5">
                                             <label class="form-label text-dark fw-semibold small mb-1">Endereço IP:</label>
                                             <input type="text" class="form-control form-control-sm" id="operadoraIp" placeholder="Ex: 177.18.29.40">
@@ -437,13 +542,13 @@
                                         </div>
                                         <div class="col-4">
                                             <label class="form-label text-dark fw-semibold small mb-1">Data/Hora (UTC):</label>
-                                            <input type="text" class="form-control form-control-sm" id="operadoraUtc" placeholder="Ex: 27/10 14:30 UTC">
+                                            <input type="text" class="form-control form-control-sm" id="operadoraUtc" placeholder="Ex: 27/12 14:30 UTC">
                                         </div>
                                     </div>
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
                                     <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="gerarOficioOperadoraIp()">
-                                        <i class="bi bi-pencil-square me-1"></i> Abrir Ofício Conexão IP (Operadora)
+                                        <i class="bi bi-pencil-square me-1"></i> Configurar & Abrir Ofício Conexão IP
                                     </button>
                                 </div>
                             </div>
@@ -457,9 +562,9 @@
                                 </div>
                                 <div class="card-body">
                                     <p class="text-muted small mb-3">Consentimento expresso do titular para extração física e lógica de dados em celular (Cellebrite / UFED).</p>
-                                    <div class="mb-3">
+                                    <div class="mb-2">
                                         <label class="form-label text-dark fw-semibold small mb-1">Marca, Modelo e IMEI do Aparelho:</label>
-                                        <input type="text" class="form-control form-control-sm" id="termoAparelho" placeholder="Ex: Apple iPhone 13, IMEI 35...">
+                                        <input type="text" class="form-control form-control-sm" id="termoAparelho" placeholder="Auto do cadastro de celulares ou digite...">
                                     </div>
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
@@ -471,7 +576,6 @@
                         </div>
                     </div>
 
-                    <!-- Acordeom de Documentos de Telefonia e Conexão -->
                     @include('ciberneticos.components.tabela_acordeom', [
                         'accordionId' => 'acc-telefonia',
                         'grupos' => $catalogoAgrupado['telefonia'] ?? [],
@@ -480,9 +584,7 @@
                     ])
                 </div>
 
-                <!-- ========================================== -->
-                <!-- ABA 5: REPRESENTAÇÕES AO JUIZ DE DIREITO   -->
-                <!-- ========================================== -->
+                <!-- ABA 5: REPRESENTAÇÕES AO JUIZ DE DIREITO -->
                 <div class="tab-pane fade" id="tab-representacoes" role="tabpanel">
                     <div class="alerta-box mb-4">
                         <div class="d-flex align-items-center gap-2 mb-1">
@@ -490,11 +592,10 @@
                             <h6 class="fw-bold mb-0">Peças Jurídicas & Medidas Cautelares ao Poder Judiciário</h6>
                         </div>
                         <p class="small mb-0">
-                            Modelos formais assinados pelo Delegado de Polícia para quebra de sigilo telemático (comunicações privadas, DMs, e-mails, nuvem), quebra de ERBs, interceptação telefônica e extrato reverso bancário em cascata.
+                            Modelos formais assinados pelo Delegado de Polícia para quebra de sigilo telemático (comunicações privadas, DMs, e-mails, nuvem), quebra de ERBs, interceptação telefônica e cumprimento de decisões judiciais, já integrados aos dados do BOE/IP.
                         </p>
                     </div>
 
-                    <!-- Acordeom de Representações Judiciais -->
                     @include('ciberneticos.components.tabela_acordeom', [
                         'accordionId' => 'acc-representacoes',
                         'grupos' => $catalogoAgrupado['representacoes'] ?? [],
@@ -503,11 +604,8 @@
                     ])
                 </div>
 
-                <!-- ========================================== -->
-                <!-- ABA 6: MANUAIS, POPS DPCRICI & EMERGÊNCIA  -->
-                <!-- ========================================== -->
+                <!-- ABA 6: MANUAIS, POPS DPCRICI & EMERGÊNCIA -->
                 <div class="tab-pane fade" id="tab-manuais" role="tabpanel">
-                    <!-- Box de Diretrizes Técnicas da DPCRICI -->
                     <div class="orientacao-box mb-4">
                         <div class="d-flex align-items-center gap-2 mb-2">
                             <i class="bi bi-info-circle-fill text-success fs-5"></i>
@@ -529,7 +627,6 @@
                         </div>
                     </div>
 
-                    <!-- Acordeom de POPs e Manuais em PDF -->
                     @include('ciberneticos.components.tabela_acordeom', [
                         'accordionId' => 'acc-manuais',
                         'grupos' => $catalogoAgrupado['manuais'] ?? [],
@@ -543,66 +640,647 @@
         </div>
     </div>
 
+    <!-- MINI-MODAL DINÂMICO DE PREENCHIMENTO INTELIGENTE DA PEÇA -->
+    <div class="modal fade" id="modalParametrosCyber" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="cyber-modal-header d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-shield-check fs-5 text-info"></i>
+                            <h5 class="modal-title fw-bold mb-0" id="cyberModalTitulo">Configurar Peça Cibernética</h5>
+                        </div>
+                        <div class="small text-white-50 mt-1" id="cyberModalSubtitulo">Preenchimento automático vinculado ao procedimento</div>
+                    </div>
+                    <button type="button" class="btn-close mt-1" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+
+                <!-- Faixa compacta de contexto do procedimento -->
+                <div class="cyber-modal-ctxbar d-flex flex-wrap align-items-center justify-content-between gap-2" id="cyberModalCtxBar">
+                    <span id="cyberModalCtxTexto"><i class="bi bi-info-circle text-primary me-1"></i>Sem BOE carregado — você pode informar o BOE no topo ou preencher apenas os alvos abaixo.</span>
+                </div>
+
+                <div class="modal-body p-3 p-md-4">
+                    <div id="cyberModalDicaBox" class="alert alert-info py-2 px-3 small mb-3 d-none" style="border-left: 4px solid #0284c7;"></div>
+
+                    <form id="formParametrosCyber" onsubmit="event.preventDefault(); confirmarAberturaPecaCyber();">
+                        <div class="row g-3" id="cyberModalCamposContainer"></div>
+                    </form>
+                </div>
+
+                <div class="modal-footer bg-light d-flex justify-content-between align-items-center py-2 px-3">
+                    <button type="button" class="btn btn-secondary btn-sm fw-semibold" onclick="abrirPecaSemExtras()">
+                        <i class="bi bi-file-earmark me-1"></i>Abrir Só com Dados Base
+                    </button>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-dark btn-sm fw-semibold" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-primary btn-sm fw-bold px-3" id="btnConfirmarPecaCyber" onclick="confirmarAberturaPecaCyber()">
+                            <i class="bi bi-check2-circle me-1"></i>Gerar Peça Preenchida
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Scripts -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/DocumentoService.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/menu_lateral.js') }}?v={{ time() }}"></script>
 
-    <!-- Script de Gestão da Central de Crimes Cibernéticos -->
     <script>
-        function obterDadosBase() {
-            const boe = document.getElementById('globalBoe').value.trim();
-            const vitima = document.getElementById('globalVitima').value.trim();
-            const delegado = document.getElementById('globalDelegado').value.trim();
-            const delegacia = document.getElementById('globalDelegacia').value.trim();
+        const CATALOGO_CYBER = @json($catalogo ?? []);
+        const ESQUEMAS_MODAL_CYBER = @json($esquemasModal ?? []);
+        const ROTA_BUSCAR_PROCEDIMENTO = "{{ route('ciberneticos.buscar_procedimento') }}";
 
-            let dados = (typeof DocumentoService !== 'undefined' && typeof DocumentoService.capturarDadosGlobais === 'function') 
-                ? DocumentoService.capturarDadosGlobais() 
+        // Estado em memória do procedimento carregado e valores já digitados na sessão
+        let contextoProcedimentoAtual = null;
+        let cacheCamposSessao = {};
+        let pecaPendenteAtual = null; // { slug, urlDestino, overridesIniciais }
+        let timerAutocompleteBoe = null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputBoe = document.getElementById('globalBoe');
+            const menuAuto = document.getElementById('boeAutocompleteMenu');
+
+            if (inputBoe) {
+                inputBoe.addEventListener('keydown', function (e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (menuAuto) menuAuto.style.display = 'none';
+                        carregarProcedimentoPorInput();
+                    }
+                });
+
+                inputBoe.addEventListener('input', function () {
+                    const val = inputBoe.value.trim();
+                    clearTimeout(timerAutocompleteBoe);
+                    if (val.length < 3) {
+                        if (menuAuto) menuAuto.style.display = 'none';
+                        return;
+                    }
+                    timerAutocompleteBoe = setTimeout(() => buscarAutocompleteBoe(val), 280);
+                });
+            }
+
+            document.addEventListener('click', function (e) {
+                if (menuAuto && !e.target.closest('.cyber-autocomplete-wrap')) {
+                    menuAuto.style.display = 'none';
+                }
+            });
+
+            // Se veio ?boe=... pela URL, carrega automaticamente ao abrir a página
+            if (inputBoe && inputBoe.value.trim() !== '') {
+                carregarProcedimentoPorInput();
+            }
+        });
+
+        function buscarAutocompleteBoe(termo) {
+            const menuAuto = document.getElementById('boeAutocompleteMenu');
+            if (!menuAuto) return;
+
+            fetch(ROTA_BUSCAR_PROCEDIMENTO + '?autocomplete=1&termo=' + encodeURIComponent(termo))
+                .then(r => r.json())
+                .then(res => {
+                    if (!res.success || !Array.isArray(res.lista) || res.lista.length === 0) {
+                        menuAuto.style.display = 'none';
+                        return;
+                    }
+                    menuAuto.innerHTML = res.lista.map(item => {
+                        const ref = item.ip ? `BOE ${escapeHtml(item.boe)} • IP ${escapeHtml(item.ip)}` : `BOE ${escapeHtml(item.boe)}`;
+                        const crime = item.incidencia_penal ? escapeHtml(item.incidencia_penal) : 'Sem natureza informada';
+                        const dt = item.data_fato ? ` (${escapeHtml(item.data_fato)})` : '';
+                        const chave = escapeHtml(item.boe || item.ip);
+                        return `<div class="cyber-autocomplete-item" onclick="selecionarBoeAutocomplete('${chave}')">
+                            <div class="fw-bold text-primary">${ref}${dt}</div>
+                            <div class="text-muted text-truncate">${crime}</div>
+                        </div>`;
+                    }).join('');
+                    menuAuto.style.display = 'block';
+                })
+                .catch(() => { menuAuto.style.display = 'none'; });
+        }
+
+        function selecionarBoeAutocomplete(chave) {
+            const inputBoe = document.getElementById('globalBoe');
+            const menuAuto = document.getElementById('boeAutocompleteMenu');
+            if (inputBoe) inputBoe.value = chave;
+            if (menuAuto) menuAuto.style.display = 'none';
+            carregarProcedimentoPorInput();
+        }
+
+        function carregarProcedimentoPorInput() {
+            const inputBoe = document.getElementById('globalBoe');
+            const btn = document.getElementById('btnCarregarProcedimento');
+            const termo = inputBoe ? inputBoe.value.trim() : '';
+            if (!termo) return;
+
+            const htmlOriginal = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Buscando...';
+
+            fetch(ROTA_BUSCAR_PROCEDIMENTO + '?termo=' + encodeURIComponent(termo))
+                .then(r => r.json())
+                .then(res => {
+                    if (!res.success || !res.data) {
+                        mostrarAvisoContextoNaoEncontrado(res.message || 'Procedimento não localizado no banco.');
+                        return;
+                    }
+                    aplicarContextoProcedimento(res.data);
+                })
+                .catch(() => {
+                    mostrarAvisoContextoNaoEncontrado('Falha ao consultar o procedimento.');
+                })
+                .finally(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = htmlOriginal;
+                });
+        }
+
+        function aplicarContextoProcedimento(ctx) {
+            contextoProcedimentoAtual = ctx;
+            cacheCamposSessao = {}; // renova sugestões para o novo BOE
+
+            if (ctx.boe) document.getElementById('globalBoe').value = ctx.boe;
+            document.getElementById('globalIp').value = ctx.ip || '';
+            document.getElementById('globalVitima').value = ctx.vitima_nome || '';
+            document.getElementById('globalAutor').value = ctx.autor_nome || '';
+            if (ctx.delegado) document.getElementById('globalDelegado').value = ctx.delegado;
+            if (ctx.delegacia) document.getElementById('globalDelegacia').value = ctx.delegacia;
+            if (ctx.cidade) document.getElementById('globalCidade').value = ctx.cidade;
+            if (ctx.comarca) document.getElementById('globalComarca').value = ctx.comarca;
+
+            // Pré-preenche também os cards rápidos quando houver dados claros
+            const sug = ctx.sugestoes || {};
+            if (sug.chaves_pix && sug.chaves_pix.length > 0 && !document.getElementById('bacenChavePix').value) {
+                document.getElementById('bacenChavePix').value = sug.chaves_pix[0];
+            } else if (ctx.autor_cpf && !document.getElementById('bacenChavePix').value) {
+                document.getElementById('bacenChavePix').value = ctx.autor_cpf;
+            }
+            if (sug.perfis && sug.perfis.length > 0 && !document.getElementById('metaPerfil').value) {
+                document.getElementById('metaPerfil').value = sug.perfis[0];
+            }
+            if (sug.telefones_investigados && sug.telefones_investigados.length > 0 && !document.getElementById('whatsappTelefone').value) {
+                document.getElementById('whatsappTelefone').value = sug.telefones_investigados[0];
+            }
+            if (sug.ips && sug.ips.length > 0 && !document.getElementById('operadoraIp').value) {
+                document.getElementById('operadoraIp').value = sug.ips[0];
+            }
+            if (ctx.celulares && ctx.celulares.length > 0 && !document.getElementById('termoAparelho').value) {
+                const c0 = ctx.celulares[0];
+                document.getElementById('termoAparelho').value = [c0.imei1 ? 'IMEI ' + c0.imei1 : '', c0.telefone || ''].filter(Boolean).join(' - ');
+            }
+
+            // Renderiza pílulas de resumo
+            const painel = document.getElementById('painelContextoCarregado');
+            const badgesDiv = document.getElementById('resumoBadgesProcedimento');
+            const pills = [];
+
+            pills.push(`<span class="cyber-pill pill-blue"><i class="bi bi-check-circle-fill"></i> BOE ${escapeHtml(ctx.boe || '-')}</span>`);
+            if (ctx.ip) pills.push(`<span class="cyber-pill pill-blue"><i class="bi bi-folder-check"></i> IP ${escapeHtml(ctx.ip)}</span>`);
+            if (ctx.incidencia_penal) pills.push(`<span class="cyber-pill pill-amber"><i class="bi bi-shield-exclamation"></i> ${escapeHtml(ctx.incidencia_penal)}</span>`);
+            if (ctx.data_fato) pills.push(`<span class="cyber-pill"><i class="bi bi-calendar-event"></i> Fato: ${escapeHtml(ctx.data_fato)}</span>`);
+            if (ctx.vitimas && ctx.vitimas.length > 0) pills.push(`<span class="cyber-pill pill-green"><i class="bi bi-person-check"></i> ${ctx.vitimas.length} Vítima(s)</span>`);
+            if (ctx.autores && ctx.autores.length > 0) pills.push(`<span class="cyber-pill pill-blue"><i class="bi bi-person-vcard"></i> ${ctx.autores.length} Investigado(s)</span>`);
+            if (sug.imeis && sug.imeis.length > 0) pills.push(`<span class="cyber-pill pill-green"><i class="bi bi-phone"></i> ${sug.imeis.length} IMEI(s)</span>`);
+            if (ctx.qtd_oitivas_lidas > 0) pills.push(`<span class="cyber-pill"><i class="bi bi-chat-left-text"></i> ${ctx.qtd_oitivas_lidas} Oitiva(s) varrida(s)</span>`);
+
+            badgesDiv.innerHTML = pills.join('');
+            painel.classList.remove('d-none');
+        }
+
+        function mostrarAvisoContextoNaoEncontrado(msg) {
+            const painel = document.getElementById('painelContextoCarregado');
+            const badgesDiv = document.getElementById('resumoBadgesProcedimento');
+            badgesDiv.innerHTML = `<span class="text-danger small fw-semibold"><i class="bi bi-exclamation-circle me-1"></i>${escapeHtml(msg)}</span>`;
+            painel.classList.remove('d-none');
+        }
+
+        function limparContextoProcedimento() {
+            contextoProcedimentoAtual = null;
+            cacheCamposSessao = {};
+            document.getElementById('globalBoe').value = '';
+            document.getElementById('globalIp').value = '';
+            document.getElementById('globalVitima').value = '';
+            document.getElementById('globalAutor').value = '';
+            document.getElementById('painelContextoCarregado').classList.add('d-none');
+        }
+
+        function obterDadosBase() {
+            let dados = (typeof DocumentoService !== 'undefined' && typeof DocumentoService.capturarDadosGlobais === 'function')
+                ? DocumentoService.capturarDadosGlobais()
                 : {};
 
+            if (contextoProcedimentoAtual) {
+                const camposAuto = [
+                    'boe', 'boe_pm', 'ip', 'delegado', 'escrivao', 'delegacia', 'cidade', 'comarca',
+                    'data_fato', 'hora_fato', 'end_fato', 'incidencia_penal', 'apreensao',
+                    'periodo_inicio', 'periodo_fim',
+                    'vitima_nome', 'vitima_cpf', 'vitima_telefone',
+                    'autor_nome', 'autor_cpf', 'autor_telefone'
+                ];
+                camposAuto.forEach(k => {
+                    if (contextoProcedimentoAtual[k]) dados[k] = contextoProcedimentoAtual[k];
+                });
+            }
+
+            const boe = document.getElementById('globalBoe').value.trim();
+            const ip = document.getElementById('globalIp').value.trim();
+            const vitima = document.getElementById('globalVitima').value.trim();
+            const autor = document.getElementById('globalAutor').value.trim();
+            const delegado = document.getElementById('globalDelegado').value.trim();
+            const delegacia = document.getElementById('globalDelegacia').value.trim();
+            const cidade = document.getElementById('globalCidade').value.trim();
+            const comarca = document.getElementById('globalComarca').value.trim();
+
             if (boe) dados.boe = boe;
+            if (ip) dados.ip = ip;
             if (vitima) dados.vitima_nome = vitima;
+            if (autor) dados.autor_nome = autor;
             if (delegado) dados.delegado = delegado;
             if (delegacia) dados.delegacia = delegacia;
+            if (cidade) dados.cidade = cidade;
+            if (comarca) dados.comarca = comarca;
 
             return dados;
         }
 
+        // Resolve valor inicial automático de um campo do mini-modal com base no BOE carregado
+        function resolverValorInicialCampo(campo, overrides = {}) {
+            if (overrides[campo.name] !== undefined && overrides[campo.name] !== '') {
+                return overrides[campo.name];
+            }
+            if (cacheCamposSessao[campo.name] !== undefined && cacheCamposSessao[campo.name] !== '') {
+                return cacheCamposSessao[campo.name];
+            }
+
+            const ctx = contextoProcedimentoAtual;
+            const sug = (ctx && ctx.sugestoes) ? ctx.sugestoes : {};
+            const src = campo.source || '';
+
+            if (ctx) {
+                switch (src) {
+                    case 'cpfs':
+                        if (sug.cpfs_investigados && sug.cpfs_investigados.length) return sug.cpfs_investigados.join('\n');
+                        if (sug.cpfs_oitivas && sug.cpfs_oitivas.length) return sug.cpfs_oitivas.join('\n');
+                        break;
+                    case 'telefones':
+                        if (sug.telefones_investigados && sug.telefones_investigados.length) return sug.telefones_investigados.join('\n');
+                        if (sug.telefones_oitivas && sug.telefones_oitivas.length) return sug.telefones_oitivas.join('\n');
+                        break;
+                    case 'emails':
+                        if (sug.emails && sug.emails.length) return sug.emails.join('\n');
+                        break;
+                    case 'primeiro_email':
+                        if (sug.emails && sug.emails.length) return sug.emails[0];
+                        break;
+                    case 'perfis':
+                        if (sug.perfis && sug.perfis.length) return sug.perfis.join('\n');
+                        break;
+                    case 'primeiro_perfil':
+                        if (sug.perfis && sug.perfis.length) return sug.perfis[0];
+                        break;
+                    case 'imeis':
+                        if (sug.imeis && sug.imeis.length) return sug.imeis.join('\n');
+                        break;
+                    case 'emails_ou_imeis':
+                        if (sug.emails && sug.emails.length) return sug.emails.join('\n');
+                        if (sug.imeis && sug.imeis.length) return sug.imeis.join('\n');
+                        break;
+                    case 'placas':
+                        if (sug.placas && sug.placas.length) return sug.placas.join('\n');
+                        break;
+                    case 'pix_ou_cpf':
+                        if (sug.chaves_pix && sug.chaves_pix.length) return sug.chaves_pix.join('\n');
+                        if (sug.cpfs_investigados && sug.cpfs_investigados.length) return sug.cpfs_investigados.join('\n');
+                        break;
+                    case 'pix_ou_autor':
+                        if (sug.chaves_pix && sug.chaves_pix.length) return sug.chaves_pix[0];
+                        if (ctx.autor_nome) return ctx.autor_nome + (ctx.autor_cpf ? ' - CPF ' + ctx.autor_cpf : '');
+                        break;
+                    case 'conexoes_ip':
+                        if (sug.ips && sug.ips.length) return sug.ips.map(ip => `${ip} |  | ${ctx.data_fato || ''} UTC`).join('\n');
+                        break;
+                    case 'hospedes':
+                        if (ctx.autores && ctx.autores.length) {
+                            return ctx.autores.map(a => a.nome + (a.cpf ? ' - CPF: ' + a.cpf : '')).join('\n');
+                        }
+                        break;
+                    case 'periodo_inicio':
+                        return ctx.periodo_inicio || '';
+                    case 'periodo_fim':
+                        return campo.default || ctx.periodo_fim || '';
+                    case 'data_fato':
+                        return ctx.data_fato || '';
+                    case 'end_fato':
+                        return ctx.end_fato || '';
+                    case 'vitima_nome':
+                        return ctx.vitima_nome || document.getElementById('globalVitima').value.trim();
+                    case 'vitima_cpf':
+                        return ctx.vitima_cpf || '';
+                    case 'vitima_telefone':
+                        return ctx.vitima_telefone || '';
+                    case 'vara_judicial':
+                        return 'Vara Criminal da Comarca de ' + (ctx.comarca || ctx.cidade || 'Afogados da Ingazeira');
+                    case 'data_hora_fato_inicio':
+                        if (ctx.data_fato) return ctx.data_fato + (ctx.hora_fato ? ' às ' + ctx.hora_fato : ' às 00:00:00');
+                        break;
+                    case 'data_hora_fato_fim':
+                        if (ctx.data_fato) return ctx.data_fato + ' às 23:59:59';
+                        break;
+                    case 'sintese_fatica':
+                        return montarSinteseFaticaPreview(ctx);
+                }
+            }
+
+            if (src === 'vitima_nome') return document.getElementById('globalVitima').value.trim();
+            if (src === 'vara_judicial') return 'Vara Criminal da Comarca de ' + (document.getElementById('globalComarca').value.trim() || 'Afogados da Ingazeira');
+            if (src === 'periodo_fim' && !campo.default) {
+                const hj = new Date();
+                return hj.toLocaleDateString('pt-BR');
+            }
+            return campo.default || '';
+        }
+
+        function montarSinteseFaticaPreview(ctx) {
+            if (!ctx) return '';
+            const ref = ctx.ip && ctx.boe ? `IP nº ${ctx.ip} (BOE nº ${ctx.boe})` : (ctx.boe ? `BOE nº ${ctx.boe}` : `IP nº ${ctx.ip}`);
+            let txt = `Trata-se de investigação criminal (${ref}) instaurada nesta Unidade Policial`;
+            if (ctx.incidencia_penal) txt += ` para apurar o delito de ${ctx.incidencia_penal}`;
+            if (ctx.data_fato) txt += `, ocorrido em ${ctx.data_fato}` + (ctx.hora_fato ? ` às ${ctx.hora_fato}` : '');
+            if (ctx.end_fato) txt += `, em ${ctx.end_fato}`;
+            if (ctx.vitima_nome) txt += `, tendo como vítima ${ctx.vitima_nome}`;
+            if (ctx.autor_nome) txt += ` e investigado(a) ${ctx.autor_nome}` + (ctx.autor_cpf ? ` (CPF ${ctx.autor_cpf})` : '');
+            txt += `. Diante da impossibilidade de obtenção da prova por outros meios convencionais, faz-se imprescindível a medida cautelar ora representada.`;
+            return txt;
+        }
+
+        // Gera chips clicáveis de inserção rápida a partir dos dados do procedimento carregado
+        function montarChipsSugestaoCampo(campo) {
+            const ctx = contextoProcedimentoAtual;
+            if (!ctx) return '';
+            const sug = ctx.sugestoes || {};
+            const chips = [];
+
+            if (['cpfs_alvos', 'chaves_pix'].includes(campo.name)) {
+                (ctx.autores || []).forEach(a => {
+                    if (a.cpf) chips.push({ label: `Investigado: ${a.nome.split(' ')[0]} (${a.cpf})`, val: a.cpf, cls: '' });
+                });
+                (ctx.vitimas || []).forEach(v => {
+                    if (v.cpf) chips.push({ label: `Vítima: ${v.nome.split(' ')[0]} (${v.cpf})`, val: v.cpf, cls: 'chip-vitima' });
+                });
+                (sug.chaves_pix || []).forEach(px => chips.push({ label: `PIX: ${px}`, val: px, cls: '' }));
+            }
+
+            if (['telefones_alvos', 'telefone_antigo'].includes(campo.name)) {
+                (ctx.autores || []).forEach(a => {
+                    if (a.telefone) chips.push({ label: `Tel. Investigado (${a.telefone})`, val: a.telefone, cls: '' });
+                });
+                (ctx.vitimas || []).forEach(v => {
+                    if (v.telefone) chips.push({ label: `Tel. Vítima (${v.telefone})`, val: v.telefone, cls: 'chip-vitima' });
+                });
+                (sug.telefones_oitivas || []).forEach(t => chips.push({ label: `Oitiva: ${t}`, val: t, cls: '' }));
+            }
+
+            if (['emails_alvos', 'email_antigo'].includes(campo.name)) {
+                (sug.emails || []).forEach(em => chips.push({ label: em, val: em, cls: '' }));
+            }
+
+            if (['perfis_alvos', 'perfil_invadido'].includes(campo.name)) {
+                (sug.perfis || []).forEach(pf => chips.push({ label: pf, val: pf, cls: '' }));
+            }
+
+            if (campo.name === 'imeis_alvos') {
+                (sug.imeis || []).forEach(im => chips.push({ label: `IMEI ${im}`, val: im, cls: '' }));
+            }
+
+            if (campo.name === 'placas_alvos') {
+                (sug.placas || []).forEach(pl => chips.push({ label: `Placa ${pl}`, val: pl, cls: '' }));
+            }
+
+            if (chips.length === 0) return '';
+
+            // Remove duplicados por valor
+            const vistos = new Set();
+            const unicos = chips.filter(c => {
+                if (vistos.has(c.val)) return false;
+                vistos.add(c.val);
+                return true;
+            });
+
+            return `<div class="d-flex flex-wrap gap-1 mt-1">` + unicos.map(c =>
+                `<span class="chip-sugestao-alvo ${c.cls}" onclick="inserirValorNoCampoModal('campo_cyber_${campo.name}', '${escapeJs(c.val)}')" title="Clique para inserir">+ ${escapeHtml(c.label)}</span>`
+            ).join('') + `</div>`;
+        }
+
+        function inserirValorNoCampoModal(inputId, valor) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            if (el.tagName === 'TEXTAREA') {
+                const atual = el.value.trim();
+                const linhas = atual ? atual.split(/\r?\n/).map(s => s.trim()) : [];
+                if (!linhas.includes(valor)) {
+                    el.value = atual ? (atual + '\n' + valor) : valor;
+                }
+            } else {
+                el.value = valor;
+            }
+            el.focus();
+        }
+
+        // Abre o Mini-Modal configurado exatamente para o modelo solicitado
+        function abrirModalConfiguracaoPeca(slug, urlDestino, overridesIniciais = {}, tituloCustom = null) {
+            // Se o usuário digitou um BOE no topo mas esqueceu de clicar em "Carregar", carrega antes de abrir o modal!
+            const boeDigitado = document.getElementById('globalBoe').value.trim();
+            if (boeDigitado && (!contextoProcedimentoAtual || (contextoProcedimentoAtual.boe !== boeDigitado && contextoProcedimentoAtual.ip !== boeDigitado))) {
+                fetch(ROTA_BUSCAR_PROCEDIMENTO + '?termo=' + encodeURIComponent(boeDigitado))
+                    .then(r => r.json())
+                    .then(res => {
+                        if (res.success && res.data) {
+                            aplicarContextoProcedimento(res.data);
+                        }
+                    })
+                    .catch(() => {})
+                    .finally(() => {
+                        renderizarEMostrarModalCyber(slug, urlDestino, overridesIniciais, tituloCustom);
+                    });
+                return;
+            }
+
+            renderizarEMostrarModalCyber(slug, urlDestino, overridesIniciais, tituloCustom);
+        }
+
+        function renderizarEMostrarModalCyber(slug, urlDestino, overridesIniciais = {}, tituloCustom = null) {
+            const itemCatalogo = CATALOGO_CYBER.find(i => i.slug === slug) || {};
+            const esquema = ESQUEMAS_MODAL_CYBER[slug] || { subtitulo: itemCatalogo.descricao || '', campos: [] };
+
+            pecaPendenteAtual = { slug, urlDestino, overridesIniciais, campos: esquema.campos || [] };
+
+            document.getElementById('cyberModalTitulo').textContent = tituloCustom || itemCatalogo.titulo || 'Configurar Peça Cibernética';
+            document.getElementById('cyberModalSubtitulo').textContent = esquema.subtitulo || itemCatalogo.descricao || 'Confira ou complete os dados específicos da peça';
+
+            // Atualiza barra de contexto do modal
+            const ctxBar = document.getElementById('cyberModalCtxTexto');
+            const boeAtual = document.getElementById('globalBoe').value.trim();
+            const ipAtual = document.getElementById('globalIp').value.trim();
+            if (contextoProcedimentoAtual || boeAtual || ipAtual) {
+                const ref = [ipAtual ? `IP ${escapeHtml(ipAtual)}` : '', boeAtual ? `BOE ${escapeHtml(boeAtual)}` : ''].filter(Boolean).join(' • ');
+                const crime = (contextoProcedimentoAtual && contextoProcedimentoAtual.incidencia_penal) ? ` — <strong>${escapeHtml(contextoProcedimentoAtual.incidencia_penal)}</strong>` : '';
+                ctxBar.innerHTML = `<i class="bi bi-check-circle-fill text-success me-1"></i>Vinculado a: <strong>${ref}</strong>${crime} (Cabeçalho, nº de ofício, data, autoridade e partes já preenchidos)`;
+            } else {
+                ctxBar.innerHTML = `<i class="bi bi-info-circle text-primary me-1"></i>Nenhum BOE carregado no topo — preencha os campos do alvo abaixo ou carregue o BOE antes.`;
+            }
+
+            // Dica jurídica (se existir)
+            const dicaBox = document.getElementById('cyberModalDicaBox');
+            if (esquema.dica_juridica) {
+                dicaBox.innerHTML = `<i class="bi bi-lightbulb-fill text-primary me-1"></i><strong>Critério da Plataforma:</strong> ${escapeHtml(esquema.dica_juridica)}`;
+                dicaBox.classList.remove('d-none');
+            } else {
+                dicaBox.classList.add('d-none');
+            }
+
+            // Renderiza os inputs específicos daquela peça
+            const container = document.getElementById('cyberModalCamposContainer');
+            const campos = esquema.campos || [];
+
+            if (campos.length === 0) {
+                DocumentoService.gerar(urlDestino, { ...obterDadosBase(), ...overridesIniciais });
+                return;
+            }
+
+            container.innerHTML = campos.map(c => {
+                const col = c.col || 12;
+                const inputId = 'campo_cyber_' + c.name;
+                const valInicial = resolverValorInicialCampo(c, overridesIniciais);
+                const chipsHtml = montarChipsSugestaoCampo(c);
+                const ph = escapeHtml(c.placeholder || '');
+
+                let inputHtml = '';
+                if (c.type === 'textarea') {
+                    inputHtml = `<textarea class="form-control form-control-sm" id="${inputId}" name="${c.name}" rows="${c.rows || 2}" placeholder="${ph}">${escapeHtml(valInicial)}</textarea>`;
+                } else if (c.type === 'select' && c.options) {
+                    const opts = Object.entries(c.options).map(([k, lbl]) =>
+                        `<option value="${escapeHtml(k)}" ${valInicial === k ? 'selected' : ''}>${escapeHtml(lbl)}</option>`
+                    ).join('');
+                    inputHtml = `<select class="form-select form-select-sm" id="${inputId}" name="${c.name}">${opts}</select>`;
+                } else {
+                    inputHtml = `<input type="text" class="form-control form-control-sm" id="${inputId}" name="${c.name}" value="${escapeHtml(valInicial)}" placeholder="${ph}">`;
+                }
+
+                return `<div class="col-md-${col}">
+                    <label class="form-label text-dark fw-bold small mb-1" for="${inputId}">${escapeHtml(c.label)}:</label>
+                    ${inputHtml}
+                    ${chipsHtml}
+                </div>`;
+            }).join('');
+
+            const modalEl = document.getElementById('modalParametrosCyber');
+            const bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            bsModal.show();
+
+            setTimeout(() => {
+                const firstInput = container.querySelector('input, textarea, select');
+                if (firstInput) firstInput.focus();
+            }, 220);
+        }
+
+        function confirmarAberturaPecaCyber() {
+            if (!pecaPendenteAtual) return;
+            let dados = { ...obterDadosBase(), ...(pecaPendenteAtual.overridesIniciais || {}) };
+
+            (pecaPendenteAtual.campos || []).forEach(c => {
+                const el = document.getElementById('campo_cyber_' + c.name);
+                if (el) {
+                    const v = el.value.trim();
+                    dados[c.name] = v;
+                    if (v !== '') cacheCamposSessao[c.name] = v;
+                }
+            });
+
+            // Compatibilidade retroativa com nomes de variáveis singulares das 5 views diretas
+            if (dados.chaves_pix && !dados.pix_chave) dados.pix_chave = dados.chaves_pix.split(/[\r\n,;]+/)[0].trim();
+            if (dados.perfis_alvos && !dados.perfil_alvo) dados.perfil_alvo = dados.perfis_alvos.split(/[\r\n]+/)[0].trim();
+            if (dados.telefones_alvos && !dados.telefone_alvo) dados.telefone_alvo = dados.telefones_alvos.split(/[\r\n,;]+/)[0].trim();
+            if (dados.conexoes_ip) {
+                const p0 = dados.conexoes_ip.split(/\r?\n/)[0].split('|').map(s => s.trim());
+                if (p0[0]) dados.ip_alvo = p0[0];
+                if (p0[1]) dados.porta_logica = p0[1];
+                if (p0[2]) dados.timestamp_utc = p0[2];
+            }
+            if (dados.periodo_inicio) dados.periodo_inicio_custom = true;
+
+            const modalEl = document.getElementById('modalParametrosCyber');
+            const bsModal = bootstrap.Modal.getInstance(modalEl);
+            if (bsModal) bsModal.hide();
+
+            DocumentoService.gerar(pecaPendenteAtual.urlDestino, dados);
+        }
+
+        function abrirPecaSemExtras() {
+            if (!pecaPendenteAtual) return;
+            const modalEl = document.getElementById('modalParametrosCyber');
+            const bsModal = bootstrap.Modal.getInstance(modalEl);
+            if (bsModal) bsModal.hide();
+
+            DocumentoService.gerar(pecaPendenteAtual.urlDestino, { ...obterDadosBase(), ...(pecaPendenteAtual.overridesIniciais || {}) });
+        }
+
+        // Ações dos Cards Rápidos (abrem o Mini-Modal já levando o que foi digitado no card!)
         function gerarOficioBacen() {
-            let dados = obterDadosBase();
-            dados.pix_chave = document.getElementById('bacenChavePix').value.trim() || 'NÃO INFORMADA';
-            dados.pix_tipo = document.getElementById('bacenTipoChave').value;
-            DocumentoService.gerar("{{ route('ciberneticos.oficio_bacen', '') }}/--DADOS--", dados);
+            const chave = document.getElementById('bacenChavePix').value.trim();
+            const tipo = document.getElementById('bacenTipoChave').value;
+            abrirModalConfiguracaoPeca(
+                'oficio_bacen_pix',
+                "{{ route('ciberneticos.oficio_bacen', '') }}/--DADOS--",
+                { chaves_pix: chave, pix_tipo: tipo },
+                'Ofício ao Banco Central do Brasil (Chaves PIX & CCS)'
+            );
         }
 
         function gerarOficioBancoDigital() {
-            let dados = obterDadosBase();
-            dados.banco_nome = document.getElementById('bancoNome').value.trim() || 'BANCO DIGITAL';
-            dados.banco_conta = document.getElementById('bancoConta').value.trim() || '';
-            dados.pix_chave = document.getElementById('bancoTitular') ? document.getElementById('bancoTitular').value.trim() : '';
-            DocumentoService.gerar("{{ route('ciberneticos.oficio_banco_digital', '') }}/--DADOS--", dados);
+            const banco = document.getElementById('bancoNome').value.trim();
+            const conta = document.getElementById('bancoConta').value.trim();
+            abrirModalConfiguracaoPeca(
+                'oficio_bancos_digitais',
+                "{{ route('ciberneticos.oficio_banco_digital', '') }}/--DADOS--",
+                { banco_nome: banco, banco_conta: conta },
+                'Ofício a Banco Digital / Instituição Financeira'
+            );
         }
 
         function gerarOficioMeta() {
-            let dados = obterDadosBase();
-            dados.perfil_alvo = document.getElementById('metaPerfil').value.trim() || '@perfil_alvo';
-            DocumentoService.gerar("{{ route('ciberneticos.oficio_meta', '') }}/--DADOS--", dados);
+            const perfil = document.getElementById('metaPerfil').value.trim();
+            abrirModalConfiguracaoPeca(
+                'oficio_meta_instagram',
+                "{{ route('ciberneticos.oficio_meta', '') }}/--DADOS--",
+                { perfis_alvos: perfil },
+                'Ofício à Meta Platforms (Instagram / Facebook)'
+            );
         }
 
         function gerarOficioWhatsapp() {
-            let dados = obterDadosBase();
-            dados.telefone_alvo = document.getElementById('whatsappTelefone').value.trim() || '+55 (87) 9____-____';
-            DocumentoService.gerar("{{ route('ciberneticos.oficio_whatsapp', '') }}/--DADOS--", dados);
+            const tel = document.getElementById('whatsappTelefone').value.trim();
+            abrirModalConfiguracaoPeca(
+                'oficio_whatsapp',
+                "{{ route('ciberneticos.oficio_whatsapp', '') }}/--DADOS--",
+                { telefones_alvos: tel },
+                'Ofício ao WhatsApp LLC (Cadastro, IPs e Pagamentos)'
+            );
         }
 
         function gerarOficioOperadoraIp() {
-            let dados = obterDadosBase();
-            dados.ip_alvo = document.getElementById('operadoraIp').value.trim() || 'xxx.xxx.xxx.xxx';
-            dados.porta_logica = document.getElementById('operadoraPorta').value.trim() || 'NÃO INFORMADA';
-            dados.operadora_nome = 'OPERADORA DE TELEFONIA';
-            dados.timestamp_utc = document.getElementById('operadoraUtc').value.trim() || '';
-            DocumentoService.gerar("{{ route('ciberneticos.oficio_operadora_ip', '') }}/--DADOS--", dados);
+            const ip = document.getElementById('operadoraIp').value.trim();
+            const porta = document.getElementById('operadoraPorta').value.trim();
+            const utc = document.getElementById('operadoraUtc').value.trim();
+            const linha = ip ? `${ip} | ${porta} | ${utc}` : '';
+            abrirModalConfiguracaoPeca(
+                'oficio_operadora_ip_porta',
+                "{{ route('ciberneticos.oficio_operadora_ip', '') }}/--DADOS--",
+                { conexoes_ip: linha },
+                'Ofício a Operadora / Provedor (Conexão IP + Porta Lógica CGNAT)'
+            );
         }
 
         function gerarTermoAutorizacaoCelular() {
@@ -613,12 +1291,10 @@
         }
 
         function abrirModeloAcervo(slug) {
-            let dados = obterDadosBase();
             const url = "{{ url('/ciberneticos/modelo') }}/" + slug + "/--DADOS--";
-            DocumentoService.gerar(url, dados);
+            abrirModalConfiguracaoPeca(slug, url);
         }
 
-        // Filtro em tempo real por acordeom da aba
         function filtrarAcordeomAba(inputEl, accordionId) {
             const termo = inputEl.value.toLowerCase().trim();
             const accordion = document.getElementById(accordionId);
@@ -654,6 +1330,21 @@
                     }
                 }
             });
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeJs(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' ');
         }
     </script>
 

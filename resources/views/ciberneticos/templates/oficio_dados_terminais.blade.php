@@ -1,29 +1,36 @@
-<p style="line-height: 1.6; margin-bottom: 14px;">Ofício nº <strong>{{ $numeroOficio ?? "______" }}</strong>	                         {{ $dadosArray["cidade"] ?? "Afogados da Ingazeira" }} - PE, {{ date("d/m/Y") }}.</p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Referência: <strong>BOE nº {{ $dadosArray["boe"] ?? "____________________" }}</strong></p>
-<p><br /></p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">De: <strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Delegado(a) de Polícia Titular da {{ $dadosArray["delegacia"] ?? "167ª Circunscrição Policial de Afogados da Ingazeira" }}</p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Para: <strong>Diretor(a) da XXXXXXXXXXXXXXXXX S.A.</strong></p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Senhor(a) Diretor(a),</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, pela Autoridade Policial subscritora, com fulcro no artigo 144, § 4º da Constituição Federal, artigo 103 da Constituição Estadual, artigo 4º e seguintes do Código de Processo Penal, artigo 1º, parágrafo único da Lei 9296/96 e Art. 10,§ 3º combinado com a Lei nº 12.830/2013, vem por intermédio deste, REQUISITAR os <strong>DADOS CADASTRAIS</strong> dos <strong>TERMINAIS TELEFÔNICOS</strong> listados abaixo, incluindo fotografia selfie de verificação (BIOMETRIA), cópias dos documentos, bem como os <strong>IMEIs</strong><strong> vinculados</strong> a esses, no período de <strong>XX/XX/20XX a XX/XX</strong><strong>/20</strong><strong>XX</strong>:</p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>(XX) 9XXXX-XXXX</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>(XX) 9XXXX-XXXX</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>(XX) 9XXXX-XXXX</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>(XX) 9XXXX-XXXX</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>(XX) 9XXXX-XXXX</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>(XX) 9XXXX-XXXX</strong></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Em razão da necessária celeridade exigida pelo caso, <strong>SOLICITO </strong>ainda, que as informações sejam encaminhadas, no <strong>prazo de 72 horas</strong>, para os emails {{ $dadosArray["email_delegacia"] ?? "dp167circ.afogados@policiacivil.pe.gov.br" }} e <strong>xxxxxxxxxxxxxx</strong><strong>@</strong><strong>gmail/ou/</strong><strong>hotmail.com</strong>. </p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Nestes Termos, como medida imprescindível para a investigação criminal, espera-se pelo atendimento da solicitação.</p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;">Atenciosamente,</p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>Delegado(a)</strong><strong> de Polícia</strong></p>
-<p><br /></p>
+@include('ciberneticos.components.cabecalho_oficio', [
+    'destinatario' => !empty($dadosArray['operadora_nome']) ? $dadosArray['operadora_nome'] : 'CLARO S.A., TIM S.A. e TELEFÔNICA BRASIL S.A. (VIVO)',
+    'assunto' => 'REQUISIÇÃO DE DADOS CADASTRAIS DE TITULAR, BIOMETRIA E IMEIS VINCULADOS A TERMINAL TELEFÔNICO'
+])
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, pela Autoridade Policial subscritora, com fulcro no art. 144, §4º da Constituição Federal, art. 10, §3º da Lei Federal nº 12.965/2014, art. 15 da Lei nº 12.850/2013 e art. 2º, §2º da Lei nº 12.830/2013, vem por intermédio deste <strong>REQUISITAR</strong> os <strong>DADOS CADASTRAIS COMPLETOS</strong> (nome completo, CPF/CNPJ, filiação, data de nascimento, endereço completo com CEP, data de habilitação/status da linha, fotografia <em>selfie</em> de verificação biométrica, cópia de documentos de identificação e relação de todos os <strong>IMEIs</strong> utilizados) referentes ao(s) terminal(is) telefônico(s) listado(s) abaixo:
+</p>
+
+@php $tels = $dadosArray['lista_telefones'] ?? []; @endphp
+<table class="tabela-dados" style="width: 100%; border-collapse: collapse; margin: 18px 0;">
+    <thead>
+        <tr style="background-color: #f2f2f2;">
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 12%; text-align: center;">Item</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 53%; text-align: left;">Linha Telefônica / Conta Alvo</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 35%; text-align: left;">Período Abrangido</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse($tels as $idx => $tel)
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">{{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>{{ $tel }}</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @empty
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">01</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>[Informar número telefônico com DDD]</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @endforelse
+    </tbody>
+</table>
+
+@include('ciberneticos.components.rodape_oficio')

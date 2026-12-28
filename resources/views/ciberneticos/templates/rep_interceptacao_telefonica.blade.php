@@ -1,173 +1,43 @@
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>Representação pela quebra de sigilo e interceptação telefônica</strong></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>Inquérito Policial nº: </strong><strong>XXXXXXXXXXXXXXXXXX</strong></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">O(A) DELEGADO(A) DE POLÍCIA, XXXXXXXXXXXXXXXXXXX, Titular da XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX, no uso das atribuições legais conferidas pelo art. 144, § 4° da Constituição Federal Brasileira, artigo 4° e seguintes do Código de Processo Penal Brasileiro, sob as premissas da Lei 12.830/13 e demais dispositivos legais correlatos, vem à insigne presença de Vossa Excelência, representar pelo <strong>QUEBRA DE SIGILO E INTERCEPTAÇÃO TELEFÔNICA, nos termos da Lei nº 9.296/1996, </strong>pelos motivos fáticos e jurídicos que passo a expor até o final:</p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>I – DA FUNDAMENTAÇÃO FÁTICA</strong></p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>II – DO DIREITO</strong></p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>III – DOS PEDIDOS</strong></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>ANTE O EXPOSTO</strong> e objetivando possibilitar a localização dos alvos e a colheita de elementos que venham auxiliar nas investigações, visto a impossibilidade da produção de provas por outros meios, <strong>REPRESENTO</strong> a Vossa Excelência pela quebra de <strong>sigilo telefônico e interceptações</strong> <strong>telefônicas,</strong> pelo prazo de 15 (quinze) dias, dos terminais móveis e IMEI’s elencados na tabela abaixo, com a expedição de mandados às concessionárias de telefonia móvel (TIM, OI, CLARO e VIVO), contendo expressamente no mandado judicial, as seguintes determinações: </p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">EFETUEM A IMEDIATA <strong>INTERCEPTAÇÃO TELEFÔNICA</strong> (EM ATÉ 02 HORAS), <strong>COM QUEBRA DO SIGILO TELEFÔNICO</strong> relativa aos TERMINAIS e IMEIS constantes nesta representação, devendo todas as ligações efetuadas e recebidas serem desviadas ao sistema Guardião da Diretoria de Inteligência da Polícia Civil do Estado de Pernambuco.</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Forneçam <strong>EM TEMPO REAL</strong> os seguintes dados, dos <strong>terminais e </strong><strong>IMEIs</strong><strong> interceptados</strong>, bem como dos <strong>interlocutores</strong> inseridos na operação:</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Os <strong>extratos de</strong> <strong>chamadas efetuadas e recebidas,</strong> contendo as seguintes informações mínimas: terminal chamante, terminal chamado, data, hora início, duração, hora término, IMEIs do chamante e chamado, CGI, Endereço da ERBs (Estações Rádio Base) com latitude, longitude, azimute, raio, do chamante e chamado;</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Os <strong>extratos de SMS e MMS</strong>, abrangendo o conteúdo da mensagem de texto ou imagem, terminal remetente, terminal destinatário, data, hora, tamanho, IMEIs do remetente e destinatário; CGI; Endereço da ERBs (Estações Rádio Base) com latitude, longitude, azimute, raio, do remetente e destinatário;</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Os <strong>extratos das conexões de Internet </strong><strong>Protocol</strong> (dados móveis 2G, 3G, 4G e 5G), contendo o terminal conectado, IMEI, endereço de IP, data, hora, upload, download, CGI; Endereço da ERBs (Estações Rádio Base) com Latitude, Longitude, Azimute, Raio, e informações dos sites, urls e aplicações acessadas;</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Informe as <strong>ERBs</strong><strong> </strong>(Estações Rádio Base) <strong>de deslocamento</strong>, referente à alteração de antenas conectadas;</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">A <strong>interceptação sem desvio de áudio</strong>, que consiste na apresentação de todos os registros de comunicação e localização do alvo, além do conteúdo das mensagens curtas (SMS e MMS), <strong>dos interlocutores inseridos na operação</strong>;</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">A <strong>interceptação automática dos IMEIS</strong> utilizados pelos chips dos terminais interceptados, desviando os áudios das chamadas efetuadas e recebidas nestes IMEIs, possibilitando o monitoramento automático de outras linhas instaladas (habilitadas) através de troca de chips;</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Forneçam os seguintes <strong>DADOS PRETÉRITOS</strong>, nos formatos (.pdf) e (.xlsx), referentes ao período legal dos últimos <strong>05 (cinco) anos</strong>, dos <strong>terminais e </strong><strong>IMEIs</strong><strong> interceptados</strong>, bem como dos <strong>interlocutores</strong> inseridos na operação:</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Os <strong>extratos reversos</strong> (bilhetagem, histórico) com as ERB’s: das <strong>chamadas e mensagens</strong> realizadas e recebidas; das <strong>conexões de Internet </strong><strong>Protocol</strong><strong> (IP)</strong>, nas tecnologias 2G, 3G, 4G e 5G. Cada evento (chamada, mensagem, conexão) registrado deverá conter data, hora início, duração, hora término, terminal chamante, terminal chamado, remetente, destinatário, IMEIs do chamante e chamado, CGI, endereço das ERBs com latitude, longitude, azimute, raio e dados cadastrais dos interlocutores;</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Forneçam os <strong>dados cadastrais</strong> dos terminais interceptados, bem como dos interlocutores. Também proceda a busca de dados cadastrais através de CPF, CNPJ, IMEI e endereço de IP, de terminais ativos e inativos. Os dados cadastrais deverão conter nome completo, CPF, data de nascimento, filiação, telefone de contato, endereço de email, endereço residencial, fotografia ou selfie de verificação (BIOMETRIA);</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Realizem <strong>a interrupção</strong>, por até 24 (vinte e quatro) horas, da <strong>comunicação de dados</strong>, de conexão a internet 2G, 3G, 4G e 5G dos terminais interceptados, bem como dos terminais inseridos nos IMEIs interceptados e dos interlocutores adicionados à operação, sempre que solicitado pelas autoridades policiais responsáveis pela investigação ou por policiais por elas indicadas, abstendo-se de comunicar ao usuário a razão da interrupção do serviço, limitando a informação à existência de problemas técnicos;</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">O fornecimento das <strong>senhas e </strong><em><strong>logins</strong></em> para acesso ao VIGIA / PORTAL JUD / INFOGUARD, pelo prazo de <strong>30 dias</strong>, para os e-mails: <strong>xxxxxxxxxxxx@hotmail.com</strong> e <strong>xxxxxxxxxxxxx@gmail.com</strong>, e que os dados da quebra de sigilo sejam disponibilizados através do sistema “vigia” da operadora de telefonia, cadastrando como usuários destas operações os seguintes <em>logins:</em></p>
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Delegado(a) de Polícia Titular da {{ $dadosArray["delegacia"] ?? "167ª Circunscrição Policial de Afogados da Ingazeira" }}</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Estabelecer multa diária no valor de R$10.000,00 (dez mil reais), até o limite de R$ 100.000,00 (cem mil reais), em caso do descumprimento de determinação judicial, ou de seu cumprimento parcial, nos termos do art. 537 do NCPC.</p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;">Nestes termos, pede e espera deferimento. </p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;">Cidade, 00 de XXXXXX de 2021.</p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;">Delegado(a) de Polícia</p>
-<p><br /></p>
-<p><br /></p>
-<table class="table table-bordered table-sm" style="width: 100%; margin-bottom: 15px;">
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">ALVO</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">TELEFONE</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">IMEI</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">OPERADORA</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
+@include('ciberneticos.components.cabecalho_representacao', [
+    'tituloRepresentacao' => 'REPRESENTAÇÃO CAUTELAR POR QUEBRA DE SIGILO E INTERCEPTAÇÃO TELEFÔNICA E TELEMÁTICA (LEI Nº 9.296/1996)'
+])
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    <strong>ANTE O EXPOSTO</strong>, presentes os requisitos autorizadores do art. 2º da Lei Federal nº 9.296/1996 (indícios razoáveis de autoria em infração punida com reclusão e impossibilidade de produção da prova por outros meios disponíveis), <strong>REPRESENTO</strong> a Vossa Excelência pela decretação da <strong>INTERCEPTAÇÃO TELEFÔNICA E QUEBRA DE SIGILO TELEFÔNICO/TELEMÁTICO</strong>, pelo prazo inicial de <strong>15 (quinze) dias</strong>, dos terminais móveis e IMEIs abaixo qualificados, expedindo-se mandados às operadoras <strong>CLARO, TIM, VIVO e OI</strong> para cumprimento imediato (em até 02 horas), com desvio ao <strong>Sistema Guardião</strong> da Diretoria de Inteligência da PCPE:
+</p>
+
+@php
+    $tels = $dadosArray['lista_telefones'] ?? [];
+    $imeis = $dadosArray['lista_imeis'] ?? [];
+    $alvosRaw = $dadosArray['cpfs_alvos'] ?? '';
+    $alvosStr = is_array($alvosRaw) ? implode(', ', array_filter($alvosRaw)) : trim((string) $alvosRaw);
+    $alvosTxt = $alvosStr !== '' ? $alvosStr : (!empty($dadosArray['autor_nome']) ? ($dadosArray['autor_nome'] . (!empty($dadosArray['autor_cpf']) ? ' - CPF ' . $dadosArray['autor_cpf'] : '')) : 'Investigado nos autos');
+    $maxRows = max(count($tels), count($imeis), 1);
+@endphp
+<table class="tabela-dados" style="width: 100%; border-collapse: collapse; margin: 18px 0;">
+    <thead>
+        <tr style="background-color: #f2f2f2;">
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 36%;">Alvo / Qualificação</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 28%;">Terminal Telefônico</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 24%;">IMEI</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 12%;">Operadoras</th>
+        </tr>
+    </thead>
+    <tbody>
+        @for($i = 0; $i < $maxRows; $i++)
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $alvosTxt }}</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>{{ $tels[$i] ?? ($i === 0 ? '[Informar Terminal]' : '-') }}</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>{{ $imeis[$i] ?? '-' }}</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">Todas</td>
+            </tr>
+        @endfor
+    </tbody>
 </table>
-<table class="table table-bordered table-sm" style="width: 100%; margin-bottom: 15px;">
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">FULANO DE TAL – CPF: XXX.XXX.XXX-XX</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">FULANO DE TAL – CPF: XXX.XXX.XXX-XX</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">OPERADORA</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">LOGINS</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">OI/TELEMAR</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">TIM (Vigia e INFOGUARD)</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">CLARO</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">VIVO (Vigia)</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">VIVO (portaljud)</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-</table>
-<table class="table table-bordered table-sm" style="width: 100%; margin-bottom: 15px;">
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">SICRANO DE TAL - CPF: XXX.XXX.XXX-XX</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">SICRANO DE TAL - CPF: XXX.XXX.XXX-XX</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">OPERADORA</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;">LOGINS</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">OI/TELEMAR</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">TIM (Vigia e INFOGUARD)</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">CLARO</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">VIVO (Vigia)</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">VIVO (portaljud)</td>
-<td style="padding: 6px; border: 1px solid #dee2e6;"></td>
-</tr>
-</table>
+
+<ul style="line-height: 1.6; text-align: justify; margin-bottom: 16px;">
+    <li><strong>Monitoramento em Tempo Real e Troca de Chips:</strong> desvio de áudio de chamadas efetuadas/recebidas, conteúdo de SMS/MMS, extratos de conexão IP (2G/3G/4G/5G), ERBs de deslocamento (CGI, latitude, longitude, azimute e raio) e monitoramento automático de novos chips habilitados nos IMEIs alvo;</li>
+    <li><strong>Bilhetagem Pretérita e Cadastro:</strong> extratos reversos com ERBs em formato .XLSX e qualificação cadastral completa (incluindo biometria/selfie) dos alvos e interlocutores, habilitando-se acesso nos portais das operadoras (Vigia / Portal Jud / Infoguard) para o e-mail institucional <strong>{{ $dadosArray['email_delegacia'] ?? 'dp167circ.afogados@policiacivil.pe.gov.br' }}</strong> sob responsabilidade de <strong>{{ $dadosArray['delegado'] ?? 'Bel. Leandro Miranda Mai' }}</strong>.</li>
+</ul>
+
+@include('ciberneticos.components.rodape_representacao')

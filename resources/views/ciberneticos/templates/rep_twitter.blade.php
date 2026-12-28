@@ -1,26 +1,40 @@
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>X.X</strong><strong> - DOS PEDIDOS AO TWITTER:</strong></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>ANTE O EXPOSTO</strong> e objetivando possibilitar a localização dos alvos e a colheita de elementos que venham auxiliar nas investigações, visto a impossibilidade da produção de provas por outros meios, REPRESENTO a Vossa Excelência pelo <strong>FORNECIMENTO DOS REGISTROS DE ACESSO A APLICAÇÕES DE INTERNET E DADOS CADASTRAIS</strong>, com a expedição de mandado judicial ao Diretor da Empresa <strong>Twitter Inc., </strong>a ser cumprido no prazo de 05 (cinco) dias, contendo EXPRESSAMENTE NO MANDADO, as seguintes determinações:</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">O envio, dos seguintes dados, do período de <strong>XX/XX/20XX</strong><strong> até a data do seu fornecimento</strong>, sobre os perfis abaixo: </p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>https://twitter.com/xxxxxxx (@xxxxxxx)</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>https://twitter.com/xxxxxxx (@xxxxxxx)</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>https://twitter.com/xxxxxxx (@xxxxxxx)</strong></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>Dados Cadastrais</strong>, incluindo os e-mails, logs de criação, terminais telefônicos e e-mails cadastrados para recuperação de conta, além de outras informações identificativas;</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">As atividades das respectivas contas, com <strong>logs de conexão IP</strong>, respectivas portas lógicas, data e hora dos acessos;</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Informações de <strong>geolocalização dos usuários</strong>, contendo latitude, longitude, data e hora;</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Dados de <strong>cartão de crédito ou débito</strong>, data de validade do cartão, código de validação e endereço de faturamento.</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Determinar que a empresa Twitter Inc. <strong>não notifique os usuários</strong> destes perfis sobre a quebra do sigilo telemático, visto que se trata de investigação que tramita sob segredo de justiça, e em caso de descumprimento, estabeleça multa de R$ 100.000,00 (cem mil reais).</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Estabelecer multa diária no valor de R$10.000,00 (dez mil reais), até o limite de R$ 100.000,00 (cem mil reais), em caso do descumprimento de determinação judicial, ou de seu cumprimento parcial, nos termos do art. 537 do NCPC.</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Em razão da necessária celeridade exigida pelo caso, informo que o mandado judicial será encaminhado ao Twitter através do email rafaelb@twitter.com ou por seu endereço fixo no Brasil, Av. Faria Lima 4221, 9º andar, São Paulo - SP, Brasil<strong>, </strong>e a respectiva resposta deve ser direcionada aos e-mails {{ $dadosArray["email_delegacia"] ?? "dp167circ.afogados@policiacivil.pe.gov.br" }}<strong>, </strong>{{ $dadosArray["email_delegacia"] ?? "dp167circ.afogados@policiacivil.pe.gov.br" }}, constando como referência o n° do Processo indicado.</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Cidade, xx de xxxxx de 2022.</p>
-<p><br /></p>
+@include('ciberneticos.components.cabecalho_representacao', [
+    'tituloRepresentacao' => 'REPRESENTAÇÃO CAUTELAR POR QUEBRA DE SIGILO TELEMÁTICO E DADOS DE CONEXÃO (X / TWITTER)'
+])
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    <strong>ANTE O EXPOSTO</strong>, <strong>REPRESENTO</strong> a Vossa Excelência pelo <strong>AFASTAMENTO DO SIGILO TELEMÁTICO E FORNECIMENTO DE REGISTROS</strong>, expedindo-se mandado judicial à empresa <strong>X BRASIL INTERNET LTDA. (TWITTER INC.)</strong>, para cumprimento no prazo de <strong>05 (cinco) dias</strong>, referente ao período de <strong>{{ $dadosArray['periodo_inicio'] }} até a data do efetivo fornecimento</strong>, sobre o(s) perfil(is) abaixo:
+</p>
+
+@php $perfis = $dadosArray['lista_perfis'] ?? []; @endphp
+<table class="tabela-dados" style="width: 100%; border-collapse: collapse; margin: 18px 0;">
+    <thead>
+        <tr style="background-color: #f2f2f2;">
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 12%; text-align: center;">Item</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 53%; text-align: left;">Perfil / @Username / URL / ID Alvo</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 35%; text-align: left;">Período Abrangido</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse($perfis as $idx => $pf)
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">{{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>{{ $pf }}</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @empty
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">01</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>[Informar @perfil ou URL alvo]</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @endforelse
+    </tbody>
+</table>
+
+<ul style="line-height: 1.6; text-align: justify; margin-bottom: 16px;">
+    <li><strong>Dados Cadastrais e Financeiros:</strong> e-mails e telefones vinculados e de recuperação, logs de criação, dados de assinatura/cartões e endereço de faturamento;</li>
+    <li><strong>Conexões, Geolocalização e Mensagens Diretas:</strong> registros completos de conexão IP com respectivas portas lógicas de origem e timestamps UTC, coordenadas de geolocalização (latitude/longitude) e conteúdo de Mensagens Diretas (DMs) e publicações arquivadas/excluídas.</li>
+</ul>
+
+@include('ciberneticos.components.rodape_representacao')

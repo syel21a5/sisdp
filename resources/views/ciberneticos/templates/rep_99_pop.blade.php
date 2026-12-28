@@ -1,76 +1,16 @@
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>X.X</strong><strong> - DOS PEDIDOS A 99 POP/TAXI:</strong></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>ANTE O EXPOSTO</strong> e objetivando possibilitar a localização dos alvos e a colheita de elementos que venham auxiliar nas investigações, visto a impossibilidade da produção de provas por outros meios, REPRESENTO a Vossa Excelência pelo AFASTAMENTO DO SIGILO DE DADOS ELETRÔNICOS, com a expedição de <strong>mandados judiciais</strong> ao Diretor da Empresa <strong>99 Tecnologia Ltda. (via </strong><strong>emails</strong><strong> </strong><strong>juridico@99app.com e safety.monitoramento@99app.com</strong><strong>)</strong>, contendo <strong>EXPRESSAMENTE NO MANDADO</strong>, as seguintes determinações, em relação as contas cadastradas com os dados a seguir:</p>
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">O envio, dos seguintes dados, do período de <strong>XX/XX/20XX</strong><strong> até a data do seu fornecimento</strong>, sejam de contas de <strong>Passageiros ou Motoristas</strong>:</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>Dados cadastrais</strong> dos <strong>Passageiros</strong>, contendo nome, fotografia de perfil, telefone, email, CPF, data do cadastro, geolocalização da criação da conta, log de IP da criação da conta e dados de cartão de crédito;</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>Dados cadastrais</strong> dos <strong>Motoristas</strong>, contendo nome, fotografia de perfil, telefone, email, CPF, filiação, data do cadastro, geolocalização da criação da conta, log de IP da criação da conta, dados de cartão de crédito, dados bancários, placa e modelo do veículo;</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Identificação dos dispositivos utilizados para acesso ao aplicativo como <strong>marca, tipo, modelo e </strong><strong>IMEIs</strong>;</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">As atividades das respectivas contas, com <strong>logs de conexão IP</strong>, respectivas portas lógicas, data e hora dos acessos (logins);</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Os endereços cadastrados como <strong>favoritos</strong>;</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>Histórico de viagens</strong>, inclusive as canceladas, contendo trajeto, endereços de partidas e chegadas, dia, hora, duração, forma de pagamento;</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;"><strong>Localização do dispositivo</strong>, capturada através de GPS, informando os trajetos realizados pelos passageiros, nos <strong>5 (cinco) minutos seguintes ao desembarque</strong>;</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Informações de <strong>Geolocalização</strong>, incluindo <em>localizações do dispositivo, por meio de GPS, Bluetooth ou sinal Wi-Fi.</em> </p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Determinar que a empresa 99 Tecnologia Ltda <strong>não notifique os usuários</strong> destas contas sobre a quebra do sigilo de dados eletrônicos, visto que se trata de investigação que tramita sob segredo de justiça, e em caso de descumprimento, estabeleça multa de R$ 100.000,00 (cem mil reais).</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Estabelecer multa diária no valor de R$10.000,00 (dez mil reais), até o limite de R$ 100.000,00 (cem mil reais), em caso do descumprimento de determinação judicial, ou de seu cumprimento parcial, nos termos do art. 537 do NCPC.</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Em razão da necessária celeridade exigida pelo caso, informo que o mandado judicial será encaminhado ao 99 POP através dos emails utilizados pela empresa para receber solicitações legais, <strong>juridico@99app.com e safety.monitoramento@99app.com</strong><strong>, </strong>e a respectiva resposta deve ser direcionada aos e-mails {{ $dadosArray["email_delegacia"] ?? "dp167circ.afogados@policiacivil.pe.gov.br" }}<strong>, </strong>{{ $dadosArray["email_delegacia"] ?? "dp167circ.afogados@policiacivil.pe.gov.br" }}, constando como referência o n° do Processo indicado.</p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Cidade, 16 de abril de 2022.</p>
-<p><br /></p>
-<table class="table table-bordered table-sm" style="width: 100%; margin-bottom: 15px;">
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">CPF</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">000.000.000-00</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">000.000.000-00</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">000.000.000-00</td>
-</tr>
-</table>
-<table class="table table-bordered table-sm" style="width: 100%; margin-bottom: 15px;">
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">TELEFONE</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">+55 XX XXXXX-XXXX</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">+55 XX XXXXX-XXXX</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">+55 XX XXXXX-XXXX</td>
-</tr>
-</table>
-<table class="table table-bordered table-sm" style="width: 100%; margin-bottom: 15px;">
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">EMAIL</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">xxxxxxxxxxx@xxxxxxxx.com</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">xxxxxxxxxxx@xxxxxxxx.com</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">xxxxxxxxxxx@xxxxxxxx.com</td>
-</tr>
-</table>
+@include('ciberneticos.components.cabecalho_representacao', [
+    'tituloRepresentacao' => 'REPRESENTAÇÃO CAUTELAR POR AFASTAMENTO DE SIGILO DE DADOS ELETRÔNICOS E VIAGENS (99 TECNOLOGIA)'
+])
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    <strong>ANTE O EXPOSTO</strong>, <strong>REPRESENTO</strong> a Vossa Excelência pelo <strong>AFASTAMENTO DO SIGILO DE DADOS ELETRÔNICOS E GEOLOCALIZAÇÃO</strong>, expedindo-se mandado judicial à empresa <strong>99 TECNOLOGIA LTDA.</strong>, para cumprimento no prazo de <strong>05 (cinco) dias</strong>, referente ao período de <strong>{{ $dadosArray['periodo_inicio'] }} a {{ $dadosArray['periodo_fim'] }}</strong>, relativamente às contas de passageiros, motoristas ou entregadores (99, 99 Food e 99 Pay) vinculadas a:
+</p>
+
+@include('ciberneticos.components.tabela_alvos_cadastro')
+
+<ul style="line-height: 1.6; text-align: justify; margin-bottom: 16px;">
+    <li><strong>Dados Cadastrais, Aparelhos e Pagamentos:</strong> nome, foto de perfil, CPF, filiação, telefone, e-mail, placa/modelo de veículo, cartões/contas 99 Pay, IMEIs dos dispositivos e logs de IP com porta lógica de criação e acessos;</li>
+    <li><strong>Histórico de Viagens e Geolocalização:</strong> histórico completo de corridas (inclusive canceladas), endereços favoritos, pontos de partida e chegada, horários, formas de pagamento e coordenadas GPS inclusive nos 5 (cinco) minutos subsequentes ao desembarque.</li>
+</ul>
+
+@include('ciberneticos.components.rodape_representacao', ['canalEnvio' => 'juridico@99app.com e safety.monitoramento@99app.com'])

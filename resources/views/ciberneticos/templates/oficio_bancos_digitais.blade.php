@@ -1,68 +1,42 @@
-<p style="line-height: 1.6; margin-bottom: 14px;">Ofício nº <strong>{{ $numeroOficio ?? "______" }}</strong>	                         {{ $dadosArray["cidade"] ?? "Afogados da Ingazeira" }} - PE, {{ date("d/m/Y") }}.</p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Referência: <strong>BOE nº {{ $dadosArray["boe"] ?? "____________________" }}</strong></p>
-<p><br /></p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">De: <strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Delegado(a) de Polícia Titular da {{ $dadosArray["delegacia"] ?? "167ª Circunscrição Policial de Afogados da Ingazeira" }}</p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Para: <strong>BANCO</strong><strong> </strong></p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Senhor(a) Diretor(a),</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, pela Autoridade Policial subscritora, com fulcro no art. 10 §3º da lei Federal nº 12.965/2014 (<strong>Marco Civil</strong>), <strong>Art. 15, da Lei Federal nº 12.850/2013 (Lei sobre “Organizações Criminosas”)</strong>, e  do art 2º, da Lei nº 12.830/2013, vem por intermédio deste, REQUISITAR, os <strong>DADOS CADASTRAIS</strong>, incluindo nome, data de nascimento, CPF, email, telefones, endereços cadastrados, com nome de rua, número, complemento e ponto de referência, IMEIs dos aparelhos com o aplicativo instalado, endereço IP de criação, fotografia (selfie) de verificação, fotografia de documento, coordenada geográfica de criação, de cartões de crédito e de contas cadastradas com os dados a seguir:</p>
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Requisito, ainda, que os usuários das contas não sejam notificados a cerca desta solicitação, uma vez que se trata de procedimento sigiloso, sob pena de incorrer no crime previsto no Art. 2º, § 1º, da Lei nº 12.830/2013.</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Em razão da necessária celeridade exigida pelo caso, <strong>SOLICITO </strong>ainda, que as informações sejam encaminhadas, no <strong>prazo de 72 horas</strong>, para os emails {{ $dadosArray["email_delegacia"] ?? "dp167circ.afogados@policiacivil.pe.gov.br" }}</p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;">Atenciosamente,</p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>Delegado</strong><strong>(a)</strong><strong> de Polícia</strong></p>
-<p><br /></p>
-<table class="table table-bordered table-sm" style="width: 100%; margin-bottom: 15px;">
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">CPF</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">000.000.000-00</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">000.000.000-00</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">000.000.000-00</td>
-</tr>
+@include('ciberneticos.components.cabecalho_oficio', [
+    'destinatario' => !empty($dadosArray['banco_nome']) ? mb_strtoupper($dadosArray['banco_nome'], 'UTF-8') : 'INSTITUIÇÃO FINANCEIRA / BANCO DIGITAL DESTINATÁRIO',
+    'assunto' => 'REQUISIÇÃO DE DADOS CADASTRAIS, SELFIE BIOMÉTRICA, LOGS DE CONEXÃO E DADOS DE CONTA'
+])
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, por intermédio da Autoridade Policial subscritora, com fulcro no art. 10, §3º da Lei Federal nº 12.965/2014 (Marco Civil da Internet), art. 15 da Lei Federal nº 12.850/2013 e art. 2º, §2º da Lei Federal nº 12.830/2013, vem por meio deste <strong>REQUISITAR</strong> o fornecimento dos seguintes elementos cadastrais e registros técnicos referentes à(s) conta(s) sob investigação:
+</p>
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 10px;">
+    <strong>1. DADOS CADASTRAIS COMPLETOS:</strong> Nome completo, filiação, data de nascimento, CPF/CNPJ, e-mails cadastrados, números de telefone atuais e históricos, endereços residenciais/comerciais completos (com complemento, CEP e ponto de referência) e chaves PIX vinculadas;
+</p>
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    <strong>2. ELEMENTOS DIGITAIS E BIOMÉTRICOS DE ABERTURA:</strong> Fotografia de verificação facial (<em>selfie</em> biométrica), cópia digitalizada dos documentos de identificação enviados no onboarding, endereço IP de criação da conta e últimos acessos (com porta lógica de origem e timestamp UTC), IMEI/Device ID dos aparelhos com o aplicativo instalado e coordenadas geográficas de abertura:
+</p>
+
+@if(!empty($dadosArray['banco_nome']) || !empty($dadosArray['banco_agencia']) || !empty($dadosArray['banco_conta']) || !empty($dadosArray['lista_pix']))
+<table class="tabela-dados" style="width: 100%; border-collapse: collapse; margin: 16px 0;">
+    <thead>
+        <tr style="background-color: #f2f2f2;">
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 32%;">Instituição</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 28%;">Agência / Conta</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 40%;">Chave PIX / Titular Investigado</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="border: 1px solid #333; padding: 7px 10px;">{{ !empty($dadosArray['banco_nome']) ? $dadosArray['banco_nome'] : 'Instituição Destinatária' }}</td>
+            <td style="border: 1px solid #333; padding: 7px 10px;">
+                {{ !empty($dadosArray['banco_agencia']) ? 'Ag: ' . $dadosArray['banco_agencia'] . ' ' : '' }}
+                {{ !empty($dadosArray['banco_conta']) ? 'Conta: ' . $dadosArray['banco_conta'] : (empty($dadosArray['banco_agencia']) ? 'Conforme identificador ao lado' : '') }}
+            </td>
+            <td style="border: 1px solid #333; padding: 7px 10px;"><strong>{{ !empty($dadosArray['lista_pix']) ? implode(', ', $dadosArray['lista_pix']) : ($dadosArray['autor_nome'] ?: 'Conforme tabela cadastral abaixo') }}</strong></td>
+        </tr>
+    </tbody>
 </table>
-<table class="table table-bordered table-sm" style="width: 100%; margin-bottom: 15px;">
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">TELEFONE</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">+55 XX XXXXX-XXXX</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">+55 XX XXXXX-XXXX</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">+55 XX XXXXX-XXXX</td>
-</tr>
-</table>
-<table class="table table-bordered table-sm" style="width: 100%; margin-bottom: 15px;">
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">EMAIL</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">xxxxxxxxxxx@xxxxxxxx.com</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">xxxxxxxxxxx@xxxxxxxx.com</td>
-</tr>
-<tr>
-<td style="padding: 6px; border: 1px solid #dee2e6;">xxxxxxxxxxx@xxxxxxxx.com</td>
-</tr>
-</table>
+@endif
+
+@include('ciberneticos.components.tabela_alvos_cadastro')
+
+@include('ciberneticos.components.rodape_oficio')

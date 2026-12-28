@@ -1,28 +1,36 @@
-<p style="line-height: 1.6; margin-bottom: 14px;">Ofício nº <strong>{{ $numeroOficio ?? "______" }}</strong>	                         {{ $dadosArray["cidade"] ?? "Afogados da Ingazeira" }} - PE, {{ date("d/m/Y") }}.</p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Referência: <strong>BOE nº {{ $dadosArray["boe"] ?? "____________________" }}</strong></p>
-<p><br /></p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">De: <strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Delegado(a) de Polícia Titular da {{ $dadosArray["delegacia"] ?? "167ª Circunscrição Policial de Afogados da Ingazeira" }}</p>
-<p><br /></p>
-<p style="line-height: 1.6; margin-bottom: 14px;">Para: <strong>Microsoft Corporation, One Microsoft Way, Redmond, Washington, 98052, USA</strong></p>
-<p><br /></p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Senhor(a) Diretor(a),</p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, pela Autoridade Policial subscritora, com fulcro no artigo 144, § 4º da Constituição Federal, artigo 103 da Constituição Estadual, artigo 4º e seguintes do Código de Processo Penal, à luz do § 3º, do Art. 10, da Lei nº 12965/2014 (Marco Civil da Internet no Brasil), e do <strong>art</strong><strong> 2º, da Lei nº 12.830/2013</strong>, vem por intermédio deste, REQUISITAR, os <strong>dados cadastrais das Contas Microsoft</strong>, incluindo nome, data de nascimento, telefones cadastrados, outros emails associados, endereço, data de criação da conta, e-mail de recuperação vinculado, números de telefones de recuperação vinculados à conta e log de IP, de criação e de último acesso da conta,  Serial Number e MAC Address dos dipositivos vinculados aos seguintes endereços de Email, no período de <strong>XX/XX/202X a XX/XX/202X</strong>:</p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>xxxxxxxxxxxx@outlook.com</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>xxxxxxxxxxxx@hotmail.com</strong></p>
-<p><br /></p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Esta solicitação se faz necessária, uma vez que os usuários destas contas são suspeitos de integrarem uma organização criminosa, que vem praticando vários homicídios em decorrência do tráfico de drogas, além de crimes patrimoniais.</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Requisito, ainda, que os usuários das contas não sejam notificados a cerca desta solicitação, uma vez que se trata de procedimento sigiloso.</p>
-<p style="text-align: justify; line-height: 1.6; margin-bottom: 14px;">Em razão da necessária celeridade exigida pelo caso, <strong>SOLICITO </strong>ainda, que as informações sejam encaminhadas, no <strong>prazo de 72 horas</strong>, para o email funcional {{ $dadosArray["email_delegacia"] ?? "dp167circ.afogados@policiacivil.pe.gov.br" }}.</p>
-<p><br /></p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;">Atenciosamente,</p>
-<p><br /></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>{{ $dadosArray["delegado"] ?? "Bel. Leandro Miranda Mai" }}</strong></p>
-<p style="text-align: center; line-height: 1.6; margin-bottom: 14px;"><strong>Delegado(a)</strong><strong> de Polícia</strong></p>
-<p><br /></p>
+@include('ciberneticos.components.cabecalho_oficio', [
+    'destinatario' => 'MICROSOFT INFORMÁTICA LTDA. / MICROSOFT CORPORATION (via Law Enforcement Portal)',
+    'assunto' => 'REQUISIÇÃO DE DADOS CADASTRAIS DE CONTA MICROSOFT (OUTLOOK / HOTMAIL / ONEDRIVE) E LOGS IP'
+])
+
+<p style="text-align: justify; line-height: 1.6; text-indent: 40px; margin-bottom: 14px;">
+    A <strong>POLÍCIA CIVIL DO ESTADO DE PERNAMBUCO</strong>, pela Autoridade Policial subscritora, com fulcro no art. 10, §3º da Lei Federal nº 12.965/2014 (Marco Civil da Internet) e art. 2º, §2º da Lei Federal nº 12.830/2013, vem por intermédio deste <strong>REQUISITAR</strong> os <strong>DADOS CADASTRAIS COMPLETOS</strong> da(s) Conta(s) Microsoft abaixo listada(s) — incluindo nome completo, data de nascimento, telefones e e-mails alternativos/de recuperação vinculados, endereço, data de criação da conta, Serial Number/MAC Address de dispositivos associados e logs de IP de criação e acessos (com porta lógica de origem e timestamp UTC) —, bem como a preservação cautelar dos registros por 180 dias:
+</p>
+
+@php $emails = $dadosArray['lista_emails'] ?? []; @endphp
+<table class="tabela-dados" style="width: 100%; border-collapse: collapse; margin: 18px 0;">
+    <thead>
+        <tr style="background-color: #f2f2f2;">
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 12%; text-align: center;">Item</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 53%; text-align: left;">Conta / Endereço Eletrônico Alvo</th>
+            <th style="border: 1px solid #333; padding: 7px 10px; width: 35%; text-align: left;">Período Requisitado</th>
+        </tr>
+    </thead>
+    <tbody>
+        @forelse($emails as $idx => $em)
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">{{ str_pad($idx + 1, 2, '0', STR_PAD_LEFT) }}</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>{{ $em }}</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @empty
+            <tr>
+                <td style="border: 1px solid #333; padding: 7px 10px; text-align: center;">01</td>
+                <td style="border: 1px solid #333; padding: 7px 10px;"><strong>[Informar e-mail / conta alvo]</strong></td>
+                <td style="border: 1px solid #333; padding: 7px 10px;">{{ $dadosArray['periodo_inicio'] ?? '' }} a {{ $dadosArray['periodo_fim'] ?? date('d/m/Y') }}</td>
+            </tr>
+        @endforelse
+    </tbody>
+</table>
+
+@include('ciberneticos.components.rodape_oficio')

@@ -12,15 +12,31 @@
 </head>
 <body class="body-declaracao">
     <div class="editor-wrapper">
-        <div class="editor-header d-flex align-items-center justify-content-between">
+        <div class="editor-header d-flex align-items-center justify-content-between flex-wrap gap-2">
             <h1 class="editor-title fs-5 mb-0">
                 <i class="bi {{ $modelo['icone'] ?? 'bi-file-earmark-text' }} me-2"></i>
                 Editor: {{ mb_strtoupper($modelo['titulo'] ?? 'DOCUMENTO CIBERNÉTICO') }}
             </h1>
-            <span class="badge {{ $modelo['badge_class'] ?? 'bg-info-subtle text-info' }} px-3 py-2">
-                {{ $modelo['badge'] ?? 'Ofício' }}
-            </span>
+            <div class="d-flex align-items-center gap-2">
+                @if(!empty($dadosArray['referencia_autos']))
+                    <span class="badge bg-dark-subtle text-dark border px-3 py-2">
+                        {{ $dadosArray['referencia_autos'] }}
+                    </span>
+                @endif
+                <span class="badge {{ $modelo['badge_class'] ?? 'bg-primary-subtle text-primary' }} px-3 py-2">
+                    {{ $modelo['badge'] ?? ($modelo['alvo'] ?? 'Peça Oficial') }}
+                </span>
+            </div>
         </div>
+
+        @if(!empty($dicaPlataforma))
+            <div class="alert alert-info py-2 px-3 mb-2 mx-auto small d-flex align-items-start gap-2" style="max-width: 900px; border-left: 4px solid #0284c7;">
+                <i class="bi bi-info-circle-fill text-primary mt-1"></i>
+                <div>
+                    <strong>Nota Técnica (Não sai na impressão do PDF):</strong> {{ $dicaPlataforma }}
+                </div>
+            </div>
+        @endif
 
         <!-- CABEÇALHO DO DOCUMENTO -->
         <div class="document-container">
