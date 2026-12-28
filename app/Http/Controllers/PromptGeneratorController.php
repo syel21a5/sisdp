@@ -305,6 +305,8 @@ class PromptGeneratorController extends Controller
                     $relevante = true;
                 } elseif ($papel === 'TESTEMUNHA' && strpos($key, 'testemunha') !== false) {
                     $relevante = true;
+                } elseif ($papel === 'OUTRO' && strpos($key, 'outro') !== false) {
+                    $relevante = true;
                 }
 
                 if ($relevante) {
@@ -886,7 +888,7 @@ class PromptGeneratorController extends Controller
                 return $isTransito ? 'transito_interrogatorio' : 'interrogatorio_autor';
 
             default:
-                return 'testemunha_civil';
+                return 'perguntas_outro';
         }
     }
 }

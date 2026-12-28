@@ -358,6 +358,164 @@ Baseie-se nos fatos narrados no BOLETIM DE OCORRÊNCIA abaixo:
 TPL
     ],
 
+    // =========================================================================
+    // PERGUNTAS PARA DEPOIMENTO DO CONDUTOR
+    // =========================================================================
+    'perguntas_condutor' => [
+        'titulo' => 'Perguntas para Depoimento do Condutor',
+        'descricao' => 'Elabora perguntas estratégicas para o depoimento do condutor da ocorrência',
+        'template' => <<<'TPL'
+PROMPT PARA ELABORAÇÃO DE PERGUNTAS — DEPOIMENTO DO CONDUTOR
+
+Dados do Procedimento:
+- BOE: {{BOE_NUMERO}}
+- Data do Fato: {{DATA_FATO}}
+- Hora do Fato: {{HORA_FATO}}
+- Local do Fato: {{LOCAL_FATO}}
+- Natureza/Incidência: {{INCIDENCIA_PENAL}}
+- Delegacia: {{DELEGACIA}}
+
+Dados do Condutor:
+- Nome: {{NOME}}
+
+{{BLOCO_ENVOLVIDOS}}
+
+PERGUNTAS ESTRATÉGICAS PARA O DEPOIMENTO DO CONDUTOR
+Você é um Delegado de Polícia experiente. Analise o Boletim de Ocorrência e eventuais oitivas já colhidas para elaborar entre 10 e 15 perguntas **objetivas e técnicas** para o Termo de Depoimento de **{{NOME}}** (Condutor da Ocorrência).
+
+Use o cabeçalho: ### **PERGUNTAS PARA DEPOIMENTO DO CONDUTOR — {{NOME}}**
+
+Diretrizes Críticas:
+- **NÃO ESCREVA UM DEPOIMENTO:** Forneça APENAS a lista numerada de perguntas. Não redija narrativa em primeira ou terceira pessoa.
+- **FOCO OPERACIONAL E PROBATÓRIO:** Explore as circunstâncias que motivaram a abordagem/diligência (fundada suspeita ou flagrante), dinâmica exata da ação policial, localização e apreensão de objetos/drogas/armas (cadeia de custódia), eventuais declarações informais feitas pelo conduzido no local, resistência ou lesões, e participação de outros policiais ou testemunhas civis.
+- **EVITE O ÓBVIO:** NÃO faça perguntas básicas de qualificação (nome, matrícula, lotação) ou perguntas genéricas.
+- **CRUZAMENTO:** Se houver oitivas anteriores anexadas abaixo, aponte perguntas para esclarecer eventuais divergências com a versão do condutor.
+
+Baseie-se nos fatos e oitivas abaixo:
+
+{{HISTORICO_BOE}}
+TPL
+    ],
+
+    // =========================================================================
+    // PERGUNTAS PARA DECLARAÇÃO DA VÍTIMA
+    // =========================================================================
+    'perguntas_vitima' => [
+        'titulo' => 'Perguntas para Declaração da Vítima',
+        'descricao' => 'Elabora perguntas estratégicas para o termo de declaração da vítima',
+        'template' => <<<'TPL'
+PROMPT PARA ELABORAÇÃO DE PERGUNTAS — DECLARAÇÃO DA VÍTIMA
+
+Dados do Procedimento:
+- BOE: {{BOE_NUMERO}}
+- Data do Fato: {{DATA_FATO}}
+- Hora do Fato: {{HORA_FATO}}
+- Local do Fato: {{LOCAL_FATO}}
+- Natureza/Incidência: {{INCIDENCIA_PENAL}}
+- Delegacia: {{DELEGACIA}}
+
+Dados da Vítima:
+- Nome: {{NOME}}
+
+{{BLOCO_ENVOLVIDOS}}
+
+PERGUNTAS ESTRATÉGICAS PARA A DECLARAÇÃO DA VÍTIMA
+Você é um Delegado de Polícia experiente. Analise o Boletim de Ocorrência e eventuais oitivas já colhidas para elaborar entre 10 e 15 perguntas **claras, respeitosas e investigativas** para o Termo de Declaração de **{{NOME}}** (Vítima).
+
+Use o cabeçalho: ### **PERGUNTAS PARA DECLARAÇÃO DA VÍTIMA — {{NOME}}**
+
+Diretrizes Críticas:
+- **NÃO ESCREVA UMA DECLARAÇÃO:** Forneça APENAS a lista numerada de perguntas. Não redija narrativa.
+- **TOM ADEQUADO (VÍTIMA):** Não adote tom acusatório ou de interrogatório. Busque esclarecer a dinâmica completa dos fatos, relação prévia com o(s) autor(es), eventual reconhecimento ou características físicas, palavras/ameaças proferidas, bens subtraídos/danificados ou lesões sofridas, existência de câmeras de segurança ou testemunhas presenciais, e interesse na representação criminal ou medidas protetivas (quando cabível).
+- **EVITE O ÓBVIO:** NÃO faça perguntas básicas de qualificação (nome, idade, endereço) nem perguntas redundantes.
+- **CRUZAMENTO:** Se houver oitivas anteriores anexadas abaixo, inclua perguntas para confirmar ou esclarecer pontos relevantes citados por outros envolvidos.
+
+Baseie-se nos fatos e oitivas abaixo:
+
+{{HISTORICO_BOE}}
+TPL
+    ],
+
+    // =========================================================================
+    // PERGUNTAS PARA DEPOIMENTO DA TESTEMUNHA
+    // =========================================================================
+    'perguntas_testemunha' => [
+        'titulo' => 'Perguntas para Depoimento da Testemunha',
+        'descricao' => 'Elabora perguntas estratégicas para o termo de depoimento da testemunha',
+        'template' => <<<'TPL'
+PROMPT PARA ELABORAÇÃO DE PERGUNTAS — DEPOIMENTO DA TESTEMUNHA
+
+Dados do Procedimento:
+- BOE: {{BOE_NUMERO}}
+- Data do Fato: {{DATA_FATO}}
+- Hora do Fato: {{HORA_FATO}}
+- Local do Fato: {{LOCAL_FATO}}
+- Natureza/Incidência: {{INCIDENCIA_PENAL}}
+- Delegacia: {{DELEGACIA}}
+
+Dados da Testemunha:
+- Nome: {{NOME}}
+
+{{BLOCO_ENVOLVIDOS}}
+
+PERGUNTAS ESTRATÉGICAS PARA O DEPOIMENTO DA TESTEMUNHA
+Você é um Delegado de Polícia experiente. Analise o Boletim de Ocorrência e eventuais oitivas já colhidas para elaborar entre 10 e 15 perguntas **objetivas e imparciais** para o Termo de Depoimento de **{{NOME}}** (Testemunha).
+
+Use o cabeçalho: ### **PERGUNTAS PARA DEPOIMENTO DA TESTEMUNHA — {{NOME}}**
+
+Diretrizes Críticas:
+- **NÃO ESCREVA UM DEPOIMENTO:** Forneça APENAS a lista numerada de perguntas. Não redija narrativa.
+- **FOCO TESTEMUNHAL:** Busque apurar o que a testemunha efetivamente presenciou ou ouviu dizer, sua posição/distância e condições de visibilidade no momento dos fatos, relação com a vítima ou com o autor, sequência cronológica das condutas, identificação de veículos/objetos/armas e eventual coação ou contato posterior após o fato. (Se a testemunha for Policial Militar, direcione para a atuação da guarnição, apoio na abordagem e preservação do local/objetos).
+- **EVITE INDUÇÃO E ÓBVIO:** NÃO faça perguntas que induzam a resposta nem perguntas básicas de qualificação.
+- **CRUZAMENTO:** Se houver oitivas anteriores anexadas abaixo, elabore perguntas para confirmar ou esclarecer pontos mencionados por outras pessoas sobre {{NOME}} ou sobre o fato.
+
+Baseie-se nos fatos e oitivas abaixo:
+
+{{HISTORICO_BOE}}
+TPL
+    ],
+
+    // =========================================================================
+    // PERGUNTAS PARA DECLARAÇÃO (OUTRO ENVOLVIDO / PESSOA MENCIONADA)
+    // =========================================================================
+    'perguntas_outro' => [
+        'titulo' => 'Perguntas para Declaração (Outro Envolvido)',
+        'descricao' => 'Elabora perguntas estratégicas para o termo de declaração de pessoa mencionada ou informante',
+        'template' => <<<'TPL'
+PROMPT PARA ELABORAÇÃO DE PERGUNTAS — DECLARAÇÃO (OUTRO ENVOLVIDO)
+
+Dados do Procedimento:
+- BOE: {{BOE_NUMERO}}
+- Data do Fato: {{DATA_FATO}}
+- Hora do Fato: {{HORA_FATO}}
+- Local do Fato: {{LOCAL_FATO}}
+- Natureza/Incidência: {{INCIDENCIA_PENAL}}
+- Delegacia: {{DELEGACIA}}
+
+Dados do(a) Declarante:
+- Nome: {{NOME}}
+- Qualificação no Procedimento: {{PAPEL}}
+
+{{BLOCO_ENVOLVIDOS}}
+
+PERGUNTAS ESTRATÉGICAS PARA A DECLARAÇÃO DE {{NOME}}
+Você é um Delegado de Polícia experiente. Analise o Boletim de Ocorrência e eventuais oitivas já colhidas para elaborar entre 10 e 15 perguntas **estratégicas e esclarecedoras** para o Termo de Declaração de **{{NOME}}** (pessoa mencionada / outro envolvido).
+
+Use o cabeçalho: ### **PERGUNTAS PARA DECLARAÇÃO DE {{NOME}}**
+
+Diretrizes Críticas:
+- **NÃO ESCREVA UMA DECLARAÇÃO:** Forneça APENAS a lista numerada de perguntas. Não redija narrativa.
+- **NÃO TRATE COMO INTERROGATÓRIO DE AUTOR:** A pessoa será ouvida em Termo de Declaração (como mencionada, informante ou terceiro interessado). Formule perguntas técnicas e respeitosas sem imputação acusatória direta.
+- **FOCO NO MOTIVO DA MENÇÃO:** Identifique exatamente por que {{NOME}} foi citada no BOE ou em outras oitivas, qual seu vínculo com os envolvidos, bens, veículos ou imóveis citados, o que sabe sobre a origem/propriedade de objetos ou circunstâncias anteriores/posteriores ao fato, e se conhece outras pessoas que possam esclarecer o ocorrido.
+- **EVITE O ÓBVIO:** NÃO faça perguntas básicas de qualificação (nome, endereço, idade).
+- **CRUZAMENTO:** Se houver oitivas anteriores anexadas abaixo, confronte educadamente os pontos em que {{NOME}} foi mencionada.
+
+Baseie-se nos fatos e oitivas abaixo:
+
+{{HISTORICO_BOE}}
+TPL
+    ],
+
     'transito_pm_condutor' => [
         'titulo' => 'Depoimento PM Condutor - Crime de Trânsito',
         'descricao' => 'Depoimento do policial condutor específico para ocorrências de trânsito',
