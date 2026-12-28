@@ -20,7 +20,7 @@
 </p>
 
 <div style="text-align: center; margin-top: 35px; line-height: 1.5;">
-    <p style="margin: 0;">________________________________________</p>
-    <p style="margin: 0;"><strong>{{ $dadosArray['delegado'] ?? 'Bel. Leandro Miranda Mai' }}</strong></p>
-    <p style="margin: 0;">Delegado(a) de Polícia Titular — {{ $dadosArray['delegacia'] ?? '167ª Circunscrição Policial de Afogados da Ingazeira' }}</p>
+    <p style="margin: 0; text-align: center;">________________________________________</p>
+    <p style="margin: 0; text-align: center;"><strong>{{ $dadosArray['delegado'] ?? 'Bel. Leandro Miranda Mai' }}</strong></p>
+    <p style="margin: 0; text-align: center;">Delegado(a) de Polícia Titular — {{ $dadosArray['delegacia'] ?? '167ª Circunscrição Policial de Afogados da Ingazeira' }}</p>
 </div>

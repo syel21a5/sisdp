@@ -12,10 +12,10 @@
 </p>
 
 <div style="text-align: center; margin-top: 30px; line-height: 1.5;">
-    <p style="margin: 0;">________________________________________</p>
+    <p style="margin: 0; text-align: center;">________________________________________</p>
     @if(!empty($dadosArray['juiz_nome']))
-        <p style="margin: 0;"><strong>{{ $dadosArray['juiz_nome'] }}</strong></p>
+        <p style="margin: 0; text-align: center;"><strong>{{ $dadosArray['juiz_nome'] }}</strong></p>
     @endif
-    <p style="margin: 0;"><strong>Juiz(a) de Direito</strong></p>
-    <p style="margin: 0;">{{ $dadosArray['vara_judicial'] ?? ('Vara Criminal da Comarca de ' . ($dadosArray['comarca'] ?? 'Afogados da Ingazeira')) }}</p>
+    <p style="margin: 0; text-align: center;"><strong>Juiz(a) de Direito</strong></p>
+    <p style="margin: 0; text-align: center;">{{ $dadosArray['vara_judicial'] ?? ('Vara Criminal da Comarca de ' . ($dadosArray['comarca'] ?? 'Afogados da Ingazeira')) }}</p>
 </div>

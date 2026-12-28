@@ -227,93 +227,140 @@ class CrimesCiberneticosController extends Controller
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <style>
-        @page { margin: 120px 35px 80px 35px; }
+        @page { margin: 130px 30px 75px 30px; }
         body {
             font-family: Arial, sans-serif;
-            font-size: 11.5pt;
-            line-height: 1.5;
+            font-size: 11pt;
+            line-height: 1.48;
             margin: 0;
+            padding: 0;
             color: #000;
         }
-        .header {
+        header.pdf-header {
             position: fixed;
-            top: -105px;
+            top: -115px;
             left: 0;
             right: 0;
-            height: 95px;
+            height: 100px;
             text-align: center;
-            border-bottom: 1.5px solid #222;
+            border-bottom: 1.2px solid #444;
             padding-bottom: 6px;
         }
-        .header table { width: 100%; border-collapse: collapse; }
-        .header td { vertical-align: middle; }
-        .header img { height: 75px; width: auto; }
-        .header .texto-cabecalho {
-            text-align: center;
-            font-size: 8.5pt;
-            line-height: 1.25;
-            font-weight: bold;
-            color: #111;
-        }
-        .footer {
+        footer.pdf-footer {
             position: fixed;
-            bottom: -65px;
+            bottom: -55px;
             left: 0;
             right: 0;
-            height: 55px;
-            border-top: 1px solid #777;
+            height: 42px;
+            text-align: center;
+            font-size: 8.5pt;
+            color: #444;
+            border-top: 1px solid #999;
             padding-top: 5px;
         }
-        .conteudo {
-            margin-top: 15px;
+        .orgao-principal {
+            font-weight: bold;
+            font-size: 11.5pt;
+            margin-bottom: 2px;
+            line-height: 1.2;
+        }
+        .orgao-secundario {
+            font-size: 9pt;
+            margin-bottom: 1px;
+            line-height: 1.2;
+        }
+        .delegacia-info {
+            margin-top: 3px;
+            font-weight: bold;
+            font-size: 9.5pt;
+            line-height: 1.2;
+        }
+        main.pdf-content {
+            margin-top: 0;
+            padding: 0 4px;
             text-align: justify;
         }
-        p { margin-bottom: 12px; }
-        table.tabela-dados, .conteudo table {
+        main.pdf-content p {
+            margin: 0.55em 0;
+            padding: 0;
+            line-height: 1.5;
+            text-align: justify;
+        }
+        main.pdf-content table, table.tabela-dados {
             width: 100%;
             border-collapse: collapse;
-            margin: 15px 0;
-            font-size: 10.5pt;
+            margin: 12px 0;
+            font-size: 10pt;
         }
-        table.tabela-dados th, table.tabela-dados td, .conteudo table th, .conteudo table td {
+        main.pdf-content table th, main.pdf-content table td, table.tabela-dados th, table.tabela-dados td {
             border: 1px solid #333;
             padding: 6px 8px;
             text-align: left;
+            vertical-align: middle;
         }
-        table.tabela-dados th, .conteudo table th {
+        main.pdf-content table th, table.tabela-dados th {
             background-color: #f0f0f0;
             font-weight: bold;
+        }
+        main.pdf-content ul {
+            margin: 8px 0 12px 0;
+            padding-left: 22px;
+        }
+        main.pdf-content li {
+            margin-bottom: 5px;
+            line-height: 1.45;
+            text-align: justify;
         }
     </style>
 </head>
 <body>
-    <div class="header">
-        <table>
+    <header class="pdf-header">
+        <table style="width: 100%; border-collapse: collapse; border: none; margin: 0;">
             <tr>
-                <td style="width: 15%; text-align: left;"><img src="' . $image1Base64 . '" alt="PE"></td>
-                <td style="width: 70%;" class="texto-cabecalho">
-                    POLÍCIA CIVIL DE PERNAMBUCO - PCPE<br>
-                    DIRETORIA INTEGRADA DO INTERIOR - 2 (DINTER - 2)<br>
-                    GERÊNCIA DE CONTROLE OPERACIONAL DO INTERIOR - 2 (GCOI - 2)<br>
-                    20ª DELEGACIA SECCIONAL DE POLÍCIA - AFOGADOS DA INGAZEIRA (20ª DESEC)<br>
-                    ' . $cabecalhoUnidade . '
+                <td style="width: 85px; vertical-align: middle; text-align: left; padding: 0; border: none;">
+                    ' . ($image1Base64 ? '<img src="' . $image1Base64 . '" style="height: 78px; width: auto;" alt="Brasão PE">' : '') . '
                 </td>
-                <td style="width: 15%; text-align: right;"><img src="' . $image2Base64 . '" alt="PCPE"></td>
+                <td style="vertical-align: middle; text-align: center; padding: 0 6px; border: none;">
+                    <div class="orgao-principal">POLÍCIA CIVIL DE PERNAMBUCO - PCPE</div>
+                    <div class="orgao-secundario">Diretoria Integrada do Interior - 2 da Polícia Civil – DINTER - 2</div>
+                    <div class="orgao-secundario">Gerência de Controle Operacional do Interior - 2 – GCOI - 2</div>
+                    <div class="orgao-secundario">20ª Delegacia Seccional de Polícia – Afogados da Ingazeira – 20ª DESEC</div>
+                    <div class="delegacia-info">' . $cabecalhoUnidade . '</div>
+                </td>
+                <td style="width: 85px; vertical-align: middle; text-align: right; padding: 0; border: none;">
+                    ' . ($image2Base64 ? '<img src="' . $image2Base64 . '" style="height: 78px; width: auto;" alt="Brasão PCPE">' : '') . '
+                </td>
             </tr>
         </table>
-    </div>
+    </header>
 
-    <div class="footer">
+    <footer class="pdf-footer">
         ' . $textoRodape . '
-    </div>
+    </footer>
 
-    <div class="conteudo">
+    <main class="pdf-content">
         ' . $dados['conteudo'] . '
-    </div>
+    </main>
 </body>
 </html>';
 
-        return PdfService::generatePdf($html, 'Peca_Cibernetica_' . date('Ymd_His') . '.pdf');
+        $options = new \Dompdf\Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isRemoteEnabled', true);
+        $options->set('defaultFont', 'Arial');
+        $options->set('isFontSubsettingEnabled', true);
+        $options->set('defaultEncoding', 'UTF-8');
+
+        $dompdf = new \Dompdf\Dompdf($options);
+        $dompdf->loadHtml($html, 'UTF-8');
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        $pdfFilename = 'Peca_Cibernetica_' . date('Ymd_His') . '.pdf';
+        return response($dompdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $pdfFilename . '"',
+        ]);
     }
 
     /**
