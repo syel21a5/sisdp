@@ -227,63 +227,62 @@ class CrimesCiberneticosController extends Controller
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <style>
-        @page { margin: 130px 30px 75px 30px; }
+        @page { margin: 120px 30px 75px 30px; }
         body {
             font-family: Arial, sans-serif;
-            font-size: 11pt;
-            line-height: 1.48;
+            font-size: 11.5pt;
+            line-height: 1.5;
             margin: 0;
             padding: 0;
             color: #000;
         }
         header.pdf-header {
             position: fixed;
-            top: -115px;
+            top: -108px;
             left: 0;
             right: 0;
-            height: 100px;
             text-align: center;
-            border-bottom: 1.2px solid #444;
-            padding-bottom: 6px;
+            margin: 0;
+            padding: 0 0 10px 0;
+            height: auto;
         }
         footer.pdf-footer {
             position: fixed;
             bottom: -55px;
             left: 0;
             right: 0;
-            height: 42px;
             text-align: center;
-            font-size: 8.5pt;
-            color: #444;
-            border-top: 1px solid #999;
+            font-size: 9pt;
+            color: #222;
+            border-top: 1px solid #ccc;
             padding-top: 5px;
         }
         .orgao-principal {
             font-weight: bold;
-            font-size: 11.5pt;
+            font-size: 12.5pt;
             margin-bottom: 2px;
-            line-height: 1.2;
+            line-height: 1.15;
         }
         .orgao-secundario {
-            font-size: 9pt;
+            font-size: 10.5pt;
             margin-bottom: 1px;
-            line-height: 1.2;
+            line-height: 1.15;
         }
         .delegacia-info {
             margin-top: 3px;
             font-weight: bold;
-            font-size: 9.5pt;
-            line-height: 1.2;
+            font-size: 11.5pt;
+            line-height: 1.15;
         }
         main.pdf-content {
             margin-top: 0;
-            padding: 0 4px;
+            padding: 0 12px;
             text-align: justify;
         }
         main.pdf-content p {
             margin: 0.55em 0;
             padding: 0;
-            line-height: 1.5;
+            line-height: 1.52;
             text-align: justify;
         }
         main.pdf-content table, table.tabela-dados {
@@ -308,7 +307,7 @@ class CrimesCiberneticosController extends Controller
         }
         main.pdf-content li {
             margin-bottom: 5px;
-            line-height: 1.45;
+            line-height: 1.48;
             text-align: justify;
         }
     </style>
@@ -317,18 +316,18 @@ class CrimesCiberneticosController extends Controller
     <header class="pdf-header">
         <table style="width: 100%; border-collapse: collapse; border: none; margin: 0;">
             <tr>
-                <td style="width: 85px; vertical-align: middle; text-align: left; padding: 0; border: none;">
-                    ' . ($image1Base64 ? '<img src="' . $image1Base64 . '" style="height: 78px; width: auto;" alt="Brasão PE">' : '') . '
+                <td style="width: 90px; vertical-align: middle; text-align: center; padding: 0 5px; border: none;">
+                    ' . ($image1Base64 ? '<img src="' . $image1Base64 . '" style="width: 85px; height: 85px; object-fit: contain;" alt="Brasão PE">' : '') . '
                 </td>
-                <td style="vertical-align: middle; text-align: center; padding: 0 6px; border: none;">
+                <td style="vertical-align: middle; text-align: center; padding: 0 5px; border: none;">
                     <div class="orgao-principal">POLÍCIA CIVIL DE PERNAMBUCO - PCPE</div>
-                    <div class="orgao-secundario">Diretoria Integrada do Interior - 2 da Polícia Civil – DINTER - 2</div>
+                    <div class="orgao-secundario">Diretoria Integrada do Interior - 2 da Policia Civil – DINTER - 2</div>
                     <div class="orgao-secundario">Gerência de Controle Operacional do Interior - 2 – GCOI - 2</div>
                     <div class="orgao-secundario">20ª Delegacia Seccional de Polícia – Afogados da Ingazeira – 20ª DESEC</div>
-                    <div class="delegacia-info">' . $cabecalhoUnidade . '</div>
+                    <div class="delegacia-info">' . str_replace(' - ', ' – ', $cabecalhoUnidade) . '</div>
                 </td>
-                <td style="width: 85px; vertical-align: middle; text-align: right; padding: 0; border: none;">
-                    ' . ($image2Base64 ? '<img src="' . $image2Base64 . '" style="height: 78px; width: auto;" alt="Brasão PCPE">' : '') . '
+                <td style="width: 90px; vertical-align: middle; text-align: center; padding: 0 5px; border: none;">
+                    ' . ($image2Base64 ? '<img src="' . $image2Base64 . '" style="width: 85px; height: 85px; object-fit: contain;" alt="Brasão PCPE">' : '') . '
                 </td>
             </tr>
         </table>
