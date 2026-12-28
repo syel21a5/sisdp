@@ -25,7 +25,7 @@ class PromptGeneratorController extends Controller
             'boe' => 'required|string',
             'pessoa_id' => 'nullable|integer',
             'nome' => 'required|string',
-            'papel' => 'required|string|in:CONDUTOR,VITIMA,AUTOR,TESTEMUNHA,OUTRO',
+            'papel' => 'required|string|in:CONDUTOR,VITIMA,AUTOR,TESTEMUNHA,OUTRO,PROCEDIMENTO',
             'tipo_prompt' => 'nullable|string',
             'incluir_boe' => 'nullable|boolean',
             'oitivas_ids' => 'nullable',
@@ -288,14 +288,26 @@ class PromptGeneratorController extends Controller
             // 11. Filtrar e ordenar os templates relevantes para este papel específico
             $templatesList = [];
             foreach ($templates as $key => $tpl) {
+                // Modo Auditoria Geral do Procedimento: exibe apenas o checklist de fechamento
+                if ($papel === 'PROCEDIMENTO') {
+                    if ($key === 'roteiro_perguntas') {
+                        $templatesList[] = [
+                            'id' => $key,
+                            'titulo' => $tpl['titulo'],
+                            'descricao' => $tpl['descricao'],
+                        ];
+                    }
+                    continue;
+                }
+
                 // Se a ocorrência NÃO é crime de trânsito, ignora os modelos específicos de trânsito
                 if (strpos($key, 'transito') !== false && !$isTransito) {
                     continue;
                 }
 
-                // Seleção relevante por papel
+                // Seleção relevante por papel (Auditoria Geral fica exclusiva do botão do procedimento)
                 $relevante = false;
-                if ($key === 'roteiro_perguntas' || $key === 'correcao' || $key === 'formatacao_redacao' || $key === 'oitiva_parafraseada') {
+                if ($key === 'correcao' || $key === 'formatacao_redacao' || $key === 'oitiva_parafraseada') {
                     $relevante = true;
                 } elseif ($papel === 'VITIMA' && strpos($key, 'vitima') !== false) {
                     $relevante = true;
@@ -886,6 +898,9 @@ class PromptGeneratorController extends Controller
 
             case 'AUTOR':
                 return $isTransito ? 'transito_interrogatorio' : 'interrogatorio_autor';
+
+            case 'PROCEDIMENTO':
+                return 'roteiro_perguntas';
 
             default:
                 return 'perguntas_outro';

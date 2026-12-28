@@ -279,11 +279,16 @@
 
                                 <!-- 4. CARD: ENVOLVIDOS NO PROCEDIMENTO (PAINEL POLICIAL MODERNO & COMPACTO) -->
                                 <div class="card border-0 shadow-sm mb-3">
-                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center">
+                                    <div class="card-header bg-white py-2 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
                                         <span class="fw-bold text-dark fs-6">
                                             <i class="bi bi-people-fill text-primary me-2"></i>Partes e Envolvidos na Ocorrência
                                         </span>
-                                        <small class="text-muted" style="font-size: 0.78rem;">Clique no botão correspondente para qualificar ou nos chips para editar</small>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <small class="text-muted d-none d-md-inline" style="font-size: 0.78rem;">Clique no botão correspondente para qualificar ou nos chips para editar</small>
+                                            <button type="button" class="btn btn-sm btn-outline-success fw-semibold py-1 px-2" id="btnAuditoriaProcedimento" title="Gerar prompt de auditoria de fechamento e pendências de todo o procedimento">
+                                                <i class="bi bi-clipboard2-check me-1"></i>Auditoria do Procedimento (IA)
+                                            </button>
+                                        </div>
                                     </div>
                                     <div class="card-body p-2">
                                         <div class="row g-2">

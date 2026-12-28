@@ -6246,12 +6246,48 @@ $(document).ready(function () {
         // Armazena dados atuais pra requisições de change/regeneration
         $('#modalPromptGenerator').data('current-boe', numeroBo)
                                  .data('current-nome', nome)
-                                 .data('current-papel', papel);
+                                 .data('current-papel', papel)
+                                 .data('auto-marcar-oitivas', false);
 
         $('#modalPromptGenerator').modal('show');
 
         // 2. Chamar a API
         gerarPromptApi(numeroBo, nome, papel, null);
+    });
+
+    // Ação do botão Auditoria do Procedimento (IA) no cabeçalho de Partes e Envolvidos
+    $(document).on('click', '#btnAuditoriaProcedimento', function(e) {
+        e.preventDefault();
+
+        let boe = $('#inputBOE').val();
+        let boePM = $('#inputBOEPM').val();
+        let numeroBo = boe || boePM;
+
+        if (!numeroBo) {
+            OcorrenciasApp.mostrarErro("Você precisa importar um BOE ou BO PM primeiro.");
+            return;
+        }
+
+        $('#promptModalNomePessoa').text('PROCEDIMENTO COMPLETO (IP / APFD)');
+        $('#promptModalPapelPessoa').text('AUDITORIA GERAL');
+        $('#selectTipoPrompt').html('<option value="roteiro_perguntas">Carregando auditoria...</option>').prop('disabled', true);
+        $('#textareaPromptGerado').val('Aguarde, analisando BOE, envolvidos e oitivas do procedimento...');
+        $('#badgeTipoCrimePrompt').text('Analisando...');
+        $('#avisoHistoricoFaltando').hide();
+        $('#btnCopiarPrompt').prop('disabled', true);
+
+        $('#chkPromptIncluirBoe').prop('checked', true);
+        $('#chkPromptIncluirEnvolvidos').prop('checked', true);
+        $('#containerOitivasDisponiveis').html('<small class="text-muted italic"><i class="bi bi-info-circle"></i> Carregando oitivas realizadas...</small>');
+
+        $('#modalPromptGenerator').data('current-boe', numeroBo)
+                                 .data('current-nome', 'PROCEDIMENTO COMPLETO')
+                                 .data('current-papel', 'PROCEDIMENTO')
+                                 .data('auto-marcar-oitivas', true);
+
+        $('#modalPromptGenerator').modal('show');
+
+        gerarPromptApi(numeroBo, 'PROCEDIMENTO COMPLETO', 'PROCEDIMENTO', 'roteiro_perguntas');
     });
 
     // Quando o usuário alterna fontes de informação ou tipo de prompt
@@ -6375,6 +6411,9 @@ $(document).ready(function () {
                     $('#badgeTipoCrimePrompt').html(badges);
 
                     // Atualizar lista visual de oitivas disponíveis (se retornada pelo servidor)
+                    const autoMarcarTodas = Boolean($('#modalPromptGenerator').data('auto-marcar-oitivas'));
+                    let dispararRegeracaoComTodas = false;
+
                     if (resp.oitivas_disponiveis && Array.isArray(resp.oitivas_disponiveis)) {
                         let htmlOitivas = '';
                         if (resp.oitivas_disponiveis.length === 0) {
@@ -6382,11 +6421,11 @@ $(document).ready(function () {
                         } else {
                             resp.oitivas_disponiveis.forEach(o => {
                                 const chave = o.chave;
-                                // Padrao DESMARCADO: so permanece marcada a oitiva que o policial marcou.
+                                // Padrao DESMARCADO nos chips; na Auditoria do Procedimento marca todas automaticamente na abertura.
                                 const jaEstavaMarcado = $('#containerOitivasDisponiveis .chk-oitiva-fonte')
                                     .filter(function() { return this.value === String(chave); })
                                     .is(':checked');
-                                const checkedAttr = jaEstavaMarcado ? 'checked' : '';
+                                const checkedAttr = (autoMarcarTodas || jaEstavaMarcado) ? 'checked' : '';
                                 const idChk = 'chk_oitiva_' + String(chave).replace(/[^A-Za-z0-9_-]/g, '_');
                                 htmlOitivas += `
                                     <div class="form-check form-check-inline mb-1 me-3">
@@ -6397,8 +6436,15 @@ $(document).ready(function () {
                                     </div>
                                 `;
                             });
+                            if (autoMarcarTodas) {
+                                dispararRegeracaoComTodas = true;
+                            }
                         }
                         $('#containerOitivasDisponiveis').html(htmlOitivas);
+                    }
+
+                    if (autoMarcarTodas) {
+                        $('#modalPromptGenerator').data('auto-marcar-oitivas', false);
                     }
 
                     // Povoar o seletor apenas se for a primeira carga ou se mudou o tipo
@@ -6408,6 +6454,10 @@ $(document).ready(function () {
                         options += `<option value="${t.id}" ${selected}>${t.titulo}</option>`;
                     });
                     $('#selectTipoPrompt').html(options).prop('disabled', false);
+
+                    if (dispararRegeracaoComTodas) {
+                        dispararRegeracaoPrompt();
+                    }
                 } else {
                     $('#textareaPromptGerado').val("Erro retornado: " + resp.message);
                 }
