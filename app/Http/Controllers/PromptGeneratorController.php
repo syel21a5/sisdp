@@ -906,4 +906,51 @@ class PromptGeneratorController extends Controller
                 return 'perguntas_outro';
         }
     }
+
+    /**
+     * Executa o prompt montado diretamente na IA configurada (9Router em cascata)
+     * e retorna a resposta/relatório para exibição no próprio modal.
+     */
+    public function executarComIA(Request $request)
+    {
+        $request->validate([
+            'prompt' => 'required|string|min:10',
+        ]);
+
+        $user = auth()->user();
+        if ($user && isset($user->permissions['gerar_prompts']) && !$user->permissions['gerar_prompts']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Você não tem permissão para usar o Gerador de Prompts (IA).'
+            ], 403);
+        }
+
+        try {
+            $prompt = trim((string) $request->input('prompt'));
+            $systemPrompt = 'Você é um assistente jurídico-policial especializado em Polícia Judiciária do Estado de Pernambuco. Responda de forma objetiva, técnica, bem estruturada e fiel exclusivamente aos fatos e documentos fornecidos.';
+
+            $resposta = $this->aiService->gerarTextoDeepSeek($prompt, $systemPrompt, null, null, 0.2);
+
+            if (!$resposta) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Não foi possível obter resposta da IA (9Router). Tente novamente em instantes.'
+                ], 422);
+            }
+
+            // Remove eventuais blocos <think>...</think> de modelos reasoning
+            $respostaLimpa = trim((string) preg_replace('/<think>[\s\S]*?<\/think>/i', '', $resposta));
+
+            return response()->json([
+                'success' => true,
+                'resposta' => $respostaLimpa !== '' ? $respostaLimpa : trim($resposta),
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Erro ao executar prompt na IA: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Erro ao consultar a IA: ' . $e->getMessage(),
+            ], 500);
+        }
+    }
 }

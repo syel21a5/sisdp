@@ -2819,12 +2819,22 @@
                                     <i class="bi bi-exclamation-triangle-fill"></i> Nenhuma fonte selecionada ou disponível. Cole manualmente o texto do BOE/Depoimentos se necessário.
                                 </div>
                             </div>
+
+                            <!-- Resposta Direta da Nossa IA -->
+                            <div class="mt-3" id="containerRespostaIA" style="display: none;">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <span class="fw-bold text-success small"><i class="bi bi-robot me-1"></i>4. Resultado Gerado pela Nossa IA:</span>
+                                    <button type="button" class="btn btn-sm btn-outline-success py-0" id="btnCopiarRespostaIA" style="display: none;"><i class="bi bi-clipboard me-1"></i>Copiar Resposta</button>
+                                </div>
+                                <div id="boxRespostaIA" class="p-3 border border-success-subtle rounded bg-white text-dark" style="max-height: 360px; overflow-y: auto; font-size: 0.9rem; line-height: 1.55;"></div>
+                            </div>
                         </div>
-                        <div class="modal-footer bg-light d-flex justify-content-between">
+                        <div class="modal-footer bg-light d-flex justify-content-between flex-wrap gap-2">
                             <div><span class="badge bg-secondary" id="badgeTipoCrimePrompt"></span></div>
-                            <div>
+                            <div class="d-flex gap-2 flex-wrap">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
-                                <button type="button" class="btn btn-success fw-bold px-4 shadow-sm" id="btnCopiarPrompt"><i class="bi bi-clipboard me-1"></i> Copiar Prompt</button>
+                                <button type="button" class="btn btn-outline-primary fw-semibold" id="btnCopiarPrompt"><i class="bi bi-clipboard me-1"></i> Copiar Prompt</button>
+                                <button type="button" class="btn btn-success fw-bold px-3 shadow-sm" id="btnExecutarPromptIA" disabled><i class="bi bi-robot me-1"></i> Gerar com Nossa IA</button>
                             </div>
                         </div>
                     </div>

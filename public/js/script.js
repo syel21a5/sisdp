@@ -6236,6 +6236,10 @@ $(document).ready(function () {
         $('#badgeTipoCrimePrompt').text('Analisando...');
         $('#avisoHistoricoFaltando').hide();
         $('#btnCopiarPrompt').prop('disabled', true);
+        $('#btnExecutarPromptIA').prop('disabled', true);
+        $('#containerRespostaIA').hide();
+        $('#boxRespostaIA').empty();
+        $('#btnCopiarRespostaIA').hide();
 
         // Reinicia as fontes a cada abertura: BOE ligado e NENHUMA oitiva marcada.
         // Sem isso, checkboxes de um envolvido/BOE anterior ficavam no modal e eram reaproveitados.
@@ -6275,6 +6279,10 @@ $(document).ready(function () {
         $('#badgeTipoCrimePrompt').text('Analisando...');
         $('#avisoHistoricoFaltando').hide();
         $('#btnCopiarPrompt').prop('disabled', true);
+        $('#btnExecutarPromptIA').prop('disabled', true);
+        $('#containerRespostaIA').hide();
+        $('#boxRespostaIA').empty();
+        $('#btnCopiarRespostaIA').hide();
 
         $('#chkPromptIncluirBoe').prop('checked', true);
         $('#chkPromptIncluirEnvolvidos').prop('checked', true);
@@ -6317,6 +6325,10 @@ $(document).ready(function () {
 
         $('#textareaPromptGerado').val('Atualizando prompt com as fontes selecionadas...');
         $('#btnCopiarPrompt').prop('disabled', true);
+        $('#btnExecutarPromptIA').prop('disabled', true);
+        $('#containerRespostaIA').hide();
+        $('#boxRespostaIA').empty();
+        $('#btnCopiarRespostaIA').hide();
 
         gerarPromptApi(boe, nome, papel, tipoSelecionado);
     }
@@ -6397,7 +6409,8 @@ $(document).ready(function () {
                 if (meuSeq !== promptRequestSeq) return; // resposta obsoleta
                 if(resp.success) {
                     $('#textareaPromptGerado').val(resp.prompt);
-                    $('#btnCopiarPrompt').prop('disabled', false).html('<i class="bi bi-clipboard"></i> Copiar Prompt').removeClass('btn-success').addClass('btn-primary');
+                    $('#btnCopiarPrompt').prop('disabled', false).html('<i class="bi bi-clipboard me-1"></i> Copiar Prompt').removeClass('btn-success').addClass('btn-outline-primary');
+                    $('#btnExecutarPromptIA').prop('disabled', false);
                     
                     if(!resp.tem_historico) {
                         $('#avisoHistoricoFaltando').show();
@@ -6480,12 +6493,84 @@ $(document).ready(function () {
         
         try {
             document.execCommand('copy');
-            $(this).removeClass('btn-primary').addClass('btn-success').html('<i class="bi bi-check-lg"></i> Copiado!');
+            $(this).removeClass('btn-outline-primary').addClass('btn-success').html('<i class="bi bi-check-lg"></i> Copiado!');
             setTimeout(() => {
-                $(this).removeClass('btn-success').addClass('btn-primary').html('<i class="bi bi-clipboard"></i> Copiar Prompt');
+                $(this).removeClass('btn-success').addClass('btn-outline-primary').html('<i class="bi bi-clipboard me-1"></i> Copiar Prompt');
             }, 2500);
         } catch(err) {
             alert('Falha ao tentar copiar o texto.');
+        }
+    });
+
+    function formatarRespostaIaHtml(texto) {
+        const escapado = $('<div>').text(texto || '').html();
+        return escapado
+            .replace(/^###\s+(.+)$/gm, '<h6 class="fw-bold text-primary mt-3 mb-1">$1</h6>')
+            .replace(/^##\s+(.+)$/gm, '<h5 class="fw-bold text-dark mt-3 mb-2">$1</h5>')
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br>');
+    }
+
+    // Executa o prompt diretamente com a IA do sistema (9Router)
+    $(document).on('click', '#btnExecutarPromptIA', function() {
+        const promptTexto = ($('#textareaPromptGerado').val() || '').trim();
+        if (!promptTexto || promptTexto.length < 10) {
+            alert('Aguarde o prompt ser montado antes de enviar para a IA.');
+            return;
+        }
+
+        const $btn = $(this);
+        const htmlOriginal = '<i class="bi bi-robot me-1"></i> Gerar com Nossa IA';
+
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Analisando com IA...');
+        $('#btnCopiarRespostaIA').hide();
+        $('#containerRespostaIA').show();
+        $('#boxRespostaIA').html('<div class="text-muted py-3 text-center"><span class="spinner-border spinner-border-sm text-success me-2"></span>Consultando a IA do sistema (9Router). Aguarde alguns segundos...</div>');
+
+        $.ajax({
+            url: '/prompt/executar-ia',
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            timeout: 110000,
+            data: { prompt: promptTexto },
+            success: function(resp) {
+                $btn.prop('disabled', false).html(htmlOriginal);
+                if (resp.success && resp.resposta) {
+                    $('#boxRespostaIA').data('texto-puro', resp.resposta).html(formatarRespostaIaHtml(resp.resposta));
+                    $('#btnCopiarRespostaIA').show();
+                    const el = document.getElementById('containerRespostaIA');
+                    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    $('#boxRespostaIA').html('<div class="text-danger"><i class="bi bi-exclamation-triangle me-1"></i>' + (resp.message || 'Erro ao gerar resposta.') + '</div>');
+                }
+            },
+            error: function(xhr) {
+                $btn.prop('disabled', false).html(htmlOriginal);
+                let msg = 'Erro de comunicação com a IA.';
+                if (xhr.responseJSON && xhr.responseJSON.message) msg = xhr.responseJSON.message;
+                $('#boxRespostaIA').html('<div class="text-danger"><i class="bi bi-exclamation-triangle me-1"></i>' + msg + '</div>');
+            }
+        });
+    });
+
+    $(document).on('click', '#btnCopiarRespostaIA', function() {
+        const texto = $('#boxRespostaIA').data('texto-puro') || $('#boxRespostaIA').text();
+        if (!texto) return;
+        const $btn = $(this);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(texto).then(() => {
+                $btn.html('<i class="bi bi-check-lg me-1"></i>Copiado!');
+                setTimeout(() => $btn.html('<i class="bi bi-clipboard me-1"></i>Copiar Resposta'), 2500);
+            });
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = texto;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            $btn.html('<i class="bi bi-check-lg me-1"></i>Copiado!');
+            setTimeout(() => $btn.html('<i class="bi bi-clipboard me-1"></i>Copiar Resposta'), 2500);
         }
     });
 
