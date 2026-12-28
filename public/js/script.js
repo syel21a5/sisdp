@@ -6228,9 +6228,19 @@ $(document).ready(function () {
             return;
         }
 
-        // 1. Mostrar estado de carregamento e atualizar cabeçalho do modal
+        // 1. Mostrar estado de carregamento e atualizar cabeçalho do modal (modo chip individual)
+        $('#modalPromptGeneratorLabel').html('<i class="bi bi-magic me-2"></i>Gerador de Prompt e Roteiro de Perguntas (IA)');
+        $('#promptModalLabelEscopo').text('Envolvido Selecionado:');
         $('#promptModalNomePessoa').text(nome);
         $('#promptModalPapelPessoa').text(papel);
+        $('#blocoSelectTipoPrompt').show();
+        $('#wrapperTextareaPrompt').show();
+        $('#btnTogglePromptTecnico').hide();
+        $('#labelTextareaPrompt').html('<i class="bi bi-card-text me-2 text-success"></i>3. Prompt Gerado (Pronto para copiar):');
+        $('#btnAtualizarPromptManual').show();
+        $('#btnCopiarPrompt').show();
+        $('#btnExecutarPromptIA').html('<i class="bi bi-robot me-1"></i> Gerar com Nossa IA');
+        $('#tituloResultadoIA').html('<i class="bi bi-clipboard2-check-fill me-1"></i>Resultado Gerado pela Inteligência Artificial');
         $('#selectTipoPrompt').html('<option value="">Carregando prompts...</option>').prop('disabled', true);
         $('#textareaPromptGerado').val('Aguarde, analisando acervo e gerando prompt...');
         $('#badgeTipoCrimePrompt').text('Analisando...');
@@ -6272,16 +6282,27 @@ $(document).ready(function () {
             return;
         }
 
-        $('#promptModalNomePessoa').text('PROCEDIMENTO COMPLETO (IP / APFD)');
+        $('#modalPromptGeneratorLabel').html('<i class="bi bi-clipboard2-check me-2"></i>Auditoria Inteligente do Procedimento (IP / APFD)');
+        $('#promptModalLabelEscopo').text('Procedimento Analisado:');
+        $('#promptModalNomePessoa').text('BOE ' + numeroBo + ' — Fechamento & Pendências');
         $('#promptModalPapelPessoa').text('AUDITORIA GERAL');
-        $('#selectTipoPrompt').html('<option value="roteiro_perguntas">Carregando auditoria...</option>').prop('disabled', true);
+        $('#blocoSelectTipoPrompt').hide();
+        $('#wrapperTextareaPrompt').hide();
+        $('#btnTogglePromptTecnico').show().html('<i class="bi bi-code-slash me-1"></i>Ver Prompt Técnico');
+        $('#labelTextareaPrompt').html('<i class="bi bi-clipboard2-check me-2 text-success"></i>2. Relatório de Auditoria (IA):');
+        $('#btnAtualizarPromptManual').hide();
+        $('#btnCopiarPrompt').hide();
+        $('#btnExecutarPromptIA').html('<i class="bi bi-arrow-clockwise me-1"></i> Reanalisar Procedimento');
+        $('#tituloResultadoIA').html('<i class="bi bi-clipboard2-check-fill me-1"></i>Parecer de Fechamento & Pendências do Procedimento');
+
+        $('#selectTipoPrompt').html('<option value="roteiro_perguntas" selected>Auditoria de Fechamento</option>').prop('disabled', false);
         $('#textareaPromptGerado').val('Aguarde, analisando BOE, envolvidos e oitivas do procedimento...');
         $('#badgeTipoCrimePrompt').text('Analisando...');
         $('#avisoHistoricoFaltando').hide();
         $('#btnCopiarPrompt').prop('disabled', true);
         $('#btnExecutarPromptIA').prop('disabled', true);
-        $('#containerRespostaIA').hide();
-        $('#boxRespostaIA').empty();
+        $('#containerRespostaIA').show();
+        $('#boxRespostaIA').html('<div class="text-muted py-4 text-center"><span class="spinner-border spinner-border-sm text-success me-2"></span>Coletando BOE, envolvidos e oitivas para iniciar a auditoria...</div>');
         $('#btnCopiarRespostaIA').hide();
 
         $('#chkPromptIncluirBoe').prop('checked', true);
@@ -6291,11 +6312,24 @@ $(document).ready(function () {
         $('#modalPromptGenerator').data('current-boe', numeroBo)
                                  .data('current-nome', 'PROCEDIMENTO COMPLETO')
                                  .data('current-papel', 'PROCEDIMENTO')
-                                 .data('auto-marcar-oitivas', true);
+                                 .data('auto-marcar-oitivas', true)
+                                 .data('auto-executar-ia', true);
 
         $('#modalPromptGenerator').modal('show');
 
         gerarPromptApi(numeroBo, 'PROCEDIMENTO COMPLETO', 'PROCEDIMENTO', 'roteiro_perguntas');
+    });
+
+    // Alternar visualização do prompt técnico recolhido no modo Auditoria
+    $(document).on('click', '#btnTogglePromptTecnico', function() {
+        const $wrap = $('#wrapperTextareaPrompt');
+        if ($wrap.is(':visible')) {
+            $wrap.slideUp(150);
+            $(this).html('<i class="bi bi-code-slash me-1"></i>Ver Prompt Técnico');
+        } else {
+            $wrap.slideDown(150);
+            $(this).html('<i class="bi bi-eye-slash me-1"></i>Ocultar Prompt');
+        }
     });
 
     // Quando o usuário alterna fontes de informação ou tipo de prompt
@@ -6470,6 +6504,9 @@ $(document).ready(function () {
 
                     if (dispararRegeracaoComTodas) {
                         dispararRegeracaoPrompt();
+                    } else if ($('#modalPromptGenerator').data('auto-executar-ia')) {
+                        $('#modalPromptGenerator').data('auto-executar-ia', false);
+                        $('#btnExecutarPromptIA').trigger('click');
                     }
                 } else {
                     $('#textareaPromptGerado').val("Erro retornado: " + resp.message);
@@ -6505,13 +6542,16 @@ $(document).ready(function () {
     function formatarRespostaIaHtml(texto) {
         const escapado = $('<div>').text(texto || '').html();
         return escapado
-            .replace(/^###\s+(.+)$/gm, '<h6 class="fw-bold text-primary mt-3 mb-1">$1</h6>')
+            .replace(/^---$/gm, '<hr class="my-2 border-secondary-subtle">')
+            .replace(/^###\s+(.+)$/gm, '<h6 class="fw-bold text-primary mt-3 mb-1 border-bottom pb-1">$1</h6>')
             .replace(/^##\s+(.+)$/gm, '<h5 class="fw-bold text-dark mt-3 mb-2">$1</h5>')
+            .replace(/^(\d+\.)\s+(.+)$/gm, '<div class="mt-2"><strong>$1</strong> $2</div>')
+            .replace(/^-\s+(.+)$/gm, '<div class="ms-3 my-1"><i class="bi bi-dot text-primary"></i> $1</div>')
             .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
             .replace(/\n/g, '<br>');
     }
 
-    // Executa o prompt diretamente com a IA do sistema (9Router)
+    // Executa o prompt diretamente com a IA do sistema
     $(document).on('click', '#btnExecutarPromptIA', function() {
         const promptTexto = ($('#textareaPromptGerado').val() || '').trim();
         if (!promptTexto || promptTexto.length < 10) {
@@ -6520,12 +6560,15 @@ $(document).ready(function () {
         }
 
         const $btn = $(this);
-        const htmlOriginal = '<i class="bi bi-robot me-1"></i> Gerar com Nossa IA';
+        const isAuditoria = $('#modalPromptGenerator').data('current-papel') === 'PROCEDIMENTO';
+        const htmlOriginal = isAuditoria
+            ? '<i class="bi bi-arrow-clockwise me-1"></i> Reanalisar Procedimento'
+            : '<i class="bi bi-robot me-1"></i> Gerar com Nossa IA';
 
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Analisando com IA...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Analisando...');
         $('#btnCopiarRespostaIA').hide();
         $('#containerRespostaIA').show();
-        $('#boxRespostaIA').html('<div class="text-muted py-3 text-center"><span class="spinner-border spinner-border-sm text-success me-2"></span>Consultando a IA do sistema (9Router). Aguarde alguns segundos...</div>');
+        $('#boxRespostaIA').html('<div class="text-muted py-4 text-center"><span class="spinner-border spinner-border-sm text-success me-2"></span>Analisando autos e elaborando parecer técnico. Aguarde alguns segundos...</div>');
 
         $.ajax({
             url: '/prompt/executar-ia',

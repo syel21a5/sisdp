@@ -934,7 +934,7 @@ class PromptGeneratorController extends Controller
             if (!$resposta) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Não foi possível obter resposta da IA (9Router). Tente novamente em instantes.'
+                    'message' => 'Não foi possível obter resposta da Inteligência Artificial no momento. Tente novamente em instantes.'
                 ], 422);
             }
 

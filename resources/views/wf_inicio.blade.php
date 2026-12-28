@@ -2756,10 +2756,10 @@
                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body p-4">
-                            <!-- Envolvido Atual -->
+                            <!-- Envolvido / Escopo Atual -->
                             <div class="alert alert-light border border-primary-subtle d-flex align-items-center justify-content-between mb-3 py-2 px-3">
                                 <div>
-                                    <small class="text-muted text-uppercase fw-bold" style="font-size:0.75rem;">Envolvido Selecionado:</small>
+                                    <small class="text-muted text-uppercase fw-bold" id="promptModalLabelEscopo" style="font-size:0.75rem;">Envolvido Selecionado:</small>
                                     <h6 class="mb-0 fw-bold text-primary" id="promptModalNomePessoa">-</h6>
                                 </div>
                                 <span class="badge bg-primary px-3 py-2" id="promptModalPapelPessoa">-</span>
@@ -2799,8 +2799,8 @@
                             </div>
 
                             <!-- Seleção de Tipo de Prompt -->
-                            <div class="mb-3">
-                                <label for="selectTipoPrompt" class="form-label fw-bold text-dark d-flex align-items-center style="font-size: 0.9rem;">
+                            <div class="mb-3" id="blocoSelectTipoPrompt">
+                                <label for="selectTipoPrompt" class="form-label fw-bold text-dark d-flex align-items-center" style="font-size: 0.9rem;">
                                     <i class="bi bi-patch-question me-2 text-primary"></i>2. Tipo de Prompt / Objetivo Desejado:
                                 </label>
                                 <select class="form-select border-primary" id="selectTipoPrompt">
@@ -2808,25 +2808,36 @@
                                 </select>
                             </div>
 
-                            <!-- Área do Prompt Gerado -->
-                            <div class="mb-2">
-                                <label for="textareaPromptGerado" class="form-label fw-bold text-dark d-flex align-items-center justify-content-between">
-                                    <span><i class="bi bi-card-text me-2 text-success"></i>3. Prompt Gerado (Pronto para copiar):</span>
-                                    <button type="button" class="btn btn-sm btn-outline-primary py-0" id="btnAtualizarPromptManual"><i class="bi bi-arrow-clockwise me-1"></i>Regerar</button>
-                                </label>
-                                <textarea class="form-control bg-dark text-light p-3" id="textareaPromptGerado" rows="10" style="font-family: 'Fira Code', 'Courier New', monospace; font-size: 12.5px; border-radius: 8px;"></textarea>
-                                <div class="form-text text-warning mt-2" id="avisoHistoricoFaltando" style="display: none;">
-                                    <i class="bi bi-exclamation-triangle-fill"></i> Nenhuma fonte selecionada ou disponível. Cole manualmente o texto do BOE/Depoimentos se necessário.
+                            <!-- Área do Prompt Gerado (recolhível no modo Auditoria) -->
+                            <div class="mb-2" id="blocoTextareaPrompt">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <label for="textareaPromptGerado" class="form-label fw-bold text-dark mb-0" id="labelTextareaPrompt">
+                                        <i class="bi bi-card-text me-2 text-success"></i>3. Prompt Gerado (Pronto para copiar):
+                                    </label>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary py-0" id="btnTogglePromptTecnico" style="display: none;">
+                                            <i class="bi bi-code-slash me-1"></i>Ver Prompt Técnico
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary py-0" id="btnAtualizarPromptManual"><i class="bi bi-arrow-clockwise me-1"></i>Regerar</button>
+                                    </div>
+                                </div>
+                                <div id="wrapperTextareaPrompt">
+                                    <textarea class="form-control bg-dark text-light p-3" id="textareaPromptGerado" rows="10" style="font-family: 'Fira Code', 'Courier New', monospace; font-size: 12.5px; border-radius: 8px;"></textarea>
+                                    <div class="form-text text-warning mt-2" id="avisoHistoricoFaltando" style="display: none;">
+                                        <i class="bi bi-exclamation-triangle-fill"></i> Nenhuma fonte selecionada ou disponível. Cole manualmente o texto do BOE/Depoimentos se necessário.
+                                    </div>
                                 </div>
                             </div>
 
                             <!-- Resposta Direta da Nossa IA -->
                             <div class="mt-3" id="containerRespostaIA" style="display: none;">
-                                <div class="d-flex align-items-center justify-content-between mb-1">
-                                    <span class="fw-bold text-success small"><i class="bi bi-robot me-1"></i>4. Resultado Gerado pela Nossa IA:</span>
-                                    <button type="button" class="btn btn-sm btn-outline-success py-0" id="btnCopiarRespostaIA" style="display: none;"><i class="bi bi-clipboard me-1"></i>Copiar Resposta</button>
+                                <div class="card border-success-subtle shadow-sm">
+                                    <div class="card-header bg-success-subtle bg-opacity-50 py-2 px-3 d-flex align-items-center justify-content-between">
+                                        <span class="fw-bold text-success-emphasis small" id="tituloResultadoIA"><i class="bi bi-clipboard2-check-fill me-1"></i>Parecer / Análise da Inteligência Artificial</span>
+                                        <button type="button" class="btn btn-sm btn-success py-0 px-2" id="btnCopiarRespostaIA" style="display: none;"><i class="bi bi-clipboard me-1"></i>Copiar Relatório</button>
+                                    </div>
+                                    <div id="boxRespostaIA" class="card-body p-3 bg-white text-dark" style="max-height: 400px; overflow-y: auto; font-size: 0.92rem; line-height: 1.6;"></div>
                                 </div>
-                                <div id="boxRespostaIA" class="p-3 border border-success-subtle rounded bg-white text-dark" style="max-height: 360px; overflow-y: auto; font-size: 0.9rem; line-height: 1.55;"></div>
                             </div>
                         </div>
                         <div class="modal-footer bg-light d-flex justify-content-between flex-wrap gap-2">
