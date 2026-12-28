@@ -745,34 +745,43 @@ TPL
     ],
 
     // =========================================================================
-    // ROTEIRO DE PERGUNTAS / CONFRONTAÇÃO (IA CRUZADA)
+    // AUDITORIA DE FECHAMENTO & PENDÊNCIAS DO PROCEDIMENTO (IP/APFD)
     // =========================================================================
     'roteiro_perguntas' => [
-        'titulo' => '❓ Roteiro de Perguntas & Inquirição (Confrontação)',
-        'descricao' => 'Gera um questionário inteligente de perguntas baseado no BOE e oitivas já colhidas',
+        'titulo' => '✅ Auditoria de Fechamento & Pendências do Procedimento',
+        'descricao' => 'Analisa BOE, envolvidos e oitivas colhidas para apontar o que falta antes de encerrar o IP/APFD',
         'template' => <<<'TPL'
-ROTEIRO INTELIGENTE DE PERGUNTAS E INQUIRIÇÃO POLICIAL
+AUDITORIA DE FECHAMENTO E PENDÊNCIAS DO PROCEDIMENTO POLICIAL (IP / APFD)
 
 Dados do Procedimento:
 - BOE: {{BOE_NUMERO}}
 - Data do Fato: {{DATA_FATO}} | Hora: {{HORA_FATO}} | Local: {{LOCAL_FATO}}
-- Natureza: {{INCIDENCIA_PENAL}}
+- Natureza/Incidência: {{INCIDENCIA_PENAL}}
 - Delegacia: {{DELEGACIA}}
 
-Qualificação da Pessoa a ser Inquirida:
-- Nome: {{NOME}}
-- Papel no Procedimento: {{PAPEL}}
+{{BLOCO_ENVOLVIDOS}}
 
-Você é um Assistente Investigativo da Polícia Civil (Especialista em Oitivas e Técnica de Interrogatório).
-Sua tarefa é analisar rigorosamente todo o acervo fático (BOE e/ou depoimentos anteriores colhidos no cartório) e ELABORAR UM ROTEIRO DE PERGUNTAS E QUESTIONAMENTOS ESTRATÉGICOS para serem feitos durante a oitiva de {{NOME}}.
+Você é um Delegado de Polícia Revisor, especialista em Polícia Judiciária e Processo Penal.
+Sua missão é analisar TODO o acervo disponível abaixo (Histórico do BOE, lista de envolvidos e todas as oitivas colhidas no cartório) e emitir um **CHECKLIST OBJETIVO DE FECHAMENTO** apontando exatamente o que ainda falta para concluir este procedimento com segurança jurídica e sem risco de retorno em diligência (cota ministerial).
 
-DIRETRIZES PARA AS PERGUNTAS:
-1. **Perguntas de Esclarecimento Geral:** Pergunte sobre a versão da pessoa quanto à data, horário e local dos fatos.
-2. **Confrontação & Cruzamento de Depoimentos:** Se houver depoimentos prévios de condutores, vítimas ou testemunhas, elabore perguntas diretas sobre o que disseram a respeito de {{NOME}} ou sobre pontos de contradição.
-3. **Detalhamento da Conduta:** Pergunte objetivamente sobre motivação, eventual uso de violência/ameaça, destinação de bens apreendidos ou participação de terceiros.
-4. **Respeito aos Direitos:** Formate o questionário de modo claro, numerado (1., 2., 3...) para ser lido e preenchido durante a oitiva no cartório.
+ESTRUTURA OBRIGATÓRIA DA ANÁLISE:
 
-TEXTO DO BOE E DEPOIMENTOS ANTERIORES PARA ANÁLISE E CRUZAMENTO:
+1. 👥 PESSOAS PENDENTES OU CITADAS E NÃO OUVIDAS:
+- Liste envolvidos vinculados ou pessoas mencionadas no BOE/oitivas que ainda não tiveram oitiva colhida e cuja oitiva seja relevante (vítimas, testemunhas presenciais, proprietários de bens, informantes ou outros citados).
+
+2. ⚠️ CONTRADIÇÕES E PONTOS EM ABERTO ENTRE OITIVAS:
+- Aponte divergências relevantes entre o que consta no BOE e o que disseram os envolvidos já ouvidos (horários, dinâmica, autoria, posse de objetos, versões conflitantes) que exijam esclarecimento, nova oitiva ou acareação.
+
+3. 🧪 DILIGÊNCIAS, PERÍCIAS E DOCUMENTOS FALTANTES:
+- Liste o que ainda precisa ser requisitado, juntado ou certificado para fechar o procedimento, conforme o caso concreto (ex.: exame de corpo de delito/IML, perícia de local/veículo/arma/droga, extração de dados de celular, requisição de imagens de câmeras, boletim médico, auto de exibição e apreensão/entrega, ofícios ou representações).
+
+4. ⚖️ BRECHAS NA MATERIALIDADE, AUTORIA E ELEMENTO SUBJETIVO:
+- Indique se há algum ponto frágil na prova de materialidade, autoria ou dolo/culpa que precise ser reforçado antes do Relatório Final ou da conclusão do APFD/IP.
+
+5. 📌 VEREDITO DE PRONTIDÃO:
+- Conclua de forma direta: o procedimento está pronto para fechamento/relatório ou quais são os **3 itens prioritários imediatos** para encerrar sem brechas.
+
+ACERVO DO PROCEDIMENTO PARA AUDITORIA COMPLETA:
 
 {{HISTORICO_BOE}}
 TPL
