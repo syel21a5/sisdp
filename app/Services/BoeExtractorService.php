@@ -72,7 +72,7 @@ class BoeExtractorService
         $nome = preg_replace('/^SEM\s+DEFICI[ÊE]NCIAS?\s+/iu', '', $nome);
         $nome = mb_strtoupper(self::removerAcentos($nome), 'UTF-8');
         $nome = preg_replace('/\s+/', ' ', $nome);
-        return trim((string) $nome);
+        return trim((string) $nome, " ,;.-\t\n\r\0\x0B");
     }
 
     public static function ehPlaceholderPessoa(?string $nome): bool

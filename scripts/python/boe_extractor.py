@@ -94,7 +94,7 @@ def normalizar_nome(nome: str) -> str:
     nome = re.sub(r'^(?:FISICA\s+PESSOA|JURIDICA\s+PESSOA|FÍSICA\s+PESSOA|JURÍDICA\s+PESSOA|FISICA|JURIDICA|FÍSICA|JURÍDICA):\s*', '', str(nome), flags=re.IGNORECASE)
     sem_acentos = remover_acentos(nome)
     sem_acentos = re.sub(r'^SEM\s+DEFICIENCIAS?\s+', '', sem_acentos, flags=re.IGNORECASE)
-    return re.sub(r'\s+', ' ', sem_acentos).strip().upper()
+    return re.sub(r'\s+', ' ', sem_acentos).strip(' ,;.\-\t\n\r').upper()
 
 def eh_placeholder_pessoa(nome: str) -> bool:
     norm = normalizar_nome(nome)
