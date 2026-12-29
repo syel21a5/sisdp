@@ -915,9 +915,9 @@ def parse_boe_python(texto_original: str):
                 m_modelo = re.search(r'Modelo:\s*(.*?)(?=\s*Cor:|\n|\Z)', item, re.IGNORECASE)
                 m_cor = re.search(r'Cor:\s*(.*?)(?=\s*N[úu]mero\s+de\s+S[ée]rie:|\s*Caracter[ií]sticas|\n|\Z)', item, re.IGNORECASE)
 
-                marca = remover_acentos(m_marca.group(1).strip()).upper() if m_marca else ""
-                modelo = remover_acentos(m_modelo.group(1).strip()).upper() if m_modelo else ""
-                cor = remover_acentos(m_cor.group(1).strip()).upper() if m_cor else ""
+                marca = remover_acentos(m_marca.group(1)).strip(' ,;.-\t\n\r').upper() if m_marca else ""
+                modelo = remover_acentos(m_modelo.group(1)).strip(' ,;.-\t\n\r').upper() if m_modelo else ""
+                cor = remover_acentos(m_cor.group(1)).strip(' ,;.-\t\n\r').upper() if m_cor else ""
                 if eh_valor_vazio(marca): marca = ""
                 if eh_valor_vazio(modelo): modelo = ""
                 if eh_valor_vazio(cor): cor = ""
@@ -996,17 +996,17 @@ def parse_boe_python(texto_original: str):
                 cat_mod_raw = re.sub(r'\s+', ' ', m_cat_mod.group(1)).strip() if m_cat_mod else ""
 
                 m_cor = re.search(r'\bCor:\s*(.*?)(?=\s+Quantidade:|\s+Valor|\n|\Z)', item, flags=re.IGNORECASE)
-                cor = remover_acentos(m_cor.group(1).strip()).upper() if m_cor else ""
+                cor = remover_acentos(m_cor.group(1)).strip(' ,;.-\t\n\r').upper() if m_cor else ""
                 if eh_valor_vazio(cor) or cor == 'OUTRA COR':
                     cor = ""
 
                 m_desc = re.search(r'Descri[çc][ãa]o:\s*(.*?)(?=\s*N[úu]mero\s+de\s+S[ée]rie:|\s*Cor:|\s*Quantidade:|\Z)', item, flags=re.IGNORECASE | re.DOTALL)
-                desc_val = remover_acentos(re.sub(r'\s+', ' ', m_desc.group(1)).strip()).upper() if m_desc else ""
+                desc_val = remover_acentos(re.sub(r'\s+', ' ', m_desc.group(1))).strip(' ,;.-\t\n\r').upper() if m_desc else ""
                 if eh_valor_vazio(desc_val) or desc_val in (nome_obj, categoria, 'VEICULO', 'CELULAR', 'ARMA BRANCA', 'DOCUMENTO', 'MOEDA'):
                     desc_val = ""
 
                 m_serie = re.search(r'N[úu]mero\s+de\s+S[ée]rie:\s*(.*?)(?=\s*Cor:|\s*Quantidade:|\s*Valor|\n|\Z)', item, flags=re.IGNORECASE)
-                serie_val = remover_acentos(re.sub(r'\s+', ' ', m_serie.group(1)).strip()).upper() if m_serie else ""
+                serie_val = remover_acentos(re.sub(r'\s+', ' ', m_serie.group(1))).strip(' ,;.-\t\n\r').upper() if m_serie else ""
                 if eh_valor_vazio(serie_val):
                     serie_val = ""
 

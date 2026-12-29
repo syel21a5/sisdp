@@ -388,9 +388,9 @@ window.selecionarSelectInteligente = function(selectorOrEl, valorBruto) {
 window.formatarObjetosApreendidos = function(texto) {
     if (!texto) return '';
 
-    // Se o texto vier separado por barra " / " em vez de quebra de linha
+    // Só converte " / " em quebra de linha quando separa múltiplos objetos distintos (preserva "AUTOMOVEL / VW / CROSS FOX")
     if (texto.indexOf('\n') === -1 && texto.indexOf(' / ') !== -1) {
-        texto = texto.split(' / ').join('\n');
+        texto = texto.replace(/\s+\/\s+(?=(?:CELULAR|VEICULO|VEÍCULO|ARMA|DROGA|ENTORPECENTE|DOCUMENTO|VALOR|DINHEIRO|MOEDA|CARTAO|CARTÃO|FACA|OBJETO)\b)/gi, '\n');
     }
 
     // Categorias conhecidas para forçar quebra de linha antes, caso o texto venha 100% colado sem Enter

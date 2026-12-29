@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
 
 class BoeExtractorService
 {
-    public const EXTRACTOR_VERSION = 2;
+    public const EXTRACTOR_VERSION = 3;
 
     private const PLACEHOLDERS_PESSOA = [
         'DESCONHECIDO', 'DESCONHECIDA', 'NAO INFORMADO', 'NÃO INFORMADO',
@@ -102,7 +102,7 @@ class BoeExtractorService
         if ($isNaturalidade && in_array($norm, ['PERNAMBUCO', 'PERNAMBUCO-PE', 'PERNAMBUCO/PE', 'PE', 'BRASIL'], true)) {
             return '';
         }
-        return trim($s);
+        return trim($s, " ,;.-\t\n\r\0\x0B");
     }
 
     public static function formatarDataPadrao(?string $data): string
@@ -247,8 +247,9 @@ class BoeExtractorService
             }
         }
 
+        // Só quebra " / " em nova linha quando separa múltiplos objetos distintos (e NÃO dentro de "AUTOMOVEL / VW / CROSS FOX" ou "CREDITO / MASTERCARD")
         if (strpos($texto, "\n") === false && strpos($texto, " / ") !== false) {
-            $texto = str_replace(" / ", "\n", $texto);
+            $texto = preg_replace('/\s+\/\s+(?=(?:CELULAR|VEICULO|VEÍCULO|ARMA|DROGA|ENTORPECENTE|DOCUMENTO|VALOR|MOEDA|CARTAO|CARTÃO|FACA|OBJETO)\b)/iu', "\n", $texto);
         }
 
         $categorias = ['CELULAR', 'VEICULO', 'VEÍCULO', 'OUTRO', 'OUTROS', 'ARMA', 'DROGA', 'DOCUMENTO', 'VALOR', 'TELEFONE', 'MUNICAO', 'MUNIÇÃO'];
@@ -292,7 +293,8 @@ class BoeExtractorService
             $linha = preg_replace('/-\s*,/', '-', $linha);
             $linha = preg_replace('/,\s*-/', '-', $linha);
             $linha = preg_replace('/,\s*$/', '', $linha);
-            $linha = preg_replace('/\s*,\s*/', ', ', $linha);
+            // Formata espaço após vírgula sem quebrar casas decimais como "R$ 385,55" ou "1,5"
+            $linha = preg_replace('/(?<!\d)\s*,\s*|\s*,\s*(?!\d)/', ', ', $linha);
             $linha = preg_replace('/\s+/', ' ', $linha);
             $linha = trim($linha, " ,-\t\n\r\0\x0B");
 
