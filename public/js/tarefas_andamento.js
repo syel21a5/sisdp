@@ -128,6 +128,10 @@ window.TarefasAndamento = (function () {
     }
 
     function limpar() {
+        if (timerRecarga) {
+            clearTimeout(timerRecarga);
+            timerRecarga = null;
+        }
         processoAtualId = null;
 
         const card = document.getElementById('cardTarefasAndamento');

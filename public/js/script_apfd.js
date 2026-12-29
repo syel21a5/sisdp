@@ -1,4 +1,4 @@
-﻿$(document).ready(function () {
+$(document).ready(function () {
     // Funções de feedback visual (modais)
     // Usam window.mostrarSucesso e window.mostrarErro definidos em script.js
 
@@ -358,6 +358,7 @@
 
         // 3. Limpar campos principais do APFD
         $('#inputBOE').val('');
+        $('#inputBOEPM').val('');
         $('#inputIP').val('');
         $('#inputDelegado').val('');
         $('#inputEscrivao').val('');
@@ -428,6 +429,14 @@
             // Fallback se a função não existir
             const hoje = new Date().toLocaleDateString('pt-BR');
             $('#inputData').val(hoje);
+        }
+
+        // ✅ Limpa o card de Tarefas e Andamento e o badge de procedimento no topo
+        if (window.TarefasAndamento && typeof window.TarefasAndamento.limpar === 'function') {
+            window.TarefasAndamento.limpar();
+        }
+        if (typeof window.atualizarBadgeProcedimentoTopo === 'function') {
+            setTimeout(window.atualizarBadgeProcedimentoTopo, 50);
         }
 
         // ✅ NOVO: Ao limpar, sempre resetar para modo "dono" (novo procedimento)
