@@ -4126,20 +4126,25 @@
             } else {
                 $('#barraAcoesProcedimento').hide();
             }
+            atualizarBadgeProcedimentoAtivo(true);
         });
 
-        // Indicador permanente de IP e BOE ativos no topo das abas
+        // Indicador permanente de IP e BOE ativos no topo das abas (exibido apenas fora da aba APFD | IP)
         let _ultimoIpBadge = null;
         let _ultimoBoeBadge = null;
-        function atualizarBadgeProcedimentoAtivo() {
+        let _ultimaAbaBadge = null;
+        function atualizarBadgeProcedimentoAtivo(forcar = false) {
             const ip = ($('#inputIP').val() || '').trim();
             const boe = ($('#inputBOE').val() || '').trim();
-            if (ip === _ultimoIpBadge && boe === _ultimoBoeBadge) return;
+            const abaAtiva = $('#subAbasInicio a.nav-link.active').attr('href') || '#dados';
+
+            if (!forcar && ip === _ultimoIpBadge && boe === _ultimoBoeBadge && abaAtiva === _ultimaAbaBadge) return;
             _ultimoIpBadge = ip;
             _ultimoBoeBadge = boe;
+            _ultimaAbaBadge = abaAtiva;
 
             const $badge = $('#badgeProcedimentoAtivo');
-            if (!ip && !boe) {
+            if (abaAtiva === '#dados' || (!ip && !boe)) {
                 $badge.addClass('d-none');
                 return;
             }
@@ -4148,10 +4153,10 @@
             $('#badgeSeparador').toggleClass('d-none', !(ip && boe));
             $badge.removeClass('d-none');
         }
-        $('#inputIP, #inputBOE').on('input change', atualizarBadgeProcedimentoAtivo);
-        $('#btnLimpar, #btnNovo').on('click', function () { setTimeout(atualizarBadgeProcedimentoAtivo, 100); });
+        $('#inputIP, #inputBOE').on('input change', function () { atualizarBadgeProcedimentoAtivo(true); });
+        $('#btnLimpar, #btnNovo').on('click', function () { setTimeout(function () { atualizarBadgeProcedimentoAtivo(true); }, 100); });
         setInterval(atualizarBadgeProcedimentoAtivo, 400);
-        atualizarBadgeProcedimentoAtivo();
+        atualizarBadgeProcedimentoAtivo(true);
     });
     </script>
 
