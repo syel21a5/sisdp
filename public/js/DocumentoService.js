@@ -340,6 +340,66 @@ const DocumentoService = {
         }
 
         // ==========================================
+        // FASE 1.5: Fallback/Mescla — JSON estruturado extraído do BOE (Infopol/IA)
+        // Caso os chips estejam vazios ou com campos faltando, complementa com dadosImportados
+        // ==========================================
+        const mapaImportados = (window.OcorrenciasApp && window.OcorrenciasApp.dadosImportados)
+            ? window.OcorrenciasApp.dadosImportados
+            : (dados.envolvidos_detalhes || null);
+
+        if (mapaImportados && typeof mapaImportados === 'object') {
+            const buscarImportadoPorNome = (nomeAlvo) => {
+                if (!nomeAlvo) return null;
+                if (window.OcorrenciasApp && typeof window.OcorrenciasApp.obterDadosImportadosPorNome === 'function') {
+                    const achado = window.OcorrenciasApp.obterDadosImportadosPorNome(nomeAlvo);
+                    if (achado) return this._normalizarPessoa(achado);
+                }
+                const normNome = String(nomeAlvo).trim().toUpperCase();
+                const direto = mapaImportados[nomeAlvo] || mapaImportados[normNome]
+                    || Object.values(mapaImportados).find(d => d && String(d.nome || d.Nome || '').trim().toUpperCase() === normNome);
+                return direto ? this._normalizarPessoa(direto) : null;
+            };
+
+            // Se não havia chips populados, tenta montar a partir das listas do OcorrenciasApp.envolvidos
+            if (window.OcorrenciasApp && window.OcorrenciasApp.envolvidos) {
+                const env = window.OcorrenciasApp.envolvidos;
+                const popularSeVazio = (listaNomes, arrDestino, prefixoChave) => {
+                    if (dados[arrDestino].length === 0 && Array.isArray(listaNomes)) {
+                        listaNomes.forEach((nm, idx) => {
+                            const imp = buscarImportadoPorNome(nm) || this._normalizarPessoa({ nome: nm });
+                            if (imp && imp.nome) {
+                                dados[arrDestino].push(imp);
+                                if (prefixoChave) dados[`${prefixoChave}${idx + 1}`] = imp;
+                            }
+                        });
+                    }
+                };
+                popularSeVazio(env.autores, 'autores', 'autor');
+                popularSeVazio(env.vitimas, 'vitimas', 'vitima');
+                popularSeVazio(env.testemunhas, 'testemunhas', 'testemunha');
+                popularSeVazio(env.condutores, 'condutores', null);
+                if (!dados.condutor && dados.condutores.length > 0) dados.condutor = dados.condutores[0];
+                popularSeVazio(env.outros, 'outros', null);
+            }
+
+            // Mesclar: chips têm prioridade, mas JSON importado complementa campos vazios (CPF, RG, endereço, etc.)
+            const enriquecerLista = (arrKey, prefixoChave) => {
+                dados[arrKey] = (dados[arrKey] || []).map((item, idx) => {
+                    const imp = buscarImportadoPorNome(item && item.nome);
+                    const mesclado = imp ? this._mesclarPessoa(item, imp) : item;
+                    if (prefixoChave) dados[`${prefixoChave}${idx + 1}`] = mesclado;
+                    return mesclado;
+                });
+            };
+            enriquecerLista('autores', 'autor');
+            enriquecerLista('vitimas', 'vitima');
+            enriquecerLista('testemunhas', 'testemunha');
+            enriquecerLista('condutores', null);
+            if (dados.condutores.length > 0) dados.condutor = dados.condutores[0];
+            enriquecerLista('outros', null);
+        }
+
+        // ==========================================
         // FASE 2: FALLBACK — Ler campos do formulário
         // Se os chips não tinham dados, tenta pegar dos inputs visíveis
         // ==========================================
