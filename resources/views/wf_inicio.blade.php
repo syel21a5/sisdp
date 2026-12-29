@@ -103,9 +103,18 @@
             </div>
 
             <!-- ABAS PRINCIPAIS - Para suportar abas dinâmicas -->
-            <ul class="nav nav-tabs mt-3" id="abasPrincipais" role="tablist">
+            <ul class="nav nav-tabs mt-3 align-items-center" id="abasPrincipais" role="tablist">
                 <li class="nav-item">
                     <a class="nav-link active" data-bs-toggle="tab" href="#aba-inicio" role="tab">Início</a>
+                </li>
+                <li class="nav-item ms-auto d-none pb-1" id="badgeProcedimentoAtivo">
+                    <div class="d-inline-flex align-items-center gap-1 bg-white border border-primary-subtle rounded-pill px-3 py-1 shadow-sm" style="font-size: 0.82rem;">
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                        <span class="text-secondary fw-semibold">Procedimento:</span>
+                        <span id="badgeIpTexto" class="fw-bold text-primary"></span>
+                        <span id="badgeSeparador" class="text-muted d-none">•</span>
+                        <span id="badgeBoeTexto" class="fw-bold text-dark font-monospace"></span>
+                    </div>
                 </li>
             </ul>
 
@@ -4118,6 +4127,31 @@
                 $('#barraAcoesProcedimento').hide();
             }
         });
+
+        // Indicador permanente de IP e BOE ativos no topo das abas
+        let _ultimoIpBadge = null;
+        let _ultimoBoeBadge = null;
+        function atualizarBadgeProcedimentoAtivo() {
+            const ip = ($('#inputIP').val() || '').trim();
+            const boe = ($('#inputBOE').val() || '').trim();
+            if (ip === _ultimoIpBadge && boe === _ultimoBoeBadge) return;
+            _ultimoIpBadge = ip;
+            _ultimoBoeBadge = boe;
+
+            const $badge = $('#badgeProcedimentoAtivo');
+            if (!ip && !boe) {
+                $badge.addClass('d-none');
+                return;
+            }
+            $('#badgeIpTexto').text(ip ? 'IP ' + ip : '').toggleClass('d-none', !ip);
+            $('#badgeBoeTexto').text(boe ? 'BOE ' + boe : '').toggleClass('d-none', !boe);
+            $('#badgeSeparador').toggleClass('d-none', !(ip && boe));
+            $badge.removeClass('d-none');
+        }
+        $('#inputIP, #inputBOE').on('input change', atualizarBadgeProcedimentoAtivo);
+        $('#btnLimpar, #btnNovo').on('click', function () { setTimeout(atualizarBadgeProcedimentoAtivo, 100); });
+        setInterval(atualizarBadgeProcedimentoAtivo, 400);
+        atualizarBadgeProcedimentoAtivo();
     });
     </script>
 
