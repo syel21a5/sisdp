@@ -360,22 +360,7 @@
                                     <span class="badge bg-secondary">Chaves PIX & CCS</span>
                                 </div>
                                 <div class="card-body">
-                                    <p class="text-muted small mb-3">Rastreamento de titularidade de Chaves PIX fraudulentas e relatório de contas ativas no Sistema Financeiro Nacional.</p>
-                                    <div class="row g-2 mb-2">
-                                        <div class="col-8">
-                                            <label class="form-label text-dark fw-semibold small mb-1">Chave PIX / CPF Alvo (Opcional aqui):</label>
-                                            <input type="text" class="form-control form-control-sm" id="bacenChavePix" placeholder="Ex: 87999998888 ou CPF">
-                                        </div>
-                                        <div class="col-4">
-                                            <label class="form-label text-dark fw-semibold small mb-1">Tipo da Chave:</label>
-                                            <select class="form-select form-select-sm" id="bacenTipoChave">
-                                                <option value="CPF/CNPJ">CPF/CNPJ</option>
-                                                <option value="TELEFONE">Telefone</option>
-                                                <option value="EMAIL">E-mail</option>
-                                                <option value="ALEATORIA">Chave Aleatória</option>
-                                            </select>
-                                        </div>
-                                    </div>
+                                    <p class="text-muted small mb-0">Rastreamento de titularidade de Chaves PIX fraudulentas e relatório de contas ativas no Sistema Financeiro Nacional (CCS).</p>
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
                                     <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="gerarOficioBacen()">
@@ -392,17 +377,7 @@
                                     <span class="badge bg-secondary">Extratos & Contas</span>
                                 </div>
                                 <div class="card-body">
-                                    <p class="text-muted small mb-3">Requisição de dados cadastrais, selfie biométrica, IP de criação e extrato bancário de conta beneficiária do golpe.</p>
-                                    <div class="row g-2 mb-2">
-                                        <div class="col-6">
-                                            <label class="form-label text-dark fw-semibold small mb-1">Instituição / Banco:</label>
-                                            <input type="text" class="form-control form-control-sm" id="bancoNome" placeholder="Ex: Nubank, Inter, PagBank">
-                                        </div>
-                                        <div class="col-6">
-                                            <label class="form-label text-dark fw-semibold small mb-1">Conta / Chave PIX:</label>
-                                            <input type="text" class="form-control form-control-sm" id="bancoConta" placeholder="Ex: Ag 0001 C/C 12345-6">
-                                        </div>
-                                    </div>
+                                    <p class="text-muted small mb-0">Requisição de dados cadastrais, selfie biométrica, IP de criação e extrato bancário de conta beneficiária do golpe.</p>
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
                                     <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="gerarOficioBancoDigital()">
@@ -431,11 +406,7 @@
                                     <span class="badge bg-secondary">Marco Civil</span>
                                 </div>
                                 <div class="card-body">
-                                    <p class="text-muted small mb-3">Invasão de contas, golpes e perfis falsos. Requisita dados cadastrais, e-mail/telefone de recuperação e IPs com porta lógica.</p>
-                                    <div class="mb-2">
-                                        <label class="form-label text-dark fw-semibold small mb-1">Perfil Alvo (@ ou URL):</label>
-                                        <input type="text" class="form-control form-control-sm" id="metaPerfil" placeholder="Ex: @perfil_golpista ou https://instagram.com/...">
-                                    </div>
+                                    <p class="text-muted small mb-0">Invasão de contas, golpes e perfis falsos. Requisita dados cadastrais, e-mail/telefone de recuperação e IPs com porta lógica.</p>
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
                                     <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="gerarOficioMeta()">
@@ -452,11 +423,7 @@
                                     <span class="badge bg-secondary">Marco Civil</span>
                                 </div>
                                 <div class="card-body">
-                                    <p class="text-muted small mb-3">Fraudes, extorsões e clonagens de WhatsApp. Requisita dados cadastrais, fotos de perfil, logs de conexão e IMEI do aparelho.</p>
-                                    <div class="mb-2">
-                                        <label class="form-label text-dark fw-semibold small mb-1">Linha Telefônica do Suspeito / WhatsApp:</label>
-                                        <input type="text" class="form-control form-control-sm" id="whatsappTelefone" placeholder="Ex: +55 (87) 99999-8888">
-                                    </div>
+                                    <p class="text-muted small mb-0">Fraudes, extorsões e clonagens de WhatsApp. Requisita dados cadastrais, fotos de perfil, logs de conexão e IMEI do aparelho.</p>
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
                                     <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="gerarOficioWhatsapp()">
@@ -530,21 +497,7 @@
                                     <span class="badge bg-secondary">IP & Porta Lógica</span>
                                 </div>
                                 <div class="card-body">
-                                    <p class="text-muted small mb-3">Identificação de assinante em IPv4 compartilhado (CGNAT). Exige IP, Porta Lógica de Origem e Fuso UTC.</p>
-                                    <div class="row g-2 mb-2">
-                                        <div class="col-5">
-                                            <label class="form-label text-dark fw-semibold small mb-1">Endereço IP:</label>
-                                            <input type="text" class="form-control form-control-sm" id="operadoraIp" placeholder="Ex: 177.18.29.40">
-                                        </div>
-                                        <div class="col-3">
-                                            <label class="form-label text-dark fw-semibold small mb-1">Porta:</label>
-                                            <input type="text" class="form-control form-control-sm" id="operadoraPorta" placeholder="Ex: 54123">
-                                        </div>
-                                        <div class="col-4">
-                                            <label class="form-label text-dark fw-semibold small mb-1">Data/Hora (UTC):</label>
-                                            <input type="text" class="form-control form-control-sm" id="operadoraUtc" placeholder="Ex: 27/12 14:30 UTC">
-                                        </div>
-                                    </div>
+                                    <p class="text-muted small mb-0">Identificação de assinante em IPv4 compartilhado (CGNAT). Requisita dados cadastrais pelo cruzamento de IP, Porta Lógica e Fuso UTC.</p>
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
                                     <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="gerarOficioOperadoraIp()">
@@ -561,15 +514,11 @@
                                     <span class="badge bg-secondary">Forense Digital</span>
                                 </div>
                                 <div class="card-body">
-                                    <p class="text-muted small mb-3">Consentimento expresso do titular para extração física e lógica de dados em celular (Cellebrite / UFED).</p>
-                                    <div class="mb-2">
-                                        <label class="form-label text-dark fw-semibold small mb-1">Marca, Modelo e IMEI do Aparelho:</label>
-                                        <input type="text" class="form-control form-control-sm" id="termoAparelho" placeholder="Auto do cadastro de celulares ou digite...">
-                                    </div>
+                                    <p class="text-muted small mb-0">Consentimento expresso do titular ou possuidor para verificação e extração física/lógica de dados em aparelho celular (Cellebrite / UFED).</p>
                                 </div>
                                 <div class="card-footer bg-white border-top-0 pt-0">
                                     <button type="button" class="btn btn-primary btn-sm w-100 fw-semibold" onclick="gerarTermoAutorizacaoCelular()">
-                                        <i class="bi bi-file-earmark-check me-1"></i> Abrir Termo de Autorização
+                                        <i class="bi bi-pencil-square me-1"></i> Configurar & Abrir Termo de Autorização
                                     </button>
                                 </div>
                             </div>
@@ -811,26 +760,7 @@
             if (ctx.cidade) document.getElementById('globalCidade').value = ctx.cidade;
             if (ctx.comarca) document.getElementById('globalComarca').value = ctx.comarca;
 
-            // Pré-preenche também os cards rápidos quando houver dados claros
             const sug = ctx.sugestoes || {};
-            if (sug.chaves_pix && sug.chaves_pix.length > 0 && !document.getElementById('bacenChavePix').value) {
-                document.getElementById('bacenChavePix').value = sug.chaves_pix[0];
-            } else if (ctx.autor_cpf && !document.getElementById('bacenChavePix').value) {
-                document.getElementById('bacenChavePix').value = ctx.autor_cpf;
-            }
-            if (sug.perfis && sug.perfis.length > 0 && !document.getElementById('metaPerfil').value) {
-                document.getElementById('metaPerfil').value = sug.perfis[0];
-            }
-            if (sug.telefones_investigados && sug.telefones_investigados.length > 0 && !document.getElementById('whatsappTelefone').value) {
-                document.getElementById('whatsappTelefone').value = sug.telefones_investigados[0];
-            }
-            if (sug.ips && sug.ips.length > 0 && !document.getElementById('operadoraIp').value) {
-                document.getElementById('operadoraIp').value = sug.ips[0];
-            }
-            if (ctx.celulares && ctx.celulares.length > 0 && !document.getElementById('termoAparelho').value) {
-                const c0 = ctx.celulares[0];
-                document.getElementById('termoAparelho').value = [c0.imei1 ? 'IMEI ' + c0.imei1 : '', c0.telefone || ''].filter(Boolean).join(' - ');
-            }
 
             // Renderiza pílulas de resumo
             const painel = document.getElementById('painelContextoCarregado');
@@ -991,6 +921,37 @@
                         break;
                     case 'sintese_fatica':
                         return montarSinteseFaticaPreview(ctx);
+                    case 'autorizador_nome': {
+                        const p0 = obterListaPessoasBoe()[0];
+                        return p0 ? p0.nome : (ctx.vitima_nome || ctx.autor_nome || '');
+                    }
+                    case 'autorizador_doc': {
+                        const p0 = obterListaPessoasBoe()[0];
+                        if (!p0) return '';
+                        return [p0.cpf ? 'CPF ' + p0.cpf : '', p0.rg ? 'RG ' + p0.rg : ''].filter(Boolean).join(' / ');
+                    }
+                    case 'autorizador_end': {
+                        const p0 = obterListaPessoasBoe()[0];
+                        return p0 ? (p0.endereco || '') : '';
+                    }
+                    case 'dispositivo_celular': {
+                        if (ctx.celulares && ctx.celulares.length > 0) {
+                            return ctx.celulares.map(cel => {
+                                const pts = ['Aparelho celular'];
+                                if (cel.imei1) pts.push('IMEI 1: ' + cel.imei1);
+                                if (cel.imei2) pts.push('IMEI 2: ' + cel.imei2);
+                                if (cel.telefone) pts.push('Linha: ' + cel.telefone);
+                                return pts.join(', ');
+                            }).join('; ');
+                        }
+                        if (ctx.apreensao && /celular|iphone|samsung|motorola|xiaomi|redmi|imei/i.test(ctx.apreensao)) {
+                            return ctx.apreensao.split(/\r?\n/).filter(l => /celular|iphone|samsung|motorola|xiaomi|redmi|imei/i.test(l)).join('; ') || ctx.apreensao;
+                        }
+                        if (sug.imeis && sug.imeis.length > 0) {
+                            return 'Aparelho celular, IMEI ' + sug.imeis.join(' / ');
+                        }
+                        break;
+                    }
                 }
             }
 
@@ -1057,6 +1018,14 @@
 
             if (campo.name === 'placas_alvos') {
                 (sug.placas || []).forEach(pl => chips.push({ label: `Placa ${pl}`, val: pl, cls: '' }));
+            }
+
+            if (campo.name === 'dispositivo_eletronico') {
+                (ctx.celulares || []).forEach(cel => {
+                    const desc = ['Aparelho celular', cel.imei1 ? 'IMEI ' + cel.imei1 : '', cel.imei2 ? 'IMEI2 ' + cel.imei2 : '', cel.telefone ? 'Tel ' + cel.telefone : ''].filter(Boolean).join(', ');
+                    chips.push({ label: desc, val: desc, cls: '' });
+                });
+                (sug.imeis || []).forEach(im => chips.push({ label: `IMEI ${im}`, val: `IMEI ${im}`, cls: '' }));
             }
 
             if (chips.length === 0) return '';
@@ -1158,7 +1127,19 @@
                 const ph = escapeHtml(c.placeholder || '');
 
                 let inputHtml = '';
-                if (c.type === 'textarea') {
+                if (c.type === 'select_pessoa_boe') {
+                    const listaP = obterListaPessoasBoe();
+                    let opts = '';
+                    if (listaP.length > 0) {
+                        opts += listaP.map((p, idx) =>
+                            `<option value="${idx}">${escapeHtml(p.papelLabel + ': ' + p.nome + (p.cpf ? ' (CPF ' + p.cpf + ')' : ''))}</option>`
+                        ).join('');
+                        opts += `<option value="__MANUAL__">-- Outra pessoa (digitar manualmente abaixo) --</option>`;
+                    } else {
+                        opts = `<option value="__MANUAL__">-- Nenhum envolvido vinculado ao BOE (preencha abaixo) --</option>`;
+                    }
+                    inputHtml = `<select class="form-select form-select-sm" id="${inputId}" name="${c.name}" onchange="aoTrocarPessoaAutorizadora(this.value)">${opts}</select>`;
+                } else if (c.type === 'textarea') {
                     inputHtml = `<textarea class="form-control form-control-sm" id="${inputId}" name="${c.name}" rows="${c.rows || 2}" placeholder="${ph}">${escapeHtml(valInicial)}</textarea>`;
                 } else if (c.type === 'select' && c.options) {
                     const opts = Object.entries(c.options).map(([k, lbl]) =>
@@ -1211,6 +1192,33 @@
             }
             if (dados.periodo_inicio) dados.periodo_inicio_custom = true;
 
+            // Tratamento especial do Termo de Autorização de Extração de Dados em Smartphone
+            if (pecaPendenteAtual.slug === 'termo_autorizacao_celular') {
+                const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+                const hj = new Date();
+                if (!dados.data_ext) {
+                    dados.data_ext = `${String(hj.getDate()).padStart(2, '0')} de ${meses[hj.getMonth()]} de ${hj.getFullYear()}`;
+                }
+                const listaP = obterListaPessoasBoe();
+                const selIdx = dados.autorizador_pessoa_idx;
+                const pEscolhida = (selIdx !== undefined && selIdx !== '__MANUAL__' && listaP[Number(selIdx)]) ? listaP[Number(selIdx)] : null;
+                const nomeFinal = dados.autorizador_nome || (pEscolhida ? pEscolhida.nome : '');
+
+                if (nomeFinal) {
+                    const filiacao = pEscolhida ? [pEscolhida.pai, pEscolhida.mae].filter(Boolean).join(' e ') : '';
+                    dados.pessoa_autorizadora = {
+                        nome: nomeFinal,
+                        nacionalidade: pEscolhida ? (pEscolhida.naturalidade || '') : '',
+                        estadoCivil: pEscolhida ? (pEscolhida.est_civil || '') : '',
+                        profissao: pEscolhida ? (pEscolhida.profissao || '') : '',
+                        nascimento: pEscolhida ? (pEscolhida.nascimento || '') : '',
+                        filiacao: filiacao,
+                        documento: dados.autorizador_documento || (pEscolhida ? [pEscolhida.cpf ? 'CPF ' + pEscolhida.cpf : '', pEscolhida.rg ? 'RG ' + pEscolhida.rg : ''].filter(Boolean).join(' / ') : ''),
+                        endereco: dados.autorizador_endereco || (pEscolhida ? (pEscolhida.endereco || '') : '')
+                    };
+                }
+            }
+
             const modalEl = document.getElementById('modalParametrosCyber');
             const bsModal = bootstrap.Modal.getInstance(modalEl);
             if (bsModal) bsModal.hide();
@@ -1227,67 +1235,86 @@
             DocumentoService.gerar(pecaPendenteAtual.urlDestino, { ...obterDadosBase(), ...(pecaPendenteAtual.overridesIniciais || {}) });
         }
 
-        // Ações dos Cards Rápidos (abrem o Mini-Modal já levando o que foi digitado no card!)
+        function obterListaPessoasBoe() {
+            const ctx = contextoProcedimentoAtual;
+            if (!ctx) return [];
+            const lista = [];
+            (ctx.vitimas || []).forEach(p => lista.push({ ...p, papelLabel: 'VÍTIMA' }));
+            (ctx.autores || []).forEach(p => lista.push({ ...p, papelLabel: 'INVESTIGADO(A)' }));
+            (ctx.outros_envolvidos || []).forEach(p => lista.push({ ...p, papelLabel: p.tipo || 'ENVOLVIDO' }));
+            return lista;
+        }
+
+        function aoTrocarPessoaAutorizadora(val) {
+            const elNome = document.getElementById('campo_cyber_autorizador_nome');
+            const elDoc = document.getElementById('campo_cyber_autorizador_documento');
+            const elEnd = document.getElementById('campo_cyber_autorizador_endereco');
+            if (val === '__MANUAL__') {
+                if (elNome) { elNome.value = ''; elNome.focus(); }
+                if (elDoc) elDoc.value = '';
+                if (elEnd) elEnd.value = '';
+                return;
+            }
+            const p = obterListaPessoasBoe()[Number(val)];
+            if (!p) return;
+            if (elNome) elNome.value = p.nome || '';
+            if (elDoc) elDoc.value = [p.cpf ? 'CPF ' + p.cpf : '', p.rg ? 'RG ' + p.rg : ''].filter(Boolean).join(' / ');
+            if (elEnd) elEnd.value = p.endereco || '';
+        }
+
+        // Ações dos Cards Rápidos — todos abrem o Mini-Modal padronizado!
         function gerarOficioBacen() {
-            const chave = document.getElementById('bacenChavePix').value.trim();
-            const tipo = document.getElementById('bacenTipoChave').value;
             abrirModalConfiguracaoPeca(
                 'oficio_bacen_pix',
                 "{{ route('ciberneticos.oficio_bacen', '') }}/--DADOS--",
-                { chaves_pix: chave, pix_tipo: tipo },
+                {},
                 'Ofício ao Banco Central do Brasil (Chaves PIX & CCS)'
             );
         }
 
         function gerarOficioBancoDigital() {
-            const banco = document.getElementById('bancoNome').value.trim();
-            const conta = document.getElementById('bancoConta').value.trim();
             abrirModalConfiguracaoPeca(
                 'oficio_bancos_digitais',
                 "{{ route('ciberneticos.oficio_banco_digital', '') }}/--DADOS--",
-                { banco_nome: banco, banco_conta: conta },
+                {},
                 'Ofício a Banco Digital / Instituição Financeira'
             );
         }
 
         function gerarOficioMeta() {
-            const perfil = document.getElementById('metaPerfil').value.trim();
             abrirModalConfiguracaoPeca(
                 'oficio_meta_instagram',
                 "{{ route('ciberneticos.oficio_meta', '') }}/--DADOS--",
-                { perfis_alvos: perfil },
+                {},
                 'Ofício à Meta Platforms (Instagram / Facebook)'
             );
         }
 
         function gerarOficioWhatsapp() {
-            const tel = document.getElementById('whatsappTelefone').value.trim();
             abrirModalConfiguracaoPeca(
                 'oficio_whatsapp',
                 "{{ route('ciberneticos.oficio_whatsapp', '') }}/--DADOS--",
-                { telefones_alvos: tel },
+                {},
                 'Ofício ao WhatsApp LLC (Cadastro, IPs e Pagamentos)'
             );
         }
 
         function gerarOficioOperadoraIp() {
-            const ip = document.getElementById('operadoraIp').value.trim();
-            const porta = document.getElementById('operadoraPorta').value.trim();
-            const utc = document.getElementById('operadoraUtc').value.trim();
-            const linha = ip ? `${ip} | ${porta} | ${utc}` : '';
             abrirModalConfiguracaoPeca(
                 'oficio_operadora_ip_porta',
                 "{{ route('ciberneticos.oficio_operadora_ip', '') }}/--DADOS--",
-                { conexoes_ip: linha },
+                {},
                 'Ofício a Operadora / Provedor (Conexão IP + Porta Lógica CGNAT)'
             );
         }
 
         function gerarTermoAutorizacaoCelular() {
-            let dados = obterDadosBase();
-            const aparelho = document.getElementById('termoAparelho').value.trim();
-            if (aparelho) dados.marca = aparelho;
-            DocumentoService.gerar("{{ url('/termo-autorizacao-dados') }}/--DADOS--", dados);
+            abrirModalConfiguracaoPeca(
+                'termo_autorizacao_celular',
+                "{{ url('/termo-autorizacao-dados') }}/--DADOS--",
+                {},
+                'Termo de Autorização para Extração de Dados em Smartphone'
+            );
         }
 
         function abrirModeloAcervo(slug) {

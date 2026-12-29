@@ -859,6 +859,10 @@ class CyberModelosService
                         'endereco' => trim((string) ($p->Endereco ?? '')),
                         'nascimento' => trim((string) ($p->Nascimento ?? '')),
                         'mae' => trim((string) ($p->Mae ?? '')),
+                        'pai' => trim((string) ($p->Pai ?? '')),
+                        'est_civil' => trim((string) ($p->EstCivil ?? '')),
+                        'naturalidade' => trim((string) ($p->Naturalidade ?? '')),
+                        'profissao' => trim((string) ($p->Profissao ?? '')),
                         'alcunha' => trim((string) ($p->Alcunha ?? '')),
                         'tipo' => strtoupper(trim((string) ($v->tipo_vinculo ?? ''))),
                     ];
@@ -1785,6 +1789,16 @@ class CyberModelosService
                     ['name' => 'telefones_alvos', 'label' => 'Terminal(is) Interceptado(s)', 'type' => 'textarea', 'rows' => 2, 'col' => 6, 'source' => 'telefones'],
                     ['name' => 'imeis_alvos', 'label' => 'IMEI(s) Interceptado(s)', 'type' => 'textarea', 'rows' => 2, 'col' => 6, 'source' => 'imeis'],
                     ['name' => 'cpfs_alvos', 'label' => 'Alvo(s) / CPF(s)', 'type' => 'text', 'col' => 12, 'source' => 'hospedes'],
+                ],
+            ],
+            'termo_autorizacao_celular' => [
+                'subtitulo' => 'Consentimento Formal do Titular/Possuidor para Extração Forense de Dados (Cellebrite / UFED)',
+                'campos' => [
+                    ['name' => 'autorizador_pessoa_idx', 'label' => 'Selecionar Envolvido do BOE (Preenche qualificação civil automaticamente)', 'type' => 'select_pessoa_boe', 'col' => 12],
+                    ['name' => 'autorizador_nome', 'label' => 'Nome Completo do(a) Autorizador(a)', 'type' => 'text', 'col' => 7, 'source' => 'autorizador_nome', 'placeholder' => 'Nome completo de quem autoriza a perícia/extração'],
+                    ['name' => 'autorizador_documento', 'label' => 'CPF / RG', 'type' => 'text', 'col' => 5, 'source' => 'autorizador_doc', 'placeholder' => 'Ex: CPF 000.000.000-00 / RG ...'],
+                    ['name' => 'autorizador_endereco', 'label' => 'Endereço Residencial (Opcional)', 'type' => 'text', 'col' => 12, 'source' => 'autorizador_end', 'placeholder' => 'Logradouro, nº, Bairro, Cidade/UF'],
+                    ['name' => 'dispositivo_eletronico', 'label' => 'Dispositivo(s) Eletrônico(s) Autorizado(s) (Marca, Modelo, Cor, Linha e IMEI)', 'type' => 'textarea', 'rows' => 2, 'col' => 12, 'source' => 'dispositivo_celular', 'placeholder' => 'Ex: 01 (um) aparelho celular Apple iPhone 13, cor preta, IMEI 351234567890123, linha (87) 99999-8888'],
                 ],
             ],
         ];

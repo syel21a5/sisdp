@@ -47,20 +47,24 @@
                 </h4>
 
                 <p style="text-align: justify; line-height: 1.5; text-indent: 40px; margin-bottom: 40px;">
-                    Aos <strong>{{ $dadosArray['data_ext'] ?? '__________' }}</strong>, nesta <strong>{{ !empty($dadosArray['delegacia']) ? $dadosArray['delegacia'] : 'Delegacia de Polícia' }}</strong>, compareceu 
-                    @if(isset($dadosArray['pessoa_autorizadora']))
-                        <strong>{{ mb_strtoupper($dadosArray['pessoa_autorizadora']['nome']) }}</strong>, 
-                        Nacionalidade: {{ mb_strtoupper($dadosArray['pessoa_autorizadora']['nacionalidade'] ?? 'NÃO INFORMADO') }}, 
-                        Estado Civil: {{ mb_strtoupper($dadosArray['pessoa_autorizadora']['estadoCivil'] ?? 'NÃO INFORMADO') }}, 
-                        Profissão: {{ mb_strtoupper($dadosArray['pessoa_autorizadora']['profissao'] ?? 'NÃO INFORMADO') }}, 
-                        Data de Nascimento: {{ $dadosArray['pessoa_autorizadora']['nascimento'] ?? 'NÃO INFORMADO' }}, 
-                        Filiação: {{ mb_strtoupper($dadosArray['pessoa_autorizadora']['filiacao'] ?? 'NÃO INFORMADO') }}, 
-                        Documento: {{ $dadosArray['pessoa_autorizadora']['documento'] ?? 'NÃO INFORMADO' }}, 
-                        Endereço: {{ mb_strtoupper($dadosArray['pessoa_autorizadora']['endereco'] ?? 'NÃO INFORMADO') }},
+                    Aos <strong>{{ !empty($dadosArray['data_ext']) ? $dadosArray['data_ext'] : date('d/m/Y') }}</strong>, nesta <strong>{{ !empty($dadosArray['delegacia']) ? $dadosArray['delegacia'] : 'Delegacia de Polícia' }}</strong>, compareceu
+                    @if(!empty($dadosArray['pessoa_autorizadora']['nome']))
+                        @php
+                            $pa = $dadosArray['pessoa_autorizadora'];
+                            $partesQualif = [];
+                            if (!empty($pa['nacionalidade']) && $pa['nacionalidade'] !== 'NÃO INFORMADO') $partesQualif[] = 'naturalidade/nacionalidade: ' . mb_strtoupper($pa['nacionalidade']);
+                            if (!empty($pa['estadoCivil']) && $pa['estadoCivil'] !== 'NÃO INFORMADO') $partesQualif[] = 'estado civil: ' . mb_strtoupper($pa['estadoCivil']);
+                            if (!empty($pa['profissao']) && $pa['profissao'] !== 'NÃO INFORMADO') $partesQualif[] = 'profissão: ' . mb_strtoupper($pa['profissao']);
+                            if (!empty($pa['nascimento']) && $pa['nascimento'] !== 'NÃO INFORMADO') $partesQualif[] = 'nascido(a) em ' . $pa['nascimento'];
+                            if (!empty($pa['filiacao']) && $pa['filiacao'] !== 'NÃO INFORMADO') $partesQualif[] = 'filiação: ' . mb_strtoupper($pa['filiacao']);
+                            if (!empty($pa['documento']) && $pa['documento'] !== 'NÃO INFORMADO') $partesQualif[] = 'documento(s): ' . $pa['documento'];
+                            if (!empty($pa['endereco']) && $pa['endereco'] !== 'NÃO INFORMADO') $partesQualif[] = 'residente em ' . mb_strtoupper($pa['endereco']);
+                        @endphp
+                        <strong>{{ mb_strtoupper($pa['nome']) }}</strong>{{ !empty($partesQualif) ? ', ' . implode(', ', $partesQualif) . ',' : ',' }}
                     @else
                         a pessoa de nome <strong>______________________________________________</strong>,
                     @endif
-                    e na presença da Autoridade Policial abaixo assinada, declarou de livre e espontânea vontade que <strong>AUTORIZA</strong>, irrevogavelmente, a verificação e extração de dados (tais como conversas de aplicativos, imagens, vídeos, áudios, contatos e registros de chamadas) contidos no(s) seguinte(s) dispositivo(s): <strong>{{ $dadosArray['dispositivo_eletronico'] ?? '________________________________________' }}</strong>, para subsidiar as investigações e instruir o 
+                    e na presença da Autoridade Policial abaixo assinada, declarou de livre e espontânea vontade que <strong>AUTORIZA</strong>, irrevogavelmente, a verificação e extração de dados (tais como conversas de aplicativos, imagens, vídeos, áudios, contatos e registros de chamadas) contidos no(s) seguinte(s) dispositivo(s): <strong>{{ !empty($dadosArray['dispositivo_eletronico']) ? $dadosArray['dispositivo_eletronico'] : '________________________________________' }}</strong>, para subsidiar as investigações e instruir o 
                     @if(!empty($dadosArray['boe']) && !empty($dadosArray['ip']))
                         Boletim de Ocorrência nº {{ $dadosArray['boe'] }} / Inquérito Policial nº {{ $dadosArray['ip'] }}.
                     @elseif(!empty($dadosArray['boe']))
@@ -82,12 +86,12 @@
                             <td style="width: 50%; text-align: center; border: none; padding-bottom: 40px;">
                                 ________________________________________<br>
                                 <strong>AUTORIDADE POLICIAL</strong><br>
-                                {{ $dadosArray['delegado'] ?? 'NÃO INFORMADO' }}
+                                {{ !empty($dadosArray['delegado']) ? $dadosArray['delegado'] : 'Delegado(a) de Polícia' }}
                             </td>
                             <td style="width: 50%; text-align: center; border: none; padding-bottom: 40px;">
                                 ________________________________________<br>
                                 <strong>AUTORIZADOR(A)</strong><br>
-                                {{ isset($dadosArray['pessoa_autorizadora']) ? mb_strtoupper($dadosArray['pessoa_autorizadora']['nome']) : 'NÃO INFORMADO' }}
+                                {{ !empty($dadosArray['pessoa_autorizadora']['nome']) ? mb_strtoupper($dadosArray['pessoa_autorizadora']['nome']) : '' }}
                             </td>
                         </tr>
                         <tr>
@@ -104,6 +108,9 @@
                             <td colspan="2" style="width: 100%; text-align: center; border: none;">
                                 ________________________________________<br>
                                 <strong>ESCRIVÃO(Ã) DE POLÍCIA</strong>
+                                @if(!empty($dadosArray['escrivao']))
+                                    <br>{{ $dadosArray['escrivao'] }}
+                                @endif
                             </td>
                         </tr>
                     </table>
