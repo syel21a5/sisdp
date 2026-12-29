@@ -507,6 +507,8 @@ $(document).ready(function () {
 
                     // ✅ SALVAR VÍNCULO APÓS SALVAR/EDITAR AUTOR1
                     setTimeout(salvarVinculoBoeAutor1, 500);
+                    // ✅ SALVAR DADOS COMPLEMENTARES POR PROCEDIMENTO (apfd_pessoas_detalhes)
+                    salvarDadosComplementaresAutorPorProcedimento(currentAutor1Id);
 
                     // Atualizar grid
                     const nome = ($('#inputNomeAutor1').val() || '').trim();
@@ -1110,6 +1112,118 @@ $(document).ready(function () {
 
     $('#btnNovoAutor1, #btnLimparAutor1').click(function () {
         $imgPreview.attr('src', '/images/b_PCPE.png');
+    });
+
+    // === DADOS COMPLEMENTARES POR PROCEDIMENTO (apfd_pessoas_detalhes) ===
+    function coletarDadosComplementaresAutor1() {
+        let fiancaVal = ($('#inputFiancaAutor1').val() || '').trim();
+        if (fiancaVal) {
+            const num = parseFloat(fiancaVal.replace(/\./g, '').replace(',', '.'));
+            fiancaVal = isNaN(num) ? '' : num.toFixed(2);
+        }
+        return {
+            TipoPenal: ($('#inputTipoPenalAutor1').val() || '').trim(),
+            Nmandado: ($('#inputNmandadoAutor1').val() || '').trim(),
+            DataMandado: ($('#inputDataMandadoAutor1').val() || '').trim(),
+            Fianca: fiancaVal,
+            FiancaExt: ($('#inputFiancaExtAutor1').val() || '').trim(),
+            FiancaPago: $('#inputFiancaPagoAutor1').is(':checked') ? 1 : 0,
+            Parente: ($('#inputParenteAutor1').val() || '').trim(),
+            Familia: ($('#inputFamiliaAutor1').val() || '').trim(),
+            Advogado: ($('#inputAdvogadoAutor1').val() || '').trim()
+        };
+    }
+
+    function preencherDadosComplementaresAutor1(dc) {
+        if (!dc || typeof dc !== 'object') {
+            $('#inputTipoPenalAutor1, #inputNmandadoAutor1, #inputDataMandadoAutor1, #inputFiancaAutor1, #inputFiancaExtAutor1, #inputParenteAutor1, #inputFamiliaAutor1, #inputAdvogadoAutor1').val('');
+            $('#inputFiancaPagoAutor1').prop('checked', false);
+            setFiancaBadge(false);
+            return;
+        }
+        $('#inputTipoPenalAutor1').val(dc.TipoPenal || dc.tipopenal || '');
+        $('#inputNmandadoAutor1').val(dc.Nmandado || dc.nmandado || '');
+        $('#inputDataMandadoAutor1').val(dc.DataMandado || dc.datamandado || '');
+
+        let fianca = dc.Fianca || dc.fianca || '';
+        if (fianca !== '' && !isNaN(parseFloat(String(fianca).replace(',', '.')))) {
+            const num = parseFloat(String(fianca).replace(',', '.'));
+            fianca = num > 0 ? num.toFixed(2).replace('.', ',').replace(/\d(?=(\d{3})+\,)/g, '$&.') : '';
+        }
+        $('#inputFiancaAutor1').val(fianca).trigger('input');
+        if (dc.FiancaExt || dc.fianca_ext) {
+            $('#inputFiancaExtAutor1').val(dc.FiancaExt || dc.fianca_ext);
+        } else if (!fianca) {
+            $('#inputFiancaExtAutor1').val('');
+        }
+
+        const pago = (dc.FiancaPago == 1 || dc.FiancaPago === true || dc.fianca_pago == 1 || dc.fianca_pago === true);
+        $('#inputFiancaPagoAutor1').prop('checked', pago);
+        setFiancaBadge(pago);
+
+        $('#inputParenteAutor1').val(dc.Parente || dc.parente || '');
+        $('#inputFamiliaAutor1').val(dc.Familia || dc.familia || '');
+        $('#inputAdvogadoAutor1').val(dc.Advogado || dc.advogado || '');
+    }
+
+    function salvarDadosComplementaresAutorPorProcedimento(pessoaId) {
+        const boe = ($('#inputBOE').val() || '').trim();
+        if (!boe || boe === 'N/A' || !pessoaId) return;
+
+        const dadosComp = coletarDadosComplementaresAutor1();
+
+        $.ajax({
+            url: '/apfd/detalhes/salvar',
+            type: 'POST',
+            data: {
+                boe: boe,
+                pessoa_id: pessoaId,
+                papel: 'AUTOR',
+                dados_complementares: dadosComp
+            },
+            success: function (resp) {
+                if (resp && resp.success && window.OcorrenciasApp && OcorrenciasApp.vinculos && Array.isArray(OcorrenciasApp.vinculos.autores)) {
+                    const vinc = OcorrenciasApp.vinculos.autores.find(v => String(v.pessoa_id) === String(pessoaId));
+                    if (vinc) {
+                        vinc.detalhes = Object.assign({}, vinc.detalhes || {}, dadosComp);
+                        if (typeof OcorrenciasApp.sincronizarComChipsModule === 'function') {
+                            OcorrenciasApp.sincronizarComChipsModule();
+                        }
+                    }
+                }
+            },
+            error: function (xhr) {
+                console.warn('⚠️ Falha ao salvar dados complementares do Autor por procedimento:', xhr.responseJSON?.message || xhr.status);
+            }
+        });
+    }
+
+    function carregarDadosComplementaresAutorPorProcedimento(pessoaId) {
+        const boe = ($('#inputBOE').val() || '').trim();
+        if (!boe || boe === 'N/A' || !pessoaId) return;
+
+        $.ajax({
+            url: `/apfd/detalhes/por-boe/${encodeURIComponent(boe)}/${pessoaId}/AUTOR`,
+            type: 'GET',
+            success: function (resp) {
+                if (resp && resp.success && resp.data) {
+                    preencherDadosComplementaresAutor1(resp.data.dados_complementares || null);
+                }
+            }
+        });
+    }
+
+    // Intercepta qualquer busca de Autor (/autor1/buscar/{id}) — chip ou grid — para carregar os dados complementares DESTE BOE
+    $(document).ajaxSuccess(function (event, xhr, settings) {
+        if (settings && settings.url && settings.url.indexOf('/autor1/buscar/') !== -1) {
+            const match = settings.url.match(/\/autor1\/buscar\/(\d+)/);
+            if (match && match[1]) {
+                const pid = match[1];
+                setTimeout(function () {
+                    carregarDadosComplementaresAutorPorProcedimento(pid);
+                }, 80);
+            }
+        }
     });
 
     // A Galeria agora é gerenciada de forma unificada pelo script fotos_envolvidos.js

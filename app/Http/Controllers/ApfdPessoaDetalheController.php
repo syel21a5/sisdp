@@ -32,11 +32,23 @@ class ApfdPessoaDetalheController extends Controller
         }
 
         $data = [
-            'interrogatorio' => PdfService::limparMarcacaoCyan($request->interrogatorio ?? ''),
-            'nota_culpa' => $request->nota_culpa,
-            'dados_complementares' => $request->dados_complementares ? json_encode($request->dados_complementares) : null,
             'updated_at' => now()
         ];
+
+        if ($request->has('interrogatorio')) {
+            $data['interrogatorio'] = PdfService::limparMarcacaoCyan($request->interrogatorio ?? '');
+        }
+        if ($request->has('nota_culpa')) {
+            $data['nota_culpa'] = $request->nota_culpa;
+        }
+        if ($request->has('dados_complementares')) {
+            $dc = $request->dados_complementares;
+            if (is_string($dc)) {
+                $decoded = json_decode($dc, true);
+                $dc = is_array($decoded) ? $decoded : null;
+            }
+            $data['dados_complementares'] = !empty($dc) ? json_encode($dc, JSON_UNESCAPED_UNICODE) : null;
+        }
 
         $exists = DB::table('apfd_pessoas_detalhes')
             ->where('cadprincipal_id', $cadprincipalId)
@@ -55,6 +67,7 @@ class ApfdPessoaDetalheController extends Controller
                 'cadprincipal_id' => $cadprincipalId,
                 'pessoa_id' => $request->pessoa_id,
                 'papel' => $request->papel,
+                'interrogatorio' => $data['interrogatorio'] ?? '',
                 'created_at' => now()
             ], $data));
         }
@@ -104,12 +117,36 @@ class ApfdPessoaDetalheController extends Controller
     public function buscarPorBoe($boe, $pessoaId, $papel)
     {
         try {
+            $cad = DB::table('cadprincipal')->where('BOE', $boe)->orderByDesc('id')->first();
+            $registro = null;
+            $dadosComplementares = null;
+            if ($cad) {
+                $registro = DB::table('apfd_pessoas_detalhes')
+                    ->where('cadprincipal_id', $cad->id)
+                    ->where('pessoa_id', $pessoaId)
+                    ->where('papel', $papel)
+                    ->first();
+
+                if (!$registro) {
+                    $registro = DB::table('apfd_pessoas_detalhes')
+                        ->where('cadprincipal_id', $cad->id)
+                        ->where('pessoa_id', $pessoaId)
+                        ->orderBy('id', 'desc')
+                        ->first();
+                }
+
+                if ($registro && !empty($registro->dados_complementares)) {
+                    $dadosComplementares = json_decode($registro->dados_complementares, true);
+                }
+            }
+
             // ✅ FONTE PRIMÁRIA: Arquivo JSON (preserva formatação HTML perfeitamente)
             $conteudoArquivo = $this->lerOitivaArquivo($boe, $pessoaId, $papel);
             if ($conteudoArquivo) {
                 return response()->json(['success' => true, 'data' => [
                     'interrogatorio' => PdfService::limparMarcacaoCyan($conteudoArquivo),
                     'nota_culpa' => '',
+                    'dados_complementares' => $dadosComplementares,
                     'fonte' => 'arquivo'
                 ]]);
             }
@@ -125,6 +162,7 @@ class ApfdPessoaDetalheController extends Controller
                         return response()->json(['success' => true, 'data' => [
                             'interrogatorio' => PdfService::limparMarcacaoCyan($json['conteudo']),
                             'nota_culpa' => '',
+                            'dados_complementares' => $dadosComplementares,
                             'fonte' => 'arquivo_fallback'
                         ]]);
                     }
@@ -132,32 +170,18 @@ class ApfdPessoaDetalheController extends Controller
             }
 
             // ✅ FONTE SECUNDÁRIA: Banco de dados (fallback)
-            $cad = DB::table('cadprincipal')->where('BOE', $boe)->orderByDesc('id')->first();
             if (!$cad) {
-                return response()->json(['success' => true, 'data' => ['interrogatorio' => '', 'nota_culpa' => '']]);
+                return response()->json(['success' => true, 'data' => ['interrogatorio' => '', 'nota_culpa' => '', 'dados_complementares' => null]]);
             }
-
-            $registro = DB::table('apfd_pessoas_detalhes')
-                ->where('cadprincipal_id', $cad->id)
-                ->where('pessoa_id', $pessoaId)
-                ->where('papel', $papel)
-                ->first();
 
             if (!$registro) {
-                $registro = DB::table('apfd_pessoas_detalhes')
-                    ->where('cadprincipal_id', $cad->id)
-                    ->where('pessoa_id', $pessoaId)
-                    ->orderBy('id', 'desc')
-                    ->first();
-            }
-
-            if (!$registro || empty($registro->interrogatorio)) {
-                return response()->json(['success' => true, 'data' => ['interrogatorio' => '', 'nota_culpa' => '']]);
+                return response()->json(['success' => true, 'data' => ['interrogatorio' => '', 'nota_culpa' => '', 'dados_complementares' => null]]);
             }
 
             return response()->json(['success' => true, 'data' => [
-                'interrogatorio' => PdfService::limparMarcacaoCyan($registro->interrogatorio),
-                'nota_culpa' => $registro->nota_culpa,
+                'interrogatorio' => !empty($registro->interrogatorio) ? PdfService::limparMarcacaoCyan($registro->interrogatorio) : '',
+                'nota_culpa' => $registro->nota_culpa ?? '',
+                'dados_complementares' => $dadosComplementares,
                 'fonte' => 'banco'
             ]]);
         } catch (\Throwable $e) {

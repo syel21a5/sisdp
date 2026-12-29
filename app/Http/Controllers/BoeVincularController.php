@@ -111,23 +111,37 @@ class BoeVincularController extends Controller
             $cadprincipalInfo = DB::table('cadprincipal')->where('BOE', $boe)->orderByDesc('id')->first();
             $cadprincipalId = $cadprincipalInfo ? $cadprincipalInfo->id : null;
 
-            // Pré-carregar pessoas que têm oitiva/interrogatório salvo neste procedimento
+            // Pré-carregar pessoas que têm oitiva/interrogatório salvo e dados complementares neste procedimento
             $pessoasComOitiva = [];
+            $dadosComplementaresPorPessoa = [];
             if ($cadprincipalId) {
-                $pessoasComOitiva = DB::table('apfd_pessoas_detalhes')
+                $detalhesProc = DB::table('apfd_pessoas_detalhes')
                     ->where('cadprincipal_id', $cadprincipalId)
-                    ->where(function ($q) {
-                        $q->whereNotNull('interrogatorio')->where('interrogatorio', '!=', '');
-                    })
-                    ->pluck('pessoa_id')
-                    ->flip()
-                    ->all();
+                    ->get(['pessoa_id', 'papel', 'interrogatorio', 'dados_complementares']);
+
+                foreach ($detalhesProc as $det) {
+                    if (!empty($det->interrogatorio)) {
+                        $pessoasComOitiva[$det->pessoa_id] = true;
+                    }
+                    if (!empty($det->dados_complementares)) {
+                        $dc = json_decode($det->dados_complementares, true);
+                        if (is_array($dc)) {
+                            $dadosComplementaresPorPessoa[$det->pessoa_id] = array_merge(
+                                $dadosComplementaresPorPessoa[$det->pessoa_id] ?? [],
+                                $dc
+                            );
+                        }
+                    }
+                }
             }
 
             foreach ($vinculos as $v) {
                 $pessoa = $pessoas->get($v->pessoa_id);
                 if ($pessoa) {
                     $dadosPessoa = (array) $pessoa;
+                    if (isset($dadosComplementaresPorPessoa[$v->pessoa_id])) {
+                        $dadosPessoa = array_merge($dadosPessoa, $dadosComplementaresPorPessoa[$v->pessoa_id]);
+                    }
                     $dadosPessoa['vinculo_id'] = $v->id;
                     $dadosPessoa['status_aprovacao'] = $v->status_aprovacao ?? 'aprovado';
                     $dadosPessoa['criado_por'] = $v->criado_por;
