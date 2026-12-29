@@ -937,17 +937,24 @@ class BoeVincularController extends Controller
             $boeLimpo = preg_replace('/[^A-Za-z0-9]/', '', $boe);
             $cacheDir = storage_path('app/boe_cache');
 
-            // Procura o cache mais completo: apfd (mestre) ou ia como fallback
+            // Prioriza o cache da IA ou APFD mais recente
             $candidatos = [
-                $cacheDir . "/boe_pcpe_{$boeLimpo}_apfd.json",
                 $cacheDir . "/boe_pcpe_{$boeLimpo}_ia.json",
-                $cacheDir . "/boe_pm_{$boeLimpo}_apfd.json",
+                $cacheDir . "/boe_pcpe_{$boeLimpo}_apfd.json",
                 $cacheDir . "/boe_pm_{$boeLimpo}_ia.json",
+                $cacheDir . "/boe_pm_{$boeLimpo}_apfd.json",
             ];
 
             $arquivo = null;
+            $melhorMtime = 0;
             foreach ($candidatos as $c) {
-                if (file_exists($c)) { $arquivo = $c; break; }
+                if (file_exists($c)) {
+                    $mt = @filemtime($c) ?: 0;
+                    if ($mt >= $melhorMtime) {
+                        $melhorMtime = $mt;
+                        $arquivo = $c;
+                    }
+                }
             }
 
             if (!$arquivo) {
@@ -963,10 +970,21 @@ class BoeVincularController extends Controller
                 return response()->json(['success' => false, 'message' => 'Cache do BOE vazio ou inválido.'], 404);
             }
 
+            $dados = app(\App\Services\BoeExtractorService::class)->normalizarDadosExtraidos($dados, $dados['texto_raw'] ?? '');
+
+            $registroExistenteId = null;
+            if (!empty($dados['boe'])) {
+                $reg = DB::table('cadprincipal')->where('BOE', $dados['boe'])->orderByDesc('id')->first();
+                if ($reg) {
+                    $registroExistenteId = $reg->id;
+                }
+            }
+
             return response()->json([
                 'success' => true,
                 'dados'    => $dados,
                 'cache_file' => basename($arquivo),
+                'registroExistenteId' => $registroExistenteId,
             ]);
 
         } catch (\Throwable $e) {

@@ -705,14 +705,16 @@ class PromptGeneratorController extends Controller
                 mkdir($cacheDir, 0755, true);
             }
 
+            $extractorService = app(\App\Services\BoeExtractorService::class);
+
             // 1. Verificar Cache por HASH (texto exatamente igual)
             $cacheFileHash = $cacheDir . "/hash_{$contentHash}_ia.json";
             if (file_exists($cacheFileHash)) {
                 $cachedData = json_decode(file_get_contents($cacheFileHash), true);
                 if ($cachedData) {
-                    Log::info("Extração via IA: Retornando dados do CACHE (Hash).");
+                    Log::info("Extração via IA: Retornando dados do CACHE (Hash) com normalização v2.");
+                    $cachedData = $extractorService->normalizarDadosExtraidos($cachedData, $cachedData['texto_raw'] ?? $texto);
 
-                    // NOVO: Verificar se o BOE extraído já existe no banco (cadprincipal)
                     $registroExistenteId = null;
                     if (!empty($cachedData['boe'])) {
                         $registro = DB::table('cadprincipal')->where('BOE', $cachedData['boe'])->orderByDesc('id')->first();
@@ -729,22 +731,22 @@ class PromptGeneratorController extends Controller
             }
 
             // 1.2 Identificação do Tipo de BO (Idêntica ao Extrator Nativo)
-            $isPcpe = (stripos($texto, 'INFOPOL') !== false || stripos($texto, 'POLICIA CIVIL') !== false);
+            $isPcpe = (stripos($texto, 'INFOPOL') !== false || stripos($texto, 'POLICIA CIVIL') !== false) && stripos($texto, 'CERTIDÃO CONJUNTA ONLINE') === false;
             $isPmpe = (stripos($texto, 'POLICIA MILITAR') !== false || stripos($texto, 'SISBO') !== false || stripos($texto, '2ª PARTE') !== false || stripos($texto, 'ENVOLVIDO Nº') !== false) && !$isPcpe;
             $prefix = $isPmpe ? 'boe_pm_' : 'boe_pcpe_';
 
             // 1.5 Verificar Cache por NÚMERO DO BOE (texto diferente mas mesmo BOE)
-            $boePattern = $isPmpe ? '/(?:BOLETIM DE OCORRÊNCIA Nº:\s*(\d{10,})|\b(M-?\d{7,})\b)/i' : '/\b(\d{2,}[A-Z]\d{5,})\b/i';
+            $boePattern = $isPmpe ? '/(?:BOLETIM DE OCORR[ÊE]NCIA N[º°o\.]*:\s*(\d{10,})|\b(M-?\d{7,})\b)/iu' : '/\b(\d{2}[A-Z]\d{9,12})\b/i';
             if (preg_match($boePattern, $texto, $boeMatch)) {
-                $boeExtracted = $boeMatch[1] ?? $boeMatch[0];
+                $boeExtracted = !empty($boeMatch[1]) ? $boeMatch[1] : ($boeMatch[2] ?? $boeMatch[0]);
                 $boeLimpo = preg_replace('/[^A-Za-z0-9]/', '', $boeExtracted);
                 $cacheFileBoe = $cacheDir . "/{$prefix}{$boeLimpo}_ia.json";
                 if (file_exists($cacheFileBoe)) {
                     $cachedData = json_decode(file_get_contents($cacheFileBoe), true);
                     if ($cachedData) {
-                        Log::info("Extração via IA: Retornando dados do CACHE (Número BOE: {$boeMatch[1]}).");
+                        Log::info("Extração via IA: Retornando dados do CACHE (Número BOE: {$boeExtracted}) com normalização v2.");
+                        $cachedData = $extractorService->normalizarDadosExtraidos($cachedData, $cachedData['texto_raw'] ?? $texto);
 
-                        // NOVO: Verificar se o BOE extraído já existe no banco (cadprincipal)
                         $registroExistenteId = null;
                         if (!empty($cachedData['boe'])) {
                             $registro = DB::table('cadprincipal')->where('BOE', $cachedData['boe'])->orderByDesc('id')->first();
@@ -771,28 +773,12 @@ class PromptGeneratorController extends Controller
                 ], 422);
             }
 
-            // Normalizar chaves para o formato esperado pelo frontend (compatibilidade com motor Nativo)
-            if (isset($dados['data_fato']) && !isset($dados['data'])) {
-                $dados['data'] = $dados['data_fato'];
-            }
-            if (!isset($dados['ip'])) {
-                $dados['ip'] = '';
-            }
-
-            // Garante extração do BOE PMPE caso a IA não tenha pego ou tenha vindo vazio
-            if (empty($dados['boe_pm'])) {
-                if (preg_match('/Complementa\s+o\s+BO\s+N[úu]mero:\s*([0-9A-Za-z]+)/i', $texto, $pmMatch)) {
-                    $dados['boe_pm'] = trim($pmMatch[1]);
-                } elseif (preg_match('/BO\s+PM\s*(?:N[º°\.]*)?\s*:?\s*([0-9A-Za-z]+)/i', $texto, $pmMatch2)) {
-                    $dados['boe_pm'] = trim($pmMatch2[1]);
-                }
-            }
+            $dados = $extractorService->normalizarDadosExtraidos($dados, $texto);
 
             // 3. Salvar no Cache (incluindo texto_raw para o gerador de prompts)
             Log::info("Extração via IA: Salvando novos dados no CACHE.");
             $dados['texto_raw'] = $texto;
-            
-            // NOVO: Verificar se o BOE extraído já existe no banco (cadprincipal)
+
             $registroExistenteId = null;
             if (!empty($dados['boe'])) {
                 $registro = DB::table('cadprincipal')
@@ -804,12 +790,13 @@ class PromptGeneratorController extends Controller
                 }
             }
 
-            file_put_contents($cacheFileHash, json_encode($dados));
+            file_put_contents($cacheFileHash, json_encode($dados, JSON_UNESCAPED_UNICODE));
 
-            if (!empty($dados['boe'])) {
-                $boeLimpo = preg_replace('/[^A-Za-z0-9]/', '', $dados['boe']);
+            $chaveBoeCache = !empty($dados['boe']) ? $dados['boe'] : ($dados['boe_pm'] ?? '');
+            if (!empty($chaveBoeCache)) {
+                $boeLimpo = preg_replace('/[^A-Za-z0-9]/', '', $chaveBoeCache);
                 $cacheFileBoe = $cacheDir . "/{$prefix}{$boeLimpo}_ia.json";
-                file_put_contents($cacheFileBoe, json_encode($dados));
+                file_put_contents($cacheFileBoe, json_encode($dados, JSON_UNESCAPED_UNICODE));
             }
 
             return response()->json([

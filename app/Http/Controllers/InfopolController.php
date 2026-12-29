@@ -98,19 +98,58 @@ class InfopolController extends Controller
             return response()->json(['success' => false, 'message' => $mensagemErro], 404);
         }
 
-        // Criar um Request simulado contendo o texto extraído do BOE para passar ao BoeExtractorService
-        $subRequest = new Request(['textoBOE' => $textoBoe, 'tipo' => 'texto_pc', 'tipo_bo' => 'PC']);
-        $result = $extractorService->extract($subRequest, 'apfd');
+        $usarIA = strtolower((string) $request->input('motor', 'nativo')) === 'ia';
+        $dadosExtraidos = null;
 
-        if (!($result['success'] ?? false)) {
-            return response()->json($result, $result['status'] ?? 500);
+        if ($usarIA) {
+            $aiService = app(\App\Services\AiService::class);
+            $dadosIA = $aiService->extrairDados($textoBoe);
+            if (is_array($dadosIA) && !empty($dadosIA)) {
+                $dadosExtraidos = $extractorService->normalizarDadosExtraidos($dadosIA, $textoBoe);
+                $dadosExtraidos['texto_raw'] = $textoBoe;
+
+                // Salva no cache de IA e APFD para reaproveitamento imediato
+                $cacheDir = storage_path('app/boe_cache');
+                if (!file_exists($cacheDir)) {
+                    mkdir($cacheDir, 0755, true);
+                }
+                $boeKey = preg_replace('/[^A-Za-z0-9]/', '', $dadosExtraidos['boe'] ?: $boe);
+                if ($boeKey) {
+                    file_put_contents($cacheDir . "/boe_pcpe_{$boeKey}_ia.json", json_encode($dadosExtraidos, JSON_UNESCAPED_UNICODE));
+                }
+            }
+        }
+
+        if (!$dadosExtraidos) {
+            $subRequest = new Request(['textoBOE' => $textoBoe, 'tipo' => 'texto_pc', 'tipo_bo' => 'PC']);
+            $result = $extractorService->extract($subRequest, 'apfd');
+
+            if (!($result['success'] ?? false)) {
+                return response()->json($result, $result['status'] ?? 500);
+            }
+            $dadosExtraidos = $result['dados'];
+        }
+
+        $registroExistenteId = null;
+        $registrosExistentes = [];
+        if (!empty($dadosExtraidos['boe'])) {
+            $registrosExistentes = \Illuminate\Support\Facades\DB::table('cadprincipal')
+                ->where('BOE', $dadosExtraidos['boe'])
+                ->orderByDesc('id')
+                ->get(['id', 'ip', 'data'])
+                ->toArray();
+            if (!empty($registrosExistentes)) {
+                $registroExistenteId = $registrosExistentes[0]->id;
+            }
         }
 
         return response()->json([
             'success' => true,
-            'dados' => $result['dados'],
-            'celulares' => $result['dados']['celulares'] ?? [],
-            'veiculos' => $result['dados']['veiculos'] ?? []
+            'dados' => $dadosExtraidos,
+            'celulares' => $dadosExtraidos['celulares'] ?? [],
+            'veiculos' => $dadosExtraidos['veiculos'] ?? [],
+            'registroExistenteId' => $registroExistenteId,
+            'registrosExistentes' => $registrosExistentes,
         ]);
     }
 

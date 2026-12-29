@@ -95,7 +95,7 @@ def main():
                 "viewport": {'width': 1366, 'height': 768},
                 "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36"
             }
-            if session_file and os.path.exists(session_file) and os.path.getsize(session_file) > 5 and args.action not in ['login', 'search_number']:
+            if session_file and os.path.exists(session_file) and os.path.getsize(session_file) > 5 and args.action != 'login':
                 context_args["storage_state"] = session_file
             
             context = browser.new_context(**context_args)
@@ -164,27 +164,44 @@ def main():
             if args.action == 'search_number':
                 numero_boe_alvo = args.nome.strip()
                 send_msg(True, f"Buscando BOE {numero_boe_alvo} no Infopol...", "searching_number")
-                
-                config = load_config()
-                if not config or not config.get("usuario") or not config.get("senha"):
-                    send_msg(False, "Credenciais do Infopol não configuradas.", "error")
+
+                # Tenta ir direto para PesquisaBO.do reaproveitando a sessão ativa (storage_state)
+                try:
+                    page.goto("https://infopol.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+                except Exception:
+                    pass
+
+                # Se não encontrou o campo numBO, a sessão expirou ou não existe -> autentica com config já carregado
+                if page.locator("input[name='numBO']").count() == 0:
+                    if not config or not config.get("usuario") or not config.get("senha"):
+                        send_msg(False, "Sessão Infopol expirada ou credenciais não configuradas. Conecte-se em Sincronizar Infopol.", "error")
+                        browser.close()
+                        return
+
+                    page.goto("https://infopol.sds.pe.gov.br/pernambuco/", timeout=40000, wait_until="domcontentloaded")
+                    if "Login.do" in page.url or page.locator("input[type='password']").count() > 0:
+                        usr_clean = re.sub(r'\D', '', str(config.get("usuario", "")))
+                        page.locator("input[name='usr'], input[type='text'], input[name='j_username'], input[name*='Login']").first.fill(usr_clean)
+                        page.locator("input[name='pwd'], input[type='password'], input[name='j_password']").first.fill(config["senha"])
+                        try:
+                            with page.expect_navigation(wait_until="domcontentloaded", timeout=40000):
+                                page.locator("input[type='submit'], button:has-text('Entrar'), #btnEntrar").first.click()
+                        except Exception:
+                            pass
+
+                    if session_file:
+                        try:
+                            os.makedirs(os.path.dirname(session_file), exist_ok=True)
+                            context.storage_state(path=session_file)
+                        except Exception:
+                            pass
+
+                    page.goto("https://infopol.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
+
+                if page.locator("input[name='numBO']").count() == 0:
+                    send_msg(False, "Não foi possível acessar a tela de pesquisa do Infopol (verifique login/túnel).", "error")
                     browser.close()
                     return
-
-                page.goto("https://infopol.sds.pe.gov.br/pernambuco/", timeout=40000, wait_until="domcontentloaded")
-                
-                # Se estiver na página de login, realiza autenticação
-                if "Login.do" in page.url or page.locator("input[type='password']").count() > 0:
-                    usr_clean = re.sub(r'\D', '', str(config.get("usuario", "")))
-                    page.locator("input[name='usr'], input[type='text'], input[name='j_username'], input[name*='Login']").first.fill(usr_clean)
-                    page.locator("input[name='pwd'], input[type='password'], input[name='j_password']").first.fill(config["senha"])
-                    try:
-                        with page.expect_navigation(wait_until="domcontentloaded", timeout=40000):
-                            page.locator("input[type='submit'], button:has-text('Entrar'), #btnEntrar").first.click()
-                    except Exception:
-                        pass
-
-                page.goto("https://infopol.sds.pe.gov.br/pernambuco/PesquisaBO.do", timeout=40000, wait_until="domcontentloaded")
 
                 # Preencher o número do BOE no campo de número
                 page.locator("input[name='numBO']").fill(numero_boe_alvo)
@@ -207,15 +224,35 @@ def main():
 
                 send_msg(True, "BOE localizado! Abrindo ocorrência para extração...", "extracting")
 
-                # Clicar no link 'Completo' para abrir o popup e extrair o texto/conteúdo
+                # Clicar no link 'Completo' para abrir o popup e extrair o texto/conteúdo estruturado
                 with context.expect_page() as popup_info:
                     links[0].click()
-                
+
                 popup = popup_info.value
                 popup.wait_for_load_state("domcontentloaded")
-                
-                # Captura o texto do popup do BOE
-                texto_boe = popup.evaluate("() => document.body.innerText")
+                try:
+                    popup.wait_for_selector("text=BOLETIM DE OCORR", timeout=15000)
+                except Exception:
+                    pass
+                try:
+                    popup.wait_for_load_state("networkidle", timeout=8000)
+                except Exception:
+                    pass
+
+                # Captura o texto do popup separando spans adjacentes que colariam rua+cidade sem espaço
+                texto_boe = popup.evaluate("""() => {
+                    document.querySelectorAll('span, font').forEach(el => {
+                        const next = el.nextSibling;
+                        if (next && next.nodeType === 1 && el.textContent && next.textContent) {
+                            const a = el.textContent;
+                            const b = next.textContent;
+                            if (!/\\s$/.test(a) && !/^[,;:\\s\\)\\/]/.test(b)) {
+                                el.insertAdjacentText('afterend', ', ');
+                            }
+                        }
+                    });
+                    return document.body.innerText;
+                }""")
                 popup.close()
 
                 send_msg(True, "Dados do BOE baixados do Infopol com sucesso!", "success_extracted", {

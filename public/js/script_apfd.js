@@ -620,8 +620,172 @@
         modal.show();
     });
 
-    // Evento para processar o Texto ou PDF do BOE pelo Gemini
+    // =====================================================
+    // ✅ APLICADOR UNIFICADO DE DADOS DO BOE NO APFD/IP
+    // Garante 100% de paridade entre: Motor Nativo, IA, Infopol e BOE Já Extraído
+    // =====================================================
+    function ehNomePlaceholderApfd(nome) {
+        if (!nome || typeof nome !== 'string') return true;
+        const n = nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
+        if (n.length < 3) return true;
+        return [
+            'DESCONHECIDO', 'DESCONHECIDA', 'NAO INFORMADO', 'NAO INFORMADA',
+            'NAO CONSTA', 'IGNORADO', 'IGNORADA', 'SEM IDENTIFICACAO', 'NAO IDENTIFICADO'
+        ].includes(n);
+    }
+
+    function aplicarDadosBoeNoApfd(dados, response, isPM, textoFallback) {
+        if (!dados) return;
+
+        if (dados.envolvidos_detalhes) {
+            OcorrenciasApp.dadosImportados = {
+                ...(OcorrenciasApp.dadosImportados || {}),
+                ...dados.envolvidos_detalhes
+            };
+        } else if (!OcorrenciasApp.dadosImportados) {
+            OcorrenciasApp.dadosImportados = {};
+        }
+
+        const textoOriginal = dados.texto_raw || textoFallback || '';
+        if (textoOriginal.trim()) {
+            OcorrenciasApp.textoBoeImportado = textoOriginal;
+            OcorrenciasApp.textoBoeImportadoBoe = dados.boe || dados.boe_pm || '';
+        }
+
+        if (isPM || (!dados.boe && dados.boe_pm)) {
+            if (dados.boe_pm || dados.boe) $('#inputBOEPM').val(dados.boe_pm || dados.boe);
+            if (dados.boe) $('#inputBOE').val(dados.boe);
+        } else {
+            if (dados.boe) $('#inputBOE').val(dados.boe);
+            if (dados.boe_pm) $('#inputBOEPM').val(dados.boe_pm);
+        }
+
+        if (dados.ip) $('#inputIP').val(dados.ip);
+        if (dados.data_fato) $('#inputDataFato').val(dados.data_fato);
+        if (dados.hora_fato) $('#inputHoraFato').val(dados.hora_fato);
+        if (dados.end_fato) $('#inputEndFato').val(dados.end_fato);
+        if (dados.natureza || dados.incidencia_penal) {
+            $('#inputIncidenciaPenal').val(dados.natureza || dados.incidencia_penal);
+        }
+
+        if (typeof dados.objetos_apreendidos === 'string') {
+            if (dados.objetos_apreendidos.trim() !== '') {
+                const apreensaoFormatada = window.formatarObjetosApreendidos
+                    ? window.formatarObjetosApreendidos(dados.objetos_apreendidos)
+                    : dados.objetos_apreendidos;
+                $('#inputApreensao').val(apreensaoFormatada);
+                if (typeof atualizarContadorItens === 'function') atualizarContadorItens(apreensaoFormatada);
+                if (typeof autoResizeApreensao === 'function') setTimeout(autoResizeApreensao, 100);
+            } else {
+                $('#inputApreensao').val('');
+                if (typeof atualizarContadorItens === 'function') atualizarContadorItens('');
+            }
+        }
+
+        // Popula todos os papéis (condutor, vitimas, autores, testemunhas, outros) sem duplicar nem aceitar placeholders
+        ['condutor', 'vitimas', 'autores', 'testemunhas', 'outros'].forEach(function (tipo) {
+            const tipoPlural = tipo === 'condutor' ? 'condutores' : tipo;
+            const arr = dados[tipo] || dados[tipoPlural] || [];
+            if (Array.isArray(arr) && arr.length > 0) {
+                if (!OcorrenciasApp.envolvidos[tipoPlural]) OcorrenciasApp.envolvidos[tipoPlural] = [];
+                arr.forEach(function (item) {
+                    const nome = (typeof item === 'object' && item !== null) ? (item.nome || '') : String(item || '');
+                    if (!ehNomePlaceholderApfd(nome)) {
+                        const jaTem = ['vitimas', 'autores', 'testemunhas', 'condutores', 'outros'].some(function (tp) {
+                            return (OcorrenciasApp.envolvidos[tp] || []).some(p => OcorrenciasApp.normalizarNome(p) === OcorrenciasApp.normalizarNome(nome));
+                        });
+                        if (!jaTem) {
+                            OcorrenciasApp.envolvidos[tipoPlural].push(nome.trim());
+                        }
+                    }
+                });
+                OcorrenciasApp.atualizarChips(tipoPlural);
+            }
+        });
+
+        // Fallback PMPE/Geral: envolvido presente em envolvidos_detalhes mas fora das listas
+        if (dados.envolvidos_detalhes) {
+            if (!OcorrenciasApp.envolvidos.outros) OcorrenciasApp.envolvidos.outros = [];
+            let addedOutros = false;
+            Object.keys(dados.envolvidos_detalhes).forEach(function (nomeChave) {
+                if (ehNomePlaceholderApfd(nomeChave)) return;
+                const normChave = OcorrenciasApp.normalizarNome(nomeChave);
+                if (/^(?:A\s+)?(?:SOCIEDADE|COLETIVIDADE|ESTADO)\b/.test(normChave)) return;
+
+                let jaExiste = false;
+                ['vitimas', 'autores', 'testemunhas', 'condutores', 'outros'].forEach(function (tp) {
+                    if ((OcorrenciasApp.envolvidos[tp] || []).some(p => OcorrenciasApp.normalizarNome(p) === normChave)) {
+                        jaExiste = true;
+                    }
+                });
+                if (!jaExiste) {
+                    OcorrenciasApp.envolvidos.outros.push(nomeChave.trim());
+                    addedOutros = true;
+                }
+            });
+            if (addedOutros) {
+                OcorrenciasApp.atualizarChips('outros');
+            }
+        }
+
+        window.pendentesIA_Celulares = dados.celulares || [];
+        window.pendentesIA_Veiculos = dados.veiculos || [];
+        window.pendenteIA_Geral = {
+            boe: $('#inputBOE').val(),
+            data: $('#inputData').val(),
+            ip: $('#inputIP').val()
+        };
+
+        if (typeof OcorrenciasApp !== 'undefined') {
+            OcorrenciasApp.currentId = (response && response.registroExistenteId) ? response.registroExistenteId : null;
+        }
+
+        // Vincula detalhes extraídos ANTES da conciliação com o banco de dados
+        ['vitimas', 'autores', 'testemunhas', 'condutores', 'outros'].forEach(function (tipo) {
+            const arr = OcorrenciasApp.envolvidos[tipo] || [];
+            OcorrenciasApp.vinculos[tipo] = OcorrenciasApp.vinculos[tipo] || [];
+            arr.forEach(function (nome, idx) {
+                let det = null;
+                if (OcorrenciasApp.dadosImportados && OcorrenciasApp.dadosImportados[nome]) {
+                    det = OcorrenciasApp.dadosImportados[nome];
+                }
+                if (!det && typeof OcorrenciasApp.obterDadosImportadosPorNome === 'function') {
+                    det = OcorrenciasApp.obterDadosImportadosPorNome(nome);
+                }
+                if (!det && typeof OcorrenciasApp.extrairDetalhesDoTexto === 'function') {
+                    det = OcorrenciasApp.extrairDetalhesDoTexto(nome);
+                }
+                const vinc = OcorrenciasApp.vinculos[tipo][idx] || { nome: nome };
+                OcorrenciasApp.vinculos[tipo][idx] = Object.assign({}, vinc, { detalhes: det || null });
+            });
+        });
+
+        // Concilia imediatamente com cadpessoa no banco (Triple Check: CPF / Nome+Nasc / Nome)
+        if (typeof OcorrenciasApp.conciliarEnvolvidosBD === 'function') {
+            OcorrenciasApp.conciliarEnvolvidosBD(['vitimas', 'autores', 'testemunhas', 'condutores', 'outros']);
+        }
+
+        if (typeof window.atualizarBadgeProcedimentoTopo === 'function') {
+            setTimeout(window.atualizarBadgeProcedimentoTopo, 150);
+        }
+
+        if (response && response.registroExistenteId) {
+            window.mostrarAlerta('BOE já cadastrado no sistema! Dados carregados para atualização.');
+        }
+    }
+
+    // Evento para processar o Texto ou PDF do BOE pelo Motor Nativo
     $('#btnProcessarBoe').on('click', function () {
+        // Se o usuário estiver na aba "Buscar no Infopol" ou "BOE Já Extraído", redireciona de forma inteligente
+        if ($('#tab-infopol').hasClass('active')) {
+            $('#btnBuscarBoeInfopol').data('motor', 'nativo').trigger('click');
+            return;
+        }
+        if ($('#tab-buscar').hasClass('active')) {
+            $('#btnBuscarBoeExtraido').trigger('click');
+            return;
+        }
+
         const $btn = $(this);
         const originalHtml = $btn.html();
         let formData = new FormData();
@@ -642,12 +806,11 @@
             $('#boeProgressBar').css('width', '0%').attr('aria-valuenow', 0);
             $('#boeProgressPercent').text('0%');
             _boeProgressInterval = setInterval(function () {
-                // Avança devagar até 85%, simulando espera pela IA
-                const acelerador = pct < 40 ? 3 : pct < 70 ? 1.5 : 0.4;
-                pct = Math.min(pct + acelerador, 85);
+                const acelerador = pct < 40 ? 6 : pct < 75 ? 3 : 0.8;
+                pct = Math.min(pct + acelerador, 90);
                 $('#boeProgressBar').css('width', pct + '%').attr('aria-valuenow', Math.round(pct));
                 $('#boeProgressPercent').text(Math.round(pct) + '%');
-            }, 500);
+            }, 350);
         }
         function finalizarProgresso(sucesso) {
             clearInterval(_boeProgressInterval);
@@ -656,21 +819,20 @@
             $('#boeProgressBar').removeClass('progress-bar-animated progress-bar-striped bg-primary bg-danger bg-success').addClass(cor).css('width', '100%').attr('aria-valuenow', 100);
             $('#boeProgressLabel').text(label);
             $('#boeProgressPercent').text('100%');
-            setTimeout(function () { 
+            setTimeout(function () {
                 $('#boeProgressWrapper').hide();
-                // Se foi sucesso, já limpamos os campos para a próxima abertura
                 if (sucesso) {
                     $('#textoBoe').val('');
                     $('#pdfBoe').val('');
                     $('#textoBoePM').val('');
                     $('#pdfBoePM').val('');
-                    // Reset da barra para 0% para a próxima vez
                     $('#boeProgressBar').css('width', '0%').attr('aria-valuenow', 0);
                     $('#boeProgressPercent').text('0%');
                 }
-            }, 2500);
+            }, 2000);
         }
 
+        const textoDigitado = txtPMAtivo ? $('#textoBoePM').val() : $('#textoBoe').val();
         if (pdfPCPAtivo || pdfPMAtivo) {
             var fileInput = pdfPMAtivo ? document.getElementById('pdfBoePM') : document.getElementById('pdfBoe');
             if (!fileInput || fileInput.files.length === 0) {
@@ -679,18 +841,17 @@
             }
             formData.append('pdfBOE', fileInput.files[0]);
             $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Lendo documento...');
-            iniciarProgresso('Lendo o documento...');
+            iniciarProgresso('⚙️ Motor Nativo lendo o documento PDF...');
         } else {
-            var texto = txtPMAtivo ? $('#textoBoePM').val() : $('#textoBoe').val();
-            if (!texto || texto.trim() === '') {
+            if (!textoDigitado || textoDigitado.trim() === '') {
                 window.mostrarErro('Cole o texto do BOE primeiro.');
                 return;
             }
-            formData.append('textoBOE', texto);
+            formData.append('textoBOE', textoDigitado);
             $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Analisando dados...');
-            iniciarProgresso('Analisando informações do BOE...');
+            iniciarProgresso('⚙️ Motor Nativo analisando informações do BOE...');
         }
-        
+
         formData.append('tipo_bo', isPM ? 'PM' : 'PC');
 
         $.ajax({
@@ -701,195 +862,18 @@
             contentType: false,
             success: function (response) {
                 finalizarProgresso(response.success);
-                
-                if (response.success) {
-                    const dados = response.dados;
-                    // Preenche os campos do formulário principal com os dados retornados
-                    // if (dados.delegado) $('#inputDelegado').val(dados.delegado); // Removido automático a pedido do usuário
 
-                    // Armazena os detalhes importados para uso no modal de edição
-                    // ✅ MELHORIA: Mescla com os dados já existentes (útil para PM -> PC)
-                    // No caso de conflito, o dado novo (mais recente e geralmente mais lapidado) vence.
-                    if (dados.envolvidos_detalhes) {
-                        OcorrenciasApp.dadosImportados = { 
-                            ...(OcorrenciasApp.dadosImportados || {}), 
-                            ...dados.envolvidos_detalhes 
-                        };
-                    } else if (!OcorrenciasApp.dadosImportados) {
-                        OcorrenciasApp.dadosImportados = {};
-                    }
-
-                    // ✅ FIX: Armazena o texto bruto do BOE para que o fallback extrairDetalhesDoTexto() funcione
-                    const textoOriginal = dados.texto_raw || (isPM ? $('#textoBoePM').val() : $('#textoBoe').val()) || '';
-                    if (textoOriginal.trim()) {
-                        OcorrenciasApp.textoBoeImportado = textoOriginal;
-                        OcorrenciasApp.textoBoeImportadoBoe = dados.boe || '';
-                    }
-                    if (isPM) {
-                        if (dados.boe) $('#inputBOEPM').val(dados.boe);
-                    } else {
-                        if (dados.boe) $('#inputBOE').val(dados.boe);
-                        // ✅ NOVO: Se o BO PC tiver extraído o BO PM complementar, preenche o campo BO PM
-                        if (dados.boe_pm) $('#inputBOEPM').val(dados.boe_pm);
-                    }
-                    if (dados.ip) $('#inputIP').val(dados.ip);
-                    if (dados.data_fato) $('#inputDataFato').val(dados.data_fato);
-                    if (dados.hora_fato) $('#inputHoraFato').val(dados.hora_fato);
-                    if (dados.end_fato) $('#inputEndFato').val(dados.end_fato);
-
-                    // Novos campos mapeados
-                    if (dados.natureza) $('#inputIncidenciaPenal').val(dados.natureza);
-                    if (dados.objetos_apreendidos) {
-                        const apreensaoFormatada = window.formatarObjetosApreendidos ? window.formatarObjetosApreendidos(dados.objetos_apreendidos) : dados.objetos_apreendidos;
-                        $('#inputApreensao').val(apreensaoFormatada);
-                        atualizarContadorItens(apreensaoFormatada);
-                        setTimeout(autoResizeApreensao, 100);
-                    }
-
-                    if (dados.condutor && dados.condutor.length > 0) {
-                        dados.condutor.forEach(nome => {
-                            if (nome && nome.trim().length > 2 && !nome.toUpperCase().includes('NÃO INFORMADO') && !nome.toUpperCase().includes('NAO INFORMADO')) {
-                                if (!OcorrenciasApp.envolvidos.condutores.some(p => OcorrenciasApp.normalizarNome(p) === OcorrenciasApp.normalizarNome(nome))) {
-                                    OcorrenciasApp.envolvidos.condutores.push(nome.trim());
-                                }
-                            }
-                        });
-                        OcorrenciasApp.atualizarChips('condutores');
-                    }
-
-                    if (dados.vitimas && dados.vitimas.length > 0) {
-                        dados.vitimas.forEach(nome => {
-                            if (nome && nome.trim().length > 2 && !nome.toUpperCase().includes('NÃO INFORMADO') && !nome.toUpperCase().includes('NAO INFORMADO')) {
-                                if (!OcorrenciasApp.envolvidos.vitimas.some(p => OcorrenciasApp.normalizarNome(p) === OcorrenciasApp.normalizarNome(nome))) {
-                                    OcorrenciasApp.envolvidos.vitimas.push(nome.trim());
-                                }
-                            }
-                        });
-                        OcorrenciasApp.atualizarChips('vitimas');
-                    }
-                    if (dados.autores && dados.autores.length > 0) {
-                        dados.autores.forEach(nome => {
-                            if (nome && nome.trim().length > 2 && !nome.toUpperCase().includes('NÃO INFORMADO') && !nome.toUpperCase().includes('NAO INFORMADO')) {
-                                if (!OcorrenciasApp.envolvidos.autores.some(p => OcorrenciasApp.normalizarNome(p) === OcorrenciasApp.normalizarNome(nome))) {
-                                    OcorrenciasApp.envolvidos.autores.push(nome.trim());
-                                }
-                            }
-                        });
-                        OcorrenciasApp.atualizarChips('autores');
-                    }
-                    if (dados.testemunhas && dados.testemunhas.length > 0) {
-                        dados.testemunhas.forEach(nome => {
-                            if (nome && nome.trim().length > 2 && !nome.toUpperCase().includes('NÃO INFORMADO') && !nome.toUpperCase().includes('NAO INFORMADO')) {
-                                if (!OcorrenciasApp.envolvidos.testemunhas.some(p => OcorrenciasApp.normalizarNome(p) === OcorrenciasApp.normalizarNome(nome))) {
-                                    OcorrenciasApp.envolvidos.testemunhas.push(nome.trim());
-                                }
-                            }
-                        });
-                        OcorrenciasApp.atualizarChips('testemunhas');
-                    }
-                    if (dados.outros && dados.outros.length > 0) {
-                        if (!OcorrenciasApp.envolvidos.outros) OcorrenciasApp.envolvidos.outros = [];
-                        dados.outros.forEach(nome => {
-                            if (nome && nome.trim().length > 2 && !nome.toUpperCase().includes('NÃO INFORMADO') && !nome.toUpperCase().includes('NAO INFORMADO')) {
-                                if (!OcorrenciasApp.envolvidos.outros.some(p => OcorrenciasApp.normalizarNome(p) === OcorrenciasApp.normalizarNome(nome))) {
-                                    OcorrenciasApp.envolvidos.outros.push(nome.trim());
-                                }
-                            }
-                        });
-                        OcorrenciasApp.atualizarChips('outros');
-                    }
-
-                    // ✅ FALLBACK PMPE: Adiciona qualquer pessoa encontrada nos detalhes que não foi mapeada para um papel específico
-                    if (dados.envolvidos_detalhes) {
-                        if (!OcorrenciasApp.envolvidos.outros) OcorrenciasApp.envolvidos.outros = [];
-                        let addedOutros = false;
-                        
-                        Object.keys(dados.envolvidos_detalhes).forEach(nomeChave => {
-                            let jaExiste = false;
-                            ['vitimas', 'autores', 'testemunhas', 'condutores', 'outros'].forEach(tipo => {
-                                if (OcorrenciasApp.envolvidos[tipo] && OcorrenciasApp.envolvidos[tipo].some(p => OcorrenciasApp.normalizarNome(p) === OcorrenciasApp.normalizarNome(nomeChave))) {
-                                    jaExiste = true;
-                                }
-                            });
-                            
-                            if (!jaExiste) {
-                                OcorrenciasApp.envolvidos.outros.push(nomeChave.trim());
-                                addedOutros = true;
-                            }
-                        });
-                        
-                        if (addedOutros) {
-                            OcorrenciasApp.atualizarChips('outros');
-                        }
-                    }
-
-                    // ✅ NOVO: Armazenar globalmente para que as abas possam recuperar se forem abertas depois
-                    window.pendentesIA_Celulares = dados.celulares || [];
-                    window.pendentesIA_Veiculos = dados.veiculos || [];
-                    window.pendenteIA_Geral = {
-                        boe: $('#inputBOE').val(),
-                        data: $('#inputData').val(),
-                        ip: $('#inputIP').val()
-                    };
-                    
-                    if (typeof OcorrenciasApp !== 'undefined') {
-                        OcorrenciasApp.currentId = response.registroExistenteId || null; // ✅ FIX: Sincroniza o ID (null habilita Salvar, ID habilita Editar)
-                    }
-
-                    if (response.registroExistenteId) {
-                        window.mostrarAlerta('BOE já cadastrado no sistema! Dados carregados para atualização.');
-                    }
-
-                    console.log('🤖 SISTEMA EXTRAÇÃO CONCLUÍDA:', {
-                        celulares: window.pendentesIA_Celulares.length,
-                        veiculos: window.pendentesIA_Veiculos.length
-                    });
-
-                    // ✅ FIX: Processar e armazenar detalhes de extração ANTES da conciliação
-                    ['vitimas', 'autores', 'testemunhas', 'condutores', 'outros'].forEach(function (tipo) {
-                        const arr = OcorrenciasApp.envolvidos[tipo] || [];
-                        OcorrenciasApp.vinculos[tipo] = OcorrenciasApp.vinculos[tipo] || [];
-                        arr.forEach(function (nome, idx) {
-                            let det = null;
-
-                            // 1. Tenta do objeto dadosImportados (chave exata)
-                            if (OcorrenciasApp.dadosImportados && OcorrenciasApp.dadosImportados[nome]) {
-                                det = OcorrenciasApp.dadosImportados[nome];
-                            }
-
-                            // 2. Tenta busca normalizada em dadosImportados
-                            if (!det && typeof OcorrenciasApp.obterDadosImportadosPorNome === 'function') {
-                                det = OcorrenciasApp.obterDadosImportadosPorNome(nome);
-                            }
-
-                            // 3. Tenta extrair do texto bruto (fallback)
-                            if (!det && typeof OcorrenciasApp.extrairDetalhesDoTexto === 'function') {
-                                det = OcorrenciasApp.extrairDetalhesDoTexto(nome);
-                            }
-
-                            const vinc = OcorrenciasApp.vinculos[tipo][idx] || { nome: nome };
-                            if (det) {
-                                console.log(`[Importação] Detalhes encontrados pré-conciliação para ${nome}:`, det);
-                                OcorrenciasApp.vinculos[tipo][idx] = Object.assign({}, vinc, { detalhes: det });
-                            } else {
-                                OcorrenciasApp.vinculos[tipo][idx] = Object.assign({}, vinc, { detalhes: null });
-                            }
-                        });
-                    });
-
-                    // ✅ NOVO: Conciliar nomes importados com o banco de dados imediatamente
-                    if (typeof OcorrenciasApp.conciliarEnvolvidosBD === 'function') {
-                        OcorrenciasApp.conciliarEnvolvidosBD(['vitimas', 'autores', 'testemunhas', 'condutores', 'outros']);
-                    }
+                if (response.success && response.dados && Object.keys(response.dados).length > 0) {
+                    aplicarDadosBoeNoApfd(response.dados, response, isPM, textoDigitado);
 
                     if (!response.registroExistenteId) {
-                        window.mostrarSucesso('Dados do BOE importados com sucesso!');
+                        window.mostrarSucesso('Dados do BOE importados com sucesso pelo Motor Nativo!');
                     }
 
                     var modal = bootstrap.Modal.getInstance(document.getElementById('modalImportarBoe'));
                     if (modal) modal.hide();
                 } else {
-                    window.mostrarErro('Falha ao processar o texto. Nenhum dado foi extraído.');
+                    window.mostrarErro(response.obs || 'Falha ao processar o texto. Nenhum dado foi extraído.');
                 }
             },
             error: function (xhr) {
@@ -908,6 +892,57 @@
     });
 
     // =====================================================
+    // ✅ BOTÃO REUTILIZAR BOE JÁ EXTRAÍDO (CACHE DO SISTEMA)
+    // =====================================================
+    $(document).on('click', '[id^="btnBuscarBoeExtraido"]', function () {
+        const $btn = $(this);
+        const suffix = $btn.attr('id').replace('btnBuscarBoeExtraido', '');
+        // Não interferir nos handlers específicos de Celular, Veículo e Intimação
+        if (['Celular', 'Veiculo', 'Intimacao'].includes(suffix)) return;
+
+        const inputId = '#inputBoeBuscar' + suffix;
+        const feedbackId = '#buscarBoeFeedback' + suffix;
+        const boeNumero = ($(inputId).val() || '').trim();
+
+        if (!boeNumero) {
+            window.mostrarErro('Digite o número do BOE já processado.');
+            return;
+        }
+
+        const originalHtml = $btn.html();
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>Buscando...');
+        $(feedbackId).html('<span class="text-primary fw-bold">🔍 Consultando cache de extração para ' + boeNumero + '...</span>');
+
+        $.ajax({
+            url: '/boe/dados-extraidos/' + encodeURIComponent(boeNumero),
+            type: 'GET',
+            success: function (response) {
+                if (response && response.success && response.dados) {
+                    $(feedbackId).html('<span class="text-success fw-bold">✅ BOE carregado do cache!</span>');
+                    aplicarDadosBoeNoApfd(response.dados, response, false, '');
+                    if (!response.registroExistenteId) {
+                        window.mostrarSucesso('BOE ' + (response.dados.boe || boeNumero) + ' carregado instantaneamente do cache!');
+                    }
+                    var modal = bootstrap.Modal.getInstance(document.getElementById('modalImportarBoe' + suffix));
+                    if (modal) modal.hide();
+                } else {
+                    const errMsg = (response && response.message) ? response.message : 'Este BOE ainda não foi extraído.';
+                    $(feedbackId).html('<span class="text-warning fw-bold">⚠️ ' + errMsg + '</span>');
+                    window.mostrarAlerta(errMsg);
+                }
+            },
+            error: function (xhr) {
+                const errMsg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Este BOE ainda não consta no cache de extrações.';
+                $(feedbackId).html('<span class="text-warning fw-bold">⚠️ ' + errMsg + '</span>');
+                window.mostrarAlerta(errMsg);
+            },
+            complete: function () {
+                $btn.prop('disabled', false).html(originalHtml);
+            }
+        });
+    });
+
+    // =====================================================
     // ✅ BOTÃO BUSCAR DIRETO NO INFOPOL PELO NÚMERO DO BOE
     // =====================================================
     $(document).on('click', '[id^="btnBuscarBoeInfopol"]', function () {
@@ -916,6 +951,8 @@
         const inputId = '#inputBoeInfopol' + suffix;
         const feedbackId = '#infopolBoeFeedback' + suffix;
         const boeNumero = $(inputId).val().trim();
+        const motorEscolhido = $btn.data('motor') || 'nativo';
+        $btn.removeData('motor');
 
         if (!boeNumero) {
             window.mostrarErro('Digite o número do BOE antes de buscar no Infopol.');
@@ -923,103 +960,28 @@
         }
 
         const originalHtml = $btn.html();
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Conectando ao Infopol...');
-        $(feedbackId).html('<span class="text-info fw-bold">🌐 Conectando à SDS-PE e buscando BOE ' + boeNumero + '...</span>');
+        const labelMotor = motorEscolhido === 'ia' ? ' + IA' : '';
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Conectando ao Infopol' + labelMotor + '...');
+        $(feedbackId).html('<span class="text-info fw-bold">🌐 Conectando à SDS-PE e buscando BOE ' + boeNumero + labelMotor + '...</span>');
 
         $.ajax({
             url: '/infopol/buscar-numero',
             type: 'POST',
             data: {
                 _token: $('meta[name="csrf-token"]').attr('content'),
-                boe: boeNumero
+                boe: boeNumero,
+                motor: motorEscolhido
             },
             success: function (response) {
                 if (response && response.success && response.dados) {
                     $(feedbackId).html('<span class="text-success fw-bold">✅ BOE localizado e importado com sucesso!</span>');
-                        
-                    // Fechar modal de importação
                     $('.modal').modal('hide');
-                        
-                    // Preencher o formulário usando o manipulador nativo do sistema
-                    const dados = response.dados;
 
-                    if (dados.envolvidos_detalhes) {
-                        OcorrenciasApp.dadosImportados = { 
-                            ...(OcorrenciasApp.dadosImportados || {}), 
-                            ...dados.envolvidos_detalhes 
-                        };
-                    } else if (!OcorrenciasApp.dadosImportados) {
-                        OcorrenciasApp.dadosImportados = {};
+                    aplicarDadosBoeNoApfd(response.dados, response, false, '');
+
+                    if (!response.registroExistenteId) {
+                        window.mostrarSucesso('BOE ' + (response.dados.boe || boeNumero) + ' importado do Infopol com sucesso!');
                     }
-
-                    if (dados.texto_raw) {
-                        OcorrenciasApp.textoBoeImportado = dados.texto_raw;
-                    }
-
-                    if (dados.boe) $('#inputBOE').val(dados.boe);
-                    if (dados.boe_pm) $('#inputBOEPM').val(dados.boe_pm);
-                    if (dados.ip) $('#inputIP').val(dados.ip);
-                    if (dados.data_fato) $('#inputDataFato').val(dados.data_fato);
-                    if (dados.hora_fato) $('#inputHoraFato').val(dados.hora_fato);
-                    if (dados.end_fato) $('#inputEndFato').val(dados.end_fato);
-                    if (dados.natureza) $('#inputIncidenciaPenal').val(dados.natureza);
-
-                    if (dados.objetos_apreendidos) {
-                        const apreensaoFormatada = window.formatarObjetosApreendidos ? window.formatarObjetosApreendidos(dados.objetos_apreendidos) : dados.objetos_apreendidos;
-                        $('#inputApreensao').val(apreensaoFormatada);
-                        if (typeof atualizarContadorItens === 'function') atualizarContadorItens(apreensaoFormatada);
-                        if (typeof autoResizeApreensao === 'function') setTimeout(autoResizeApreensao, 100);
-                    }
-
-                    if (dados.condutor && dados.condutor.length > 0) {
-                        dados.condutor.forEach(nome => {
-                            if (nome && nome.trim().length > 2 && !nome.toUpperCase().includes('NÃO INFORMADO') && !nome.toUpperCase().includes('NAO INFORMADO')) {
-                                if (!OcorrenciasApp.envolvidos.condutores.some(p => OcorrenciasApp.normalizarNome(p) === OcorrenciasApp.normalizarNome(nome))) {
-                                    OcorrenciasApp.envolvidos.condutores.push(nome.trim());
-                                }
-                            }
-                        });
-                        OcorrenciasApp.atualizarChips('condutores');
-                    }
-
-                    if (dados.vitimas && dados.vitimas.length > 0) {
-                        dados.vitimas.forEach(nome => {
-                            if (nome && nome.trim().length > 2 && !nome.toUpperCase().includes('NÃO INFORMADO') && !nome.toUpperCase().includes('NAO INFORMADO')) {
-                                if (!OcorrenciasApp.envolvidos.vitimas.some(p => OcorrenciasApp.normalizarNome(p) === OcorrenciasApp.normalizarNome(nome))) {
-                                    OcorrenciasApp.envolvidos.vitimas.push(nome.trim());
-                                }
-                            }
-                        });
-                        OcorrenciasApp.atualizarChips('vitimas');
-                    }
-
-                    if (dados.autores && dados.autores.length > 0) {
-                        dados.autores.forEach(nome => {
-                            if (nome && nome.trim().length > 2 && !nome.toUpperCase().includes('NÃO INFORMADO') && !nome.toUpperCase().includes('NAO INFORMADO')) {
-                                if (!OcorrenciasApp.envolvidos.autores.some(p => OcorrenciasApp.normalizarNome(p) === OcorrenciasApp.normalizarNome(nome))) {
-                                    OcorrenciasApp.envolvidos.autores.push(nome.trim());
-                                }
-                            }
-                        });
-                        OcorrenciasApp.atualizarChips('autores');
-                    }
-
-                    if (dados.testemunhas && dados.testemunhas.length > 0) {
-                        dados.testemunhas.forEach(nome => {
-                            if (nome && nome.trim().length > 2 && !nome.toUpperCase().includes('NÃO INFORMADO') && !nome.toUpperCase().includes('NAO INFORMADO')) {
-                                if (!OcorrenciasApp.envolvidos.testemunhas.some(p => OcorrenciasApp.normalizarNome(p) === OcorrenciasApp.normalizarNome(nome))) {
-                                    OcorrenciasApp.envolvidos.testemunhas.push(nome.trim());
-                                }
-                            }
-                        });
-                        OcorrenciasApp.atualizarChips('testemunhas');
-                    }
-
-                    if (typeof OcorrenciasApp.popularFormulario === 'function') {
-                        OcorrenciasApp.popularFormulario(dados);
-                    }
-
-                    window.mostrarSucesso('BOE ' + (dados.boe || boeNumero) + ' importado do Infopol!');
                 } else {
                     const errMsg = (response && response.message) ? response.message : 'BOE não localizado ou indisponível no Infopol.';
                     $(feedbackId).html('<span class="text-danger fw-bold">❌ ' + errMsg + '</span>');
@@ -1038,18 +1000,26 @@
         });
     });
 
-    // ✅ NOVO: Alternar visibilidade do botão de IA baseado na aba ativa
-    // IA aparece em TEXTO (PC e PM), some apenas nas abas de PDF
+    // ✅ Alternar visibilidade dos botões do rodapé baseado na aba ativa
     $('#boeImportTabs button[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
         $('#btnProcessarIA').show();
         $('#btnProcessarBoe').show();
     });
 
     // =====================================================
-    // ✅ BOTÃO INTELIGÊNCIA ARTIFICIAL (DeepSeek API)
-    // Endpoint SEPARADO do "Processar pelo Sistema"
+    // ✅ BOTÃO INTELIGÊNCIA ARTIFICIAL (9Router Combos + Fallback)
     // =====================================================
     $('#btnProcessarIA').on('click', function () {
+        // Se estiver na aba Infopol, busca no Infopol e processa com a IA!
+        if ($('#tab-infopol').hasClass('active')) {
+            $('#btnBuscarBoeInfopol').data('motor', 'ia').trigger('click');
+            return;
+        }
+        if ($('#tab-buscar').hasClass('active')) {
+            $('#btnBuscarBoeExtraido').trigger('click');
+            return;
+        }
+
         const $btn = $(this);
         const originalHtml = $btn.html();
 
@@ -1062,6 +1032,7 @@
         let formData = new FormData();
         formData.append('_token', $('meta[name="csrf-token"]').attr('content'));
 
+        const textoDigitado = txtPMAtivo ? $('#textoBoePM').val() : $('#textoBoe').val();
         if (pdfPCPAtivo || pdfPMAtivo) {
             var fileInput = pdfPMAtivo ? document.getElementById('pdfBoePM') : document.getElementById('pdfBoe');
             if (!fileInput || fileInput.files.length === 0) {
@@ -1070,12 +1041,11 @@
             }
             formData.append('pdfBOE', fileInput.files[0]);
         } else {
-            var texto = txtPMAtivo ? $('#textoBoePM').val() : $('#textoBoe').val();
-            if (!texto || texto.trim() === '') {
+            if (!textoDigitado || textoDigitado.trim() === '') {
                 window.mostrarErro('Cole o texto do BOE primeiro para a IA processar.');
                 return;
             }
-            formData.append('texto', texto);
+            formData.append('texto', textoDigitado);
         }
 
         // Helper: progresso suave para IA
@@ -1125,86 +1095,14 @@
             success: function (response) {
                 finalizarProgressoIA(response.success);
 
-                if (response.success) {
-                    const dados = response.dados;
+                if (response.success && response.dados) {
+                    aplicarDadosBoeNoApfd(response.dados, response, isPM, textoDigitado);
 
-                    // Armazena detalhes para o modal de edição
-                    if (dados.envolvidos_detalhes) {
-                        OcorrenciasApp.dadosImportados = {
-                            ...(OcorrenciasApp.dadosImportados || {}),
-                            ...dados.envolvidos_detalhes
-                        };
-                    } else if (!OcorrenciasApp.dadosImportados) {
-                        OcorrenciasApp.dadosImportados = {};
+                    if (!response.registroExistenteId) {
+                        window.mostrarSucesso('🤖 Dados extraídos com sucesso pela Inteligência Artificial!');
                     }
-
-                    // Armazena o texto bruto do BOE para o Copilot ler depois
-                    const textoOriginal = dados.texto_raw || (isPM ? $('#textoBoePM').val() : $('#textoBoe').val()) || '';
-                    if (textoOriginal.trim()) {
-                        OcorrenciasApp.textoBoeImportado = textoOriginal;
-                        OcorrenciasApp.textoBoeImportadoBoe = dados.boe || '';
-                    }
-
-                    // Preenche campos do formulário
-                    if (isPM) {
-                        if (dados.boe) $('#inputBOEPM').val(dados.boe);
-                    } else {
-                        if (dados.boe) $('#inputBOE').val(dados.boe);
-                        if (dados.boe_pm) $('#inputBOEPM').val(dados.boe_pm);
-                    }
-                    if (dados.ip) $('#inputIP').val(dados.ip);
-                    if (dados.data_fato) $('#inputDataFato').val(dados.data_fato);
-                    if (dados.hora_fato) $('#inputHoraFato').val(dados.hora_fato);
-                    if (dados.end_fato) $('#inputEndFato').val(dados.end_fato);
-                    if (dados.natureza) $('#inputIncidenciaPenal').val(dados.natureza);
-                    if (dados.incidencia_penal) $('#inputIncidenciaPenal').val(dados.incidencia_penal);
-                    if (dados.delegado) {/* não auto-preenche a pedido do usuário */}
-                    if (dados.objetos_apreendidos) {
-                        const apreensaoFormatada = window.formatarObjetosApreendidos ? window.formatarObjetosApreendidos(dados.objetos_apreendidos) : dados.objetos_apreendidos;
-                        $('#inputApreensao').val(apreensaoFormatada);
-                        if (typeof atualizarContadorItens === 'function') atualizarContadorItens(dados.objetos_apreendidos);
-                        if (typeof autoResizeApreensao === 'function') setTimeout(autoResizeApreensao, 100);
-                    }
-
-                    // Popula envolvidos (condutor, vitimas, autores, testemunhas, outros)
-                    ['condutor', 'vitimas', 'autores', 'testemunhas', 'outros'].forEach(function(tipo) {
-                        const tipoPlural = tipo === 'condutor' ? 'condutores' : tipo;
-                        const arr = dados[tipo] || dados[tipoPlural] || [];
-                        if (arr.length > 0) {
-                            if (!OcorrenciasApp.envolvidos[tipoPlural]) OcorrenciasApp.envolvidos[tipoPlural] = [];
-                            arr.forEach(function(nome) {
-                                if (nome && nome.trim().length > 2 && !nome.toUpperCase().includes('NÃO INFORMADO') && !nome.toUpperCase().includes('NAO INFORMADO')) {
-                                    if (!OcorrenciasApp.envolvidos[tipoPlural].some(p => OcorrenciasApp.normalizarNome(p) === OcorrenciasApp.normalizarNome(nome))) {
-                                        OcorrenciasApp.envolvidos[tipoPlural].push(nome.trim());
-                                    }
-                                }
-                            });
-                            OcorrenciasApp.atualizarChips(tipoPlural);
-                        }
-                    });
-
-                    // Armazena dados pendentes para celulares/veículos
-                    window.pendentesIA_Celulares = dados.celulares || [];
-                    window.pendentesIA_Veiculos = dados.veiculos || [];
-
-                    // ✅ NOVO: Sincronizar o ID (null habilita Salvar, ID habilita Editar)
-                    if (typeof OcorrenciasApp !== 'undefined') {
-                        OcorrenciasApp.currentId = response.registroExistenteId || null;
-                    }
-
-                    // Concilia com BD
-                    if (typeof OcorrenciasApp.conciliarEnvolvidosBD === 'function') {
-                        OcorrenciasApp.conciliarEnvolvidosBD(['vitimas', 'autores', 'testemunhas', 'condutores', 'outros']);
-                    }
-
-                    if (response.registroExistenteId) {
-                        window.mostrarAlerta('BOE já cadastrado no sistema! Dados carregados para atualização.');
-                    }
-
-                    window.mostrarSucesso('🤖 Dados extraídos com sucesso pela Inteligência Artificial!');
                     var modal = bootstrap.Modal.getInstance(document.getElementById('modalImportarBoe'));
                     if (modal) modal.hide();
-
                 } else {
                     window.mostrarErro(response.message || 'Falha ao processar com IA.');
                 }

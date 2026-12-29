@@ -936,13 +936,16 @@ window.OcorrenciasApp = {
 
 
             // Helper para limpar e popular formulário
-            const popularFormulario = (prefixo, dados) => {
-                // ✅ FIX: Remover acentos/caracteres especiais de todos os valores antes de preencher
+            const popularFormulario = (prefixo, dadosOrig) => {
+                const rawEstadoCivil = (dadosOrig && (dadosOrig.estado_civil || dadosOrig.EstCivil || dadosOrig.EstadoCivil)) || '';
+                const rawInstrucao = (dadosOrig && (dadosOrig.instrucao || dadosOrig.Instrucao || dadosOrig.escolaridade || dadosOrig.Escolaridade)) || '';
+
+                // Clona sem mutar o objeto original em dadosImportados e remove acentos apenas de textos livres
                 const semAcento = (s) => typeof s === 'string' ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : (s || '');
+                const dados = Object.assign({}, dadosOrig || {});
                 Object.keys(dados).forEach(k => { if (typeof dados[k] === 'string') dados[k] = semAcento(dados[k]); });
 
                 console.log(`📝 Populating Form ${prefixo}:`, dados);
-                console.log(`🎯 Target Naturalidade: #inputNaturalidade${prefixo}`, $(`#inputNaturalidade${prefixo}`).length);
 
                 $(`#inputNome${prefixo}`).val(dados.nome || dados.Nome || '');
                 $(`#inputAlcunha${prefixo}`).val(dados.alcunha || dados.Alcunha || dados.apelido || dados.Apelido || '');
@@ -986,13 +989,21 @@ window.OcorrenciasApp = {
                 } else {
                     $(`#inputIdade${prefixo}`).val(dados.idade || dados.Idade || '');
                 }
-                $(`#inputEstadoCivil${prefixo}`).val(dados.estado_civil || dados.EstCivil || dados.EstadoCivil || '');
+
+                if (typeof window.selecionarSelectInteligente === 'function') {
+                    window.selecionarSelectInteligente(`#inputEstadoCivil${prefixo}`, rawEstadoCivil);
+                } else {
+                    $(`#inputEstadoCivil${prefixo}`).val(rawEstadoCivil);
+                }
 
                 const nat = dados.naturalidade || dados.Naturalidade || '';
-                console.log(`🌍 Setting Naturalidade to: '${nat}'`);
                 $(`#inputNaturalidade${prefixo}`).val(nat);
 
-                $(`#inputInstrucao${prefixo}`).val(dados.instrucao || dados.Instrucao || dados.escolaridade || dados.Escolaridade || '');
+                if (typeof window.selecionarSelectInteligente === 'function') {
+                    window.selecionarSelectInteligente(`#inputInstrucao${prefixo}`, rawInstrucao);
+                } else {
+                    $(`#inputInstrucao${prefixo}`).val(rawInstrucao);
+                }
                 $(`#inputRG${prefixo}`).val(dados.rg || dados.RG || '');
                 $(`#inputCPF${prefixo}`).val(dados.cpf || dados.CPF || '').trigger('input');
                 let tel = dados.telefone || dados.Telefone || dados.telefones || dados.Telefones || '';

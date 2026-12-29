@@ -106,99 +106,88 @@ class AiService
      */
     public function extrairDados(string $texto): ?array
     {
-        $systemMessage = "Você é um perito policial de alta precisão especializado em extrair dados de Boletins de Ocorrência de Pernambuco (tanto da POLÍCIA CIVIL - PCPE quanto da POLÍCIA MILITAR - PMPE).
-Leia o texto do documento e extraia estritamente no formato JSON especificado. Não inclua markdown (```json), explicações ou texto antes/depois, apenas o JSON puro.
+        // Pré-limpeza de cabeçalhos/rodapés repetitivos de impressão do INFOPOL para não confundir a IA entre páginas
+        $textoLimpo = preg_replace(
+            '/\d{2}\/\d{2}\/\d{4},?[ \t]*\d{2}:\d{2}[ \t]*\R[ \t]*Secretaria de Defesa Social[ \t]*::[ \t]*INFOPOL[ \t]*\R[ \t]*https?:\/\/[^\r\n]+(?:\R[ \t]*\d+\/\d+[ \t]*)?/iu',
+            "\n",
+            $texto
+        ) ?? $texto;
+        $textoLimpo = preg_replace('/^[ \t]*Bandeira do Estado[ \t]*\R/imu', '', $textoLimpo) ?? $textoLimpo;
 
-ESTRUTURA DO JSON:
+        $systemMessage = "Você é um perito policial de altíssima precisão especializado em extrair dados de Boletins de Ocorrência de Pernambuco (POLÍCIA CIVIL - PCPE / INFOPOL e POLÍCIA MILITAR - PMPE / SISBO).
+Leia todo o documento e retorne ESTRITAMENTE um JSON válido, sem markdown (```json) e sem texto antes ou depois.
+
+ESTRUTURA EXATA DO JSON:
 {
-  \"boe\": \"Número do BOE da PCPE (ex: 25E0257000128 ou 26E0257000994)\",
-  \"boe_pm\": \"Número do BOE da PMPE que complementa a ocorrência quando houver (ex: 26M0084002295 ou 25M0084000347 ou 22026041305443115)\",
-  \"data_fato\": \"DD/MM/AAAA\",
+  \"boe\": \"Número do BOE da PCPE (ex: 25E0257000128 ou 26E0257000994). Deixe '' se for um BO puramente da PMPE\",
+  \"boe_pm\": \"Número do BO da PMPE complementar quando houver (ex: 26M0084002295 ou 22026041305443115). NUNCA coloque aqui um BOE da PCPE iniciado com XXE...\",
+  \"data_fato\": \"DD/MM/AAAA (sempre com 2 dígitos no dia e mês, ex: 09/04/2026)\",
   \"hora_fato\": \"HH:MM\",
-  \"end_fato\": \"Endereço limpo do fato (Rua, Número, Bairro, Cidade-UF)\",
-  \"delegado\": \"Nome da autoridade policial quando houver\",
-  \"escrivao\": \"Nome do escrivão quando houver\",
+  \"end_fato\": \"Endereço limpo e ordenado do fato (LOGRADOURO, Nº, BAIRRO, CIDADE-UF)\",
+  \"delegado\": \"Nome da autoridade policial se constar expressamente\",
+  \"escrivao\": \"Nome do escrivão se constar expressamente\",
   \"delegacia\": \"Nome da delegacia (ex: 167ª Circunscrição - Afogados da Ingazeira)\",
-  \"natureza\": \"Tipificação criminal principal (ex: CLONAGEM / ADULTERAÇÃO DE VEÍCULO, ROUBO, ETC)\",
-  \"objetos_apreendidos\": \"Item 1\\nItem 2...\",
+  \"natureza\": \"TODAS as naturezas/tipificações do BO separadas por ' / ' (ex: ROUBO A TRANSEUNTE - Doloso (Consumado) / PORTE ILEGAL DE ARMA BRANCA - Doloso (Consumado))\",
+  \"objetos_apreendidos\": \"SOMENTE itens efetivamente apreendidos (Objeto apreendido: Sim), separados por \\n. Se nenhum item tiver 'Objeto apreendido: Sim', retorne ''\",
   \"vitimas\": [\"NOME COMPLETO EM MAIÚSCULAS\"],
   \"autores\": [\"NOME COMPLETO EM MAIÚSCULAS\"],
   \"testemunhas\": [\"NOME COMPLETO EM MAIÚSCULAS\"],
-  \"condutor\": [\"NOME DO POLICIAL CONDUTOR\"],
-  \"outros\": [\"NOME COMPLETO\"],
-  \"veiculos\": [
-    {
-      \"marca_modelo\": \"HONDA/CG 160...\",
-      \"placa\": \"ABC-1234\",
-      \"chassi\": \"...\",
-      \"cor\": \"PRETA\",
-      \"proprietario\": \"...\"
-    }
-  ],
-  \"celulares\": [
-    {
-      \"marca_modelo\": \"APPLE / SAMSUNG...\",
-      \"imei1\": \"...\",
-      \"imei2\": \"...\",
-      \"proprietario\": \"...\"
-    }
-  ],
+  \"condutor\": [\"NOME DO POLICIAL CONDUTOR DA OCORRÊNCIA\"],
+  \"outros\": [],
+  \"veiculos\": [],
+  \"celulares\": [],
   \"envolvidos_detalhes\": {
     \"NOME COMPLETO\": {
       \"nome\": \"NOME COMPLETO\",
-      \"tipo\": \"AUTOR ou VITIMA ou TESTEMUNHA ou CONDUTOR ou ENVOLVIDO\",
-      \"cpf\": \"000.000.000-00\",
-      \"rg\": \"0000000/SDS/PE\",
-      \"nascimento\": \"DD/MM/AAAA\",
-      \"mae\": \"NOME DA MÃE\",
-      \"pai\": \"NOME DO PAI\",
-      \"naturalidade\": \"CIDADE-UF\",
-      \"profissao\": \"PROFISSÃO\",
-      \"endereco\": \"RUA/SÍTIO, Nº, BAIRRO, CIDADE-UF\",
-      \"estado_civil\": \"SOLTEIRO(A), CASADO(A)...\",
-      \"escolaridade\": \"...\",
-      \"telefone\": \"(87) 99999-9999\",
-      \"alcunha\": \"...\"
+      \"tipo\": \"AUTOR ou VITIMA ou TESTEMUNHA ou CONDUTOR ou OUTRO\",
+      \"cpf\": \"000.000.000-00 (ou CNPJ 00.000.000/0000-00 para empresa, ou '')\",
+      \"rg\": \"0000000/SDS/PE ou 00000/PM/PE ou ''\",
+      \"nascimento\": \"DD/MM/AAAA ou ''\",
+      \"mae\": \"NOME DA MÃE ou ''\",
+      \"pai\": \"NOME DO PAI ou ''\",
+      \"naturalidade\": \"CIDADE/UF (ex: AFOGADOS DA INGAZEIRA/PE, ou '' se cidade não informada)\",
+      \"profissao\": \"PROFISSÃO ou ''\",
+      \"endereco\": \"LOGRADOURO, Nº, BAIRRO, CIDADE-UF\",
+      \"estado_civil\": \"Solteiro(a) | Casado(a) | Divorciado(a) | Viúvo(a) | Separado(a) | União Estável | ''\",
+      \"escolaridade\": \"Analfabeto | Fundamental Incompleto | Fundamental Completo | Médio Incompleto | Médio Completo | Superior Incompleto | Superior Completo | Pós-graduação | ''\",
+      \"telefone\": \"(87) 99999-9999 ou ''\",
+      \"alcunha\": \"APELIDO ou ''\"
     }
   }
 }
 
-REGRAS DE OURO PARA IDENTIFICAÇÃO E QUALIFICAÇÃO:
+REGRAS DE OURO (ZERO DESLIZES):
 
-0. NÚMERO DO BOE E BOE DA PMPE (BOE PMPE / BO PM):
-- BOE DA PCPE: Vem logo no início (ex: '25E0257000128', '26E0257000994', etc.) e vai no campo 'boe'.
-- BOE DA PMPE (COMPLEMENTAÇÃO): Frequentemente nos boletins da Polícia Civil consta a indicação expressa:
-  'Complementa o BO Número: 26M0084002295' ou 'Complementa o BO Número: 25M0084000347' ou no histórico policial a menção ao 'BO PM Nº ...'.
-  Capture SEMPRE esse número (ex: '26M0084002295') e coloque no campo 'boe_pm'.
-  Se o documento em si for um BO diretamente emitido pela PMPE (ex: '22026041305443115'), coloque esse número em 'boe_pm' (e também em 'boe'). Se não houver BO PM mencionado, preencha ''.
+1. PROIBIDO ESCREVER 'NÃO INFORMADO' OU 'DESCONHECIDO':
+- JAMAIS inclua 'DESCONHECIDO' ou 'DESCONHECIDA' em 'autores', 'vitimas', 'testemunhas', 'condutor', 'outros' ou 'envolvidos_detalhes'.
+- Se qualquer campo (profissão, mãe, pai, naturalidade, estado civil, escolaridade, telefone, endereço) estiver como 'NÃO INFORMADO' ou 'DESCONHECIDO', preencha com string vazia ''.
+- Se a naturalidade no BO estiver 'NÃO INFORMADO / PERNAMBUCO / BRASIL', preencha 'naturalidade': '' (nunca coloque apenas o estado 'PERNAMBUCO').
+- NUNCA invente como 'autores' ou envolvidos apelidos soltos citados apenas na narrativa se não estiverem qualificados como envolvidos.
 
-1. IDENTIFICAÇÃO DE PAPÉIS (AUTOR vs VÍTIMA vs TESTEMUNHA vs CONDUTOR):
-- BOE DA PCPE: Observe o cabeçalho 'Envolvidos:' (ex: 'FULANO (AUTOR \ AGENTE)', 'SICRANO (VITIMA)', 'BELTRANO (TESTEMUNHA)').
-- BOE DA PMPE: Observe 'ENVOLVIDO Nº 1', 'ENVOLVIDO Nº 2'. O campo 'Tipo de Envolvimento:' traz 'AUTOR \ AGENTE' ou 'VITIMA'.
-- CONDUTOR DA OCORRÊNCIA: É EXCLUSIVAMENTE o Policial Militar ou Civil que efetuou a condução/apresentação na delegacia (ex: 'Condutor da ocorrência: 3º SARGENTO EDSON NOGUEIRA DE OLIVEIRA').
-- ATENÇÃO CRÍTICA: NUNCA coloque o Infrator/Autor/Imputado como 'condutor', mesmo que no histórico policial diga que ele estava 'conduzindo a motocicleta'. O Infrator vai SEMPRE para 'autores'.
-- JAMAIS coloque o policial que apenas digitou/registrou o BOE no sistema como parte envolvida.
+2. PAPÉIS E HIERARQUIA DOS ENVOLVIDOS:
+- CONDUTOR: É EXCLUSIVAMENTE o policial que conduziu/apresentou a ocorrência ('Condutor da ocorrência:' no rodapé do BOE PCPE, ou '* Condutor' em Responsáveis no BO PMPE).
+- CONDUTOR - APOIO / PATRULHEIRO: Policial listado como '( CONDUTOR - APOIO )' ou 1º '* Patrulheiro' vai em 'testemunhas' (NUNCA em 'outros').
+- NUNCA coloque o Autor/Imputado/Motorista infrator em 'condutor'. Ele vai apenas em 'autores'.
+- JAMAIS inclua o servidor listado em 'B.O. registrado pelo policial:'.
+- Uma mesma pessoa NÃO pode aparecer em duas listas ao mesmo tempo (prioridade: autores > vitimas > condutor > testemunhas > outros).
 
-2. CAPTURA DE TELEFONE / WHATSAPP (MÁXIMA ATENÇÃO):
-- No BOE da PCPE, o telefone quase sempre vem na linha imediatamente seguinte a 'Telefones Celulares:', precedido por traço, por exemplo:
-  'Telefones Celulares:\\n- 87999617479' ou '- (87) 99623-1593'.
-  MUITAS VEZES o telefone está grudado sem traço nem parênteses (ex: '87999617479'). Formate SEMPRE para '(87) 99999-9999'.
-- No BOE da PMPE, verifique o campo 'Contato:' ou verifique no histórico se há menção a telefone ou acionamento.
-- Se não constar telefone algum, preencha ''.
+3. MAPEAMENTO EXATO DE ESTADO CIVIL E ESCOLARIDADE:
+- 'AMASIADO(A)' ou 'COMPANHEIRO(A)' -> converta SEMPRE para 'União Estável'.
+- '1º GRAU INCOMPLETO' -> 'Fundamental Incompleto' | '1º GRAU COMPLETO' -> 'Fundamental Completo'.
+- '2º GRAU INCOMPLETO' -> 'Médio Incompleto' | '2º GRAU COMPLETO' -> 'Médio Completo'.
+- '3º GRAU INCOMPLETO' -> 'Superior Incompleto' | '3º GRAU COMPLETO' -> 'Superior Completo'.
 
-3. LIMPEZA DE ENDEREÇO (SEM LIXO DE INFOPOL):
-- Remova palavras redundantes como 'MUNICIPIO DE', 'BRASIL', 'PERNAMBUCO' por extenso (troque por PE) e CEP.
-- Exemplo do BOE: 'MUNICIPIO DE SAO JOSE DO EGITO, 1; SITIO SANTA RITA ZONA RURAL; 55000-000; CENTRO; SAO JOSE DO EGITO; PERNAMBUCO; BRASIL'
-  Transforme em: 'SÍTIO SANTA RITA, ZONA RURAL, SÃO JOSÉ DO EGITO-PE'.
-- Exemplo 2: 'RUA HENRIQUE VIRGINIO DA SILVA , 1, RUA HENRIQUE VIRGINIO DA SILVA, SAO CRISTOVAO, 56800-000 CENTRO, AFOGADOS DA INGAZEIRA, PERNAMBUCO, BRASIL'
-  Transforme em: 'RUA HENRIQUE VIRGÍNIO DA SILVA, Nº 1, SÃO CRISTÓVÃO, AFOGADOS DA INGAZEIRA-PE'.
+4. TELEFONES E ENDEREÇOS LIMPOS:
+- Atenção às linhas logo abaixo de 'Telefones Celulares:' (mesmo quando houver um '-' vazio na primeira linha e o número na linha de baixo, como '-\\n- 87.9.9963-6186' ou '- 87999617479'). Formate SEMPRE como '(87) 99963-6186'.
+- Reordene endereços invertidos do Infopol: 'MUNICIPIO DE AFOGADOS DA INGAZEIRA, 147; RUA SAO JOAO; PADRE PEDRO PEREIRA; AFOGADOS DA INGAZEIRA; PERNAMBUCO; BRASIL' -> 'RUA SÃO JOÃO, Nº 147, PADRE PEDRO PEREIRA, AFOGADOS DA INGAZEIRA-PE'. Remova CEPs, 'BRASIL', '0'/'000' e 'Relação Intra-familiar'.
 
-4. OBJETOS, VEÍCULOS E CELULARES:
-- Se houver veículo, extraia marca/modelo, placa, chassi e cor no array 'veiculos'.
-- Se houver celular apreendido, extraia marca, modelo e os IMEIs no array 'celulares'.
-- Na string 'objetos_apreendidos', liste tudo separando por quebra de linha (\\n).";
+5. OBJETOS APREENDIDOS vs OBJETOS NÃO APREENDIDOS (ATENÇÃO MÁXIMA):
+- Na seção detalhada 'Objetos', verifique o campo 'Objeto apreendido: Sim' ou 'Objeto apreendido: Não'.
+- Em 'objetos_apreendidos', inclua EXCLUSIVAMENTE os itens com 'Objeto apreendido: Sim' (ex: drogas, armas, dinheiro apreendido com seu valor em R$, celulares/veículos apreendidos).
+- NUNCA coloque em 'objetos_apreendidos' itens com 'Objeto apreendido: Não' (como bens apenas furtados/roubados e não recuperados, portas danificadas ou veículos de acidente não apreendidos), nem duplique as linhas do resumo superior ('Usado na geração da ocorrência').
+- Em 'veiculos' (formato: [{\"marca_modelo\":\"\",\"placa\":\"\",\"chassi\":\"\",\"cor\":\"\",\"proprietario\":\"\"}]) e 'celulares' (formato: [{\"marca_modelo\":\"\",\"imei1\":\"\",\"imei2\":\"\",\"proprietario\":\"\"}]), retorne [] se não houver nenhum. Nunca coloque número de telefone no campo imei1.";
 
-        $userMessage = "Texto do BOE para extração: \n{$texto}";
+        $userMessage = "Texto do BOE para extração:\n{$textoLimpo}";
 
         // Fila de tentativas: todos os combos do 9Router em cascata + Gemini como contingência
         $routerModels = config('services.ai.providers.9router.fallback_models', ['vps1-combo-001', 'HermesCombo-VPS1', 'vps1-combo-002']);
@@ -228,7 +217,8 @@ REGRAS DE OURO PARA IDENTIFICAÇÃO E QUALIFICAÇÃO:
 
             $dados = $this->decodificarJsonBoe($resposta, $label);
             if (is_array($dados) && !empty($dados)) {
-                Log::info("Extração de BOE concluída com sucesso via {$label}!");
+                $dados = app(\App\Services\BoeExtractorService::class)->normalizarDadosExtraidos($dados, $texto);
+                Log::info("Extração de BOE concluída e normalizada com sucesso via {$label}!");
                 return $dados;
             }
 

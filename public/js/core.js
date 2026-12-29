@@ -326,6 +326,63 @@ $(document).ready(function() {
     }
 });
 
+// === HELPER GLOBAL PARA SELEÇÃO INTELIGENTE DE <SELECT> (ESTADO CIVIL / ESCOLARIDADE) ===
+window.selecionarSelectInteligente = function(selectorOrEl, valorBruto) {
+    const $sel = $(selectorOrEl);
+    if (!$sel.length) return;
+    if (!valorBruto || typeof valorBruto !== 'string' || !valorBruto.trim()) {
+        $sel.val('');
+        return;
+    }
+
+    const norm = (s) => String(s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[º°\.]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toUpperCase();
+
+    let vNorm = norm(valorBruto);
+    if (['NAO INFORMADO', 'DESCONHECIDO', 'NAO CONSTA', 'NI', 'N/A'].includes(vNorm)) {
+        $sel.val('');
+        return;
+    }
+
+    // Sinônimos comuns de boletins policiais (PCPE / PMPE)
+    if (/AMASIAD|UNIAO ESTAVEL|COMPANHEIR|CONVIVENT/.test(vNorm)) vNorm = 'UNIAO ESTAVEL';
+    else if (/SOLTEIR/.test(vNorm)) vNorm = 'SOLTEIRO(A)';
+    else if (/CASAD/.test(vNorm)) vNorm = 'CASADO(A)';
+    else if (/DIVORCIAD/.test(vNorm)) vNorm = 'DIVORCIADO(A)';
+    else if (/VIUV/.test(vNorm)) vNorm = 'VIUVO(A)';
+    else if (/SEPARAD|DESQUITAD/.test(vNorm)) vNorm = 'SEPARADO(A)';
+    else if (/ANALFABET|SEM INSTRUCAO|NAO ALFABETIZAD/.test(vNorm)) vNorm = 'ANALFABETO';
+    else if (/POS[\s\-]?GRAD|ESPECIALIZACAO|MESTRAD|DOUTORAD/.test(vNorm)) vNorm = 'POS-GRADUACAO';
+    else if (/3.*GRAU|SUPERIOR|UNIVERSIT|GRADUACAO/.test(vNorm)) vNorm = /INCOMPLET/.test(vNorm) ? 'SUPERIOR INCOMPLETO' : 'SUPERIOR COMPLETO';
+    else if (/2.*GRAU|MEDIO|COLEGIAL|TECNIC/.test(vNorm)) vNorm = /INCOMPLET/.test(vNorm) ? 'MEDIO INCOMPLETO' : 'MEDIO COMPLETO';
+    else if (/1.*GRAU|FUNDAMENTAL|PRIMARI|GINASI/.test(vNorm)) vNorm = /INCOMPLET/.test(vNorm) ? 'FUNDAMENTAL INCOMPLETO' : 'FUNDAMENTAL COMPLETO';
+    else if (/ALFABETIZAD|LE E ESCREVE/.test(vNorm)) vNorm = 'FUNDAMENTAL INCOMPLETO';
+
+    // 1. Tenta valor exato primeiro
+    if ($sel.find(`option[value="${valorBruto.replace(/"/g, '\\"')}"]`).length) {
+        $sel.val(valorBruto);
+        return;
+    }
+
+    // 2. Match normalizado (sem acento e case-insensitive) contra value ou texto da option
+    let matchedVal = '';
+    $sel.find('option').each(function() {
+        const optVal = $(this).val();
+        if (!optVal) return;
+        if (norm(optVal) === vNorm || norm($(this).text()) === vNorm) {
+            matchedVal = optVal;
+            return false;
+        }
+    });
+
+    $sel.val(matchedVal);
+};
+
 // === FORMATADOR GLOBAL DE OBJETOS APREENDIDOS ===
 // Permite que qualquer página do sistema formate a string bagunçada do banco/API
 window.formatarObjetosApreendidos = function(texto) {
@@ -339,11 +396,11 @@ window.formatarObjetosApreendidos = function(texto) {
     // Categorias conhecidas para forçar quebra de linha antes, caso o texto venha 100% colado sem Enter
     const categorias = [
         'CELULAR', 'VEICULO', 'VEÍCULO', 'OUTRO', 'OUTROS', 'ARMA', 'ARMA DE FOGO', 'ARMA BRANCA',
-        'DROGA', 'ENTORPECENTE', 'DOCUMENTO', 'VALOR', 'DINHEIRO', 'TELEFONE', 'MUNICAO', 'MUNIÇÃO',
+        'DROGA', 'ENTORPECENTE', 'DOCUMENTO', 'VALOR', 'DINHEIRO', 'MOEDA', 'TELEFONE', 'MUNICAO', 'MUNIÇÃO',
         'OBJETO', 'OBJETOS', 'ELETROELETRONICO', 'VESTUARIO', 'ACESSORIO', 'EQUIPAMENTO', 'FACA', 'REVOLVER', 'PISTOLA'
     ];
     categorias.forEach(cat => {
-        const regex = new RegExp('([^\\n])\\s*\\b(' + cat + ')\\s*-\\s*', 'gi');
+        const regex = new RegExp('([^\\n])\\s*\\b(' + cat + ')\\s*-\\s*(?!\\d)', 'gi');
         texto = texto.replace(regex, '$1\n$2 - ');
     });
 
@@ -353,13 +410,16 @@ window.formatarObjetosApreendidos = function(texto) {
     linhas.forEach(linha => {
         let l = linha.trim();
         if (!l) return;
-        
+
+        // Ignora linhas marcadas explicitamente como não apreendidas
+        if (/Objeto\s+apreendido:\s*N[ãa]o/i.test(l)) return;
+
         // Remove marcadores antigos do início
         l = l.replace(/^[-*•\s]+/, '');
 
-        // Tenta extrair o cabeçalho e os atributos
-        // Exemplo: "CELULAR - Marca: MOTOROLA, Mod: MOTO G 6 PLAY, Cor: PRETO..."
-        let parts = l.match(/^([^-]+)\s*-\s*(.+)$/);
+        // Tenta extrair o cabeçalho e os atributos preservando nomes com hífen antes das chaves conhecidas
+        let parts = l.match(/^(.+?)\s+-\s+(?=(?:Marca\/Modelo|Marca|Mod|Cor|Qtd|Quantidade|Desc|Descri[çc][ãa]o|S[ée]rie|IMEI1|IMEI2|Placa|Chassi):)(.+)$/i)
+                 || l.match(/^([^-]+)\s*-\s*(.+)$/);
         
         if (parts) {
             let titulo = parts[1].trim();

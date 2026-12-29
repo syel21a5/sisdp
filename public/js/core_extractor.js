@@ -116,6 +116,16 @@ const CoreExtractor = (function() {
 
         processarExtracao(motor) {
             const self = this;
+
+            if ($('#tab-infopol' + this.suffix).hasClass('active')) {
+                $('#btnBuscarBoeInfopol' + this.suffix).data('motor', motor === 'ia' ? 'ia' : 'nativo').trigger('click');
+                return;
+            }
+            if ($('#tab-buscar' + this.suffix).hasClass('active')) {
+                $('#btnBuscarBoeExtraido' + this.suffix).trigger('click');
+                return;
+            }
+
             const payload = this.getPayload(motor);
 
             if (payload === null) return; // Erro já tratado no getPayload
