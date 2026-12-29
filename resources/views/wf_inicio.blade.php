@@ -130,46 +130,45 @@
                         </li>
                     </ul>
 
+                    <div id="barraAcoesProcedimento" class="card border-0 shadow-sm mt-3 mb-0">
+                        <div class="card-body p-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <div class="d-flex flex-wrap gap-1 align-items-center">
+                                <button type="button" class="btn btn-sm btn-outline-primary btn-action fw-semibold" id="btnNovo">
+                                    <i class="bi bi-file-earmark-plus me-1"></i> Novo
+                                </button>
+                                <button type="button" class="btn btn-sm btn-primary btn-action fw-bold px-3 shadow-sm" id="btnSalvar">
+                                    <i class="bi bi-save me-1"></i> Salvar
+                                </button>
+                                <button type="button" class="btn btn-sm btn-warning btn-action fw-semibold" id="btnEditar" disabled>
+                                    <i class="bi bi-pencil-square me-1"></i> Editar
+                                </button>
+                                <button type="button" class="btn btn-sm btn-danger btn-action fw-semibold" id="btnExcluir" disabled>
+                                    <i class="bi bi-trash me-1"></i> Excluir
+                                </button>
+                                <button type="button" class="btn btn-sm btn-secondary btn-action fw-semibold" id="btnLimpar">
+                                    <i class="bi bi-x-circle me-1"></i> Limpar
+                                </button>
+                            </div>
+
+                            <!-- Busca e Impressão Rápida de Peças -->
+                            <div class="position-relative flex-grow-1" style="min-width: 260px; max-width: 480px;">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-file-text"></i></span>
+                                    <input type="text" class="form-control border-start-0" id="termoDocumentoInicio" placeholder="Buscar peça policial (ex: DECLARAÇÃO)...">
+                                    <button type="button" class="btn btn-dark fw-bold px-3" id="btnImprimirDocumentoInicio">
+                                        <i class="bi bi-printer me-1"></i> Gerar Peça
+                                    </button>
+                                </div>
+                                <div class="list-group mt-1 position-absolute w-100 shadow-lg" id="sugestoesDocumentosInicio" style="display: none; z-index: 1050; max-height: 280px; overflow-y: auto;"></div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="tab-content mt-3">
                         <!-- Dados Gerais -->
                         <div class="tab-pane fade show active" id="dados" role="tabpanel">
                             <form id="formInicio">
                                 @csrf
-
-                                <!-- 1. BARRA DE AÇÕES SUPERIOR (ESTILO DASHBOARD POLICIAL) -->
-                                <div class="card border-0 shadow-sm mb-3">
-                                    <div class="card-body p-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                                        <div class="d-flex flex-wrap gap-1 align-items-center">
-                                            <button type="button" class="btn btn-sm btn-outline-primary btn-action fw-semibold" id="btnNovo">
-                                                <i class="bi bi-file-earmark-plus me-1"></i> Novo
-                                            </button>
-                                            <button type="button" class="btn btn-sm btn-primary btn-action fw-bold px-3 shadow-sm" id="btnSalvar">
-                                                <i class="bi bi-save me-1"></i> Salvar
-                                            </button>
-                                            <button type="button" class="btn btn-sm btn-warning btn-action fw-semibold" id="btnEditar" disabled>
-                                                <i class="bi bi-pencil-square me-1"></i> Editar
-                                            </button>
-                                            <button type="button" class="btn btn-sm btn-danger btn-action fw-semibold" id="btnExcluir" disabled>
-                                                <i class="bi bi-trash me-1"></i> Excluir
-                                            </button>
-                                            <button type="button" class="btn btn-sm btn-secondary btn-action fw-semibold" id="btnLimpar">
-                                                <i class="bi bi-x-circle me-1"></i> Limpar
-                                            </button>
-                                        </div>
-
-                                        <!-- Busca e Impressão Rápida de Peças -->
-                                        <div class="position-relative flex-grow-1" style="min-width: 260px; max-width: 480px;">
-                                            <div class="input-group input-group-sm">
-                                                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-file-text"></i></span>
-                                                <input type="text" class="form-control border-start-0" id="termoDocumentoInicio" placeholder="Buscar peça policial (ex: DECLARAÇÃO)...">
-                                                <button type="button" class="btn btn-dark fw-bold px-3" id="btnImprimirDocumentoInicio">
-                                                    <i class="bi bi-printer me-1"></i> Gerar Peça
-                                                </button>
-                                            </div>
-                                            <div class="list-group mt-1 position-absolute w-100 shadow-lg" id="sugestoesDocumentosInicio" style="display: none; z-index: 1050; max-height: 280px; overflow-y: auto;"></div>
-                                        </div>
-                                    </div>
-                                </div>
 
                                 <!-- 2. CARD: DADOS DO PROCEDIMENTO & IDENTIFICAÇÃO -->
                                 <div class="card border-0 shadow-sm mb-3">
@@ -4108,6 +4107,17 @@
         $('#btnIntimarVitima').on('click', function() { executarFluxoIntimacao('vitimas'); });
         $('#btnIntimarTestemunha').on('click', function() { executarFluxoIntimacao('testemunhas'); });
         $('#btnIntimarOutro').on('click', function() { executarFluxoIntimacao('outros'); });
+
+        // Exibe a barra de ações do procedimento nas sub-abas principais (APFD | IP, Apreensão, Dados Complementares)
+        $(document).on('shown.bs.tab', '#subAbasInicio a[data-bs-toggle="tab"]', function (e) {
+            const target = $(e.target).attr('href');
+            const abasComBarra = ['#dados', '#aba-apreensao', '#documentos'];
+            if (abasComBarra.includes(target)) {
+                $('#barraAcoesProcedimento').show();
+            } else {
+                $('#barraAcoesProcedimento').hide();
+            }
+        });
     });
     </script>
 
